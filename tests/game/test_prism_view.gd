@@ -34,3 +34,19 @@ func test_close_then_tap_ends_on_active_exit() -> void:
 	assert_float(wrapf(view.rotation - view.desired_rotation(), -PI, PI)).is_equal_approx(0.0, 0.001)
 	# With exit 0 closed, exits 1 and 2 share the ring; exit 2 is half a turn from exit 1.
 	assert_float(fposmod(view.desired_rotation(), TAU)).is_equal_approx(fposmod(PI / 2.0 - PrismLayout.centers([0.0, 1.0, 1.0])[2], TAU), 0.001)
+
+
+func test_no_jump_after_the_spin_when_an_exit_closes() -> void:
+	var view := _view([0, 1, 2])
+	view.close_exit(0)
+	view.set_active(1)
+	var start := Time.get_ticks_msec()
+	var previous := view.rotation
+	var worst := 0.0
+	while Time.get_ticks_msec() - start < 400:
+		await get_tree().process_frame
+		worst = maxf(worst, absf(wrapf(view.rotation - previous, -PI, PI)))
+		previous = view.rotation
+	# Headless frames are short, so a smooth spin and re-share move a little per frame; a snap does not.
+	assert_float(worst).is_less(deg_to_rad(8.0))
+	assert_float(wrapf(view.rotation - view.desired_rotation(), -PI, PI)).is_equal_approx(0.0, 0.001)

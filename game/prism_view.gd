@@ -21,6 +21,10 @@ var _closed := {}
 var _rotation_tween: Tween
 var _weight_tween: Tween
 var _combo := 0
+## rotation = _base + _spin. _base follows the ring layout; _spin is the tap animation on top,
+## so a layout change during a spin never fights the spin.
+var _base := 0.0
+var _spin := 0.0
 
 
 func setup(p_exits: Array[int]) -> void:
@@ -33,7 +37,9 @@ func setup(p_exits: Array[int]) -> void:
 	_weights.clear()
 	for e in exits:
 		_weights.append(1.0)
-	rotation = desired_rotation()
+	_spin = 0.0
+	_base = desired_rotation()
+	rotation = _base
 	queue_redraw()
 
 
@@ -46,11 +52,13 @@ func desired_rotation() -> float:
 func set_active(index: int) -> void:
 	active_index = index
 	_kill(_rotation_tween)
-	var target := PrismLayout.forward_target(rotation, desired_rotation())
+	var visual := rotation
+	_base = PrismLayout.forward_target(visual, _layout_rotation(_weights))
+	_spin = visual - _base
 	_rotation_tween = create_tween()
-	_rotation_tween.tween_property(self, "rotation", target + OVERSHOOT, 0.06) \
+	_rotation_tween.tween_method(_set_spin, _spin, OVERSHOOT, 0.06) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_rotation_tween.tween_property(self, "rotation", target, 0.03) \
+	_rotation_tween.tween_method(_set_spin, OVERSHOOT, 0.0, 0.03) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	queue_redraw()
 
@@ -75,10 +83,19 @@ func _blend_weights(t: float) -> void:
 	var finals := _final_weights()
 	for i in _weights.size():
 		_weights[i] = lerpf(_from_weights[i], finals[i], t)
-	# Keep the active exit at the bottom while the ring re-shares, unless a tap is turning it.
-	if _rotation_tween == null or not _rotation_tween.is_running():
-		rotation = PrismLayout.nearest_target(rotation, PI / 2.0 - PrismLayout.centers(_weights)[active_index])
+	# The base follows the re-sharing ring; any running spin stays on top of it.
+	_base = PrismLayout.nearest_target(_base, _layout_rotation(_weights))
+	rotation = _base + _spin
 	queue_redraw()
+
+
+func _set_spin(value: float) -> void:
+	_spin = value
+	rotation = _base + _spin
+
+
+func _layout_rotation(weights: Array[float]) -> float:
+	return PI / 2.0 - PrismLayout.centers(weights)[active_index]
 
 
 func _final_weights() -> Array[float]:

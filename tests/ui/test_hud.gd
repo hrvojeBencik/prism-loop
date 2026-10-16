@@ -34,3 +34,13 @@ func test_sheet_actions_unpause_first() -> void:
 	hud.set_paused(true)
 	hud.sheet_action(&"restart")
 	assert_array(order).contains_exactly(["paused=true", "paused=false", "restart"])
+
+
+func test_closing_the_overlay_unpauses() -> void:
+	var hud := _hud()
+	var paused: Array[bool] = []
+	hud.paused_changed.connect(func(p: bool) -> void: paused.append(p))
+	hud.set_paused(true)
+	hud.show_lose(5, 24, true)
+	hud.hide_overlay()
+	assert_array(paused).contains_exactly([true, false])

@@ -98,7 +98,9 @@ func show_lose(sorted: int, total: int, can_continue: bool) -> void:
 func hide_overlay() -> void:
 	_overlay_generation += 1
 	_result.visible = false
-	_sheet.visible = false
+	# A lose screen can open over the pause sheet; closing must never leave the game paused.
+	if _sheet.visible:
+		set_paused(false)
 
 
 func set_paused(paused: bool) -> void:
