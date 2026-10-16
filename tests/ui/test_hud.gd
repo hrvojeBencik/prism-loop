@@ -50,3 +50,12 @@ func test_progress_text() -> void:
 	var hud := _hud()
 	hud.set_progress(14, 24)
 	assert_str(hud.progress_text()).is_equal("14/24")
+
+
+func test_win_screen_fits_on_a_16_by_9_phone() -> void:
+	var hud := _hud()
+	hud.show_win(3, {"best_combo": 9, "time_s": 72.0, "trails": [], "bounds": Rect2()})
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_float(hud.result_content_height()).is_less_equal(Hud.RESULT_HEIGHT)
+	assert_float(Hud.RESULT_HEIGHT).is_less_equal(1920.0 - 2.0 * Hud.TOP)

@@ -236,3 +236,7 @@ func _draw_trails() -> void:
 		if i == _trails.size() - 1:
 			alpha *= clampf(_trail_age / TRAIL_FADE_S, 0.0, 1.0)
 		_trail_layer.draw_polyline(points, Color(Palette.glow(color, 1.3), alpha), TRAIL_WIDTH, true)
+
+
+func loop_outline() -> PackedVector2Array:
+	return _points

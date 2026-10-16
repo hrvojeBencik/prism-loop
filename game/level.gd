@@ -282,7 +282,8 @@ func _on_level_won(stars: int) -> void:
 	await get_tree().create_timer(0.6, true, false, true).timeout
 	if generation == _generation:
 		_hud.show_win(stars, {"best_combo": _sim.best_combo, "time_s": _sim.elapsed,
-			"trails": _belt_view.trail_drawing(), "bounds": _belt_view.loop_bounds()})
+			"trails": _belt_view.trail_drawing(), "bounds": _belt_view.loop_bounds(),
+			"outline": _belt_view.loop_outline()})
 
 
 func _on_level_lost(reason: StringName) -> void:

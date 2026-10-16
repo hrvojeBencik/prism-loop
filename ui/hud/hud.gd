@@ -13,6 +13,9 @@ signal star_landed(index: int)
 
 const SIDE := 88.0
 const TOP := 96.0
+## Result and pause content must fit a 16:9 phone (1920 tall) inside the top and bottom margins.
+const RESULT_HEIGHT := 1700.0
+const BOX_SEPARATION := 24
 const RESULT_FADE_S := 0.3
 const RESULT_RISE := 24.0
 const BUTTON_SIZE := Vector2(760, 176)
@@ -70,7 +73,8 @@ func show_win(stars: int, stats: Dictionary) -> void:
 	_result_box.add_child(InkTheme.title("Cleared"))
 	var drawing := LightDrawing.new()
 	drawing.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	drawing.set_drawing(trails, bounds)
+	var outline: PackedVector2Array = stats.get("outline", PackedVector2Array())
+	drawing.set_drawing(trails, bounds, outline)
 	_result_box.add_child(drawing)
 	var star_row := StarRow.new()
 	_result_box.add_child(star_row)
@@ -244,8 +248,8 @@ func _dim_layer(alpha: float) -> ColorRect:
 func _centered_box() -> VBoxContainer:
 	var box := VBoxContainer.new()
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 32)
-	_anchor(box, Vector2(0.5, 0.5), Rect2(-420, -760, 840, 1520))
+	box.add_theme_constant_override("separation", BOX_SEPARATION)
+	_anchor(box, Vector2(0.5, 0.5), Rect2(-420, -RESULT_HEIGHT / 2.0, 840, RESULT_HEIGHT))
 	return box
 
 
@@ -290,3 +294,7 @@ static func _anchor(control: Control, anchor: Vector2, rect: Rect2) -> void:
 	control.offset_top = rect.position.y
 	control.offset_right = rect.end.x
 	control.offset_bottom = rect.end.y
+
+
+func result_content_height() -> float:
+	return _result_box.get_combined_minimum_size().y

@@ -8,16 +8,19 @@ const ALPHA := 0.55
 
 var _trails: Array = []
 var _bounds := Rect2()
+var _outline := PackedVector2Array()
 
 
 func _init() -> void:
-	custom_minimum_size = Vector2(560, 720)
+	custom_minimum_size = Vector2(560, 440)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-func set_drawing(trails: Array, bounds: Rect2) -> void:
+## `outline` is the belt loop, drawn faintly so the trails sit on a visible ring.
+func set_drawing(trails: Array, bounds: Rect2, outline := PackedVector2Array()) -> void:
 	_trails = trails
 	_bounds = bounds
+	_outline = outline
 	queue_redraw()
 
 
@@ -36,6 +39,8 @@ func _draw() -> void:
 		return
 	draw_set_transform_matrix(xf)
 	var s := xf.get_scale().x
+	if _outline.size() >= 2:
+		draw_polyline(_outline, Palette.BELT, LINE * 4.0 / s, true)
 	for trail: Dictionary in _trails:
 		var points: PackedVector2Array = trail["points"]
 		var color: int = trail["color"]
