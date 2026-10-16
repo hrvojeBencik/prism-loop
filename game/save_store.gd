@@ -19,6 +19,7 @@ var streak := StreakModel.new()
 var settings := DEFAULT_SETTINGS.duplicate()
 var unlocked_skins: Array[String] = ["ink"]
 var daily_done_date := ""
+var ads_removed := false
 
 
 func _init(p_path := PATH, p_legacy_path := LEGACY_PATH) -> void:

@@ -22,6 +22,8 @@ Audio="*res://autoload/audio.gd"
 Clock="*res://autoload/clock.gd"
 Notifications="*res://autoload/notifications.gd"
 Save="*res://autoload/save.gd"
+Analytics="*res://autoload/analytics.gd"
+Ads="*res://autoload/ads.gd"
 Router="*res://autoload/router.gd"
 
 [display]
