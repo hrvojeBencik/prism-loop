@@ -80,3 +80,10 @@ func _draw() -> void:
 	var text := combo_text()
 	if text != "":
 		draw_string(_label_font, Vector2(left, COMBO_BASELINE), text, HORIZONTAL_ALIGNMENT_CENTER, TEXT_WIDTH, InkTheme.SIZE_LABEL, Palette.TEXT_DIM)
+
+
+const CALM_OPACITY := 0.38
+
+
+static func opacity_for(p_level: Danger.Level) -> float:
+	return CALM_OPACITY if p_level == Danger.Level.NORMAL else 1.0

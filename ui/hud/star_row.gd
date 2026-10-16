@@ -58,3 +58,20 @@ func _draw() -> void:
 			var outline := points.duplicate()
 			outline.append(points[0])
 			draw_polyline(outline, Palette.LINE, InkTheme.LINE, true)
+
+
+## The part of `star` below a line that rises with `fill` (0 empty, 1 full).
+static func fill_polygons(star: PackedVector2Array, fill: float) -> Array[PackedVector2Array]:
+	var result: Array[PackedVector2Array] = []
+	if fill <= 0.0:
+		return result
+	var top := INF
+	var bottom := -INF
+	for p in star:
+		top = minf(top, p.y)
+		bottom = maxf(bottom, p.y)
+	var line := bottom - (bottom - top) * clampf(fill, 0.0, 1.0)
+	var wipe := PackedVector2Array([Vector2(-9999, line), Vector2(9999, line), Vector2(9999, bottom + 1.0), Vector2(-9999, bottom + 1.0)])
+	for poly in Geometry2D.intersect_polygons(star, wipe):
+		result.append(poly)
+	return result

@@ -31,3 +31,12 @@ func test_forward_target_makes_a_full_turn_when_already_there() -> void:
 
 func test_nearest_target_takes_the_short_way() -> void:
 	assert_float(PrismLayout.nearest_target(0.1, TAU - 0.1)).is_equal_approx(-0.1, 0.0001)
+
+
+func test_next_open_skips_closed_exits() -> void:
+	assert_int(PrismLayout.next_open(0, [false, true, false, false])).is_equal(2)
+	assert_int(PrismLayout.next_open(3, [false, false, false, false])).is_equal(0)
+
+
+func test_next_open_with_one_open_exit_is_none() -> void:
+	assert_int(PrismLayout.next_open(1, [true, false, true])).is_equal(-1)

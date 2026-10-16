@@ -44,3 +44,13 @@ static func _total(weights: Array[float]) -> float:
 	for w in weights:
 		total += w
 	return total
+
+
+## The exit the next tap makes active, or -1 when no other exit is open.
+static func next_open(active: int, closed: Array[bool]) -> int:
+	var count := closed.size()
+	for step in range(1, count):
+		var index := (active + step) % count
+		if not closed[index]:
+			return index
+	return -1
