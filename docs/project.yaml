@@ -1,7 +1,7 @@
 slug: prism-loop
 name: Prism Loop
 type: game # mobile-app | game | website | client-site | tooling
-status: active# idea | active | paused | done | dropped
+status: active # idea | active | paused | done | dropped
 created: 2026-10-16
 docs: on # off disables every project-docs procedure and hook
 notion:
@@ -25,4 +25,4 @@ notion:
     04-design.md: 38ad5f42d1f5dc44e63225f9a08c137f9d72c3ba99019ccd2f1e129f4db41044
     05-plan.md: 0ba9e92388c21cf19ac5dc8aa5a2e8360c215a2622aae1b10b21b5c5de393d6e
     decisions: ea49b6114ebf51531e97f997153795e0bc4fe298becbcbb1fc4369f4b100ad4a
-    _row: b63db16b6717dd669ecaabec9748a8c99a520cc9c16234ee74b44cd5a91b842f
+    _row: 0c3d9f807ca7cf537495adfce289afec370b184702f193362f5bd05341c1046d
