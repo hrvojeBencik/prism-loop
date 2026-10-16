@@ -18,7 +18,7 @@ script = ExtResource("2_66vt8")
 number = 56
 track = SubResource("Curve2D_xfjj2")
 slot_count = 16
-belt_speed = 2.3714285714285714
+belt_speed = 2.0157142857142856
 feed_interval = 0.4
 colors = Array[int]([0, 1, 2, 3])
 bin_target = 8
@@ -29,8 +29,8 @@ locked_share = 0.15
 mystery_share = 0.2
 bomb_count = 2
 timed_bins = {
-0: 37.0
+0: 41.0
 }
 target_stars = 1.5499999999999998
-measured_stars = 1.7
+measured_stars = 1.95
 measured_win_rate = 1.0

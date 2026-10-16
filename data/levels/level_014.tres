@@ -23,5 +23,5 @@ bin_target = 8
 prisms = Array[ExtResource("1_n6cm6")]([SubResource("Resource_1hx6p")])
 rng_seed = 1014
 target_stars = 1.7599999999999998
-measured_stars = 2.0
+measured_stars = 2.225
 measured_win_rate = 1.0

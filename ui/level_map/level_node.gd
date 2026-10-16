@@ -14,6 +14,8 @@ var stars := 0
 func _init() -> void:
 	flat = true
 	focus_mode = Control.FOCUS_NONE
+	# Pass, not stop: a drag that starts on a node still scrolls the map.
+	mouse_filter = Control.MOUSE_FILTER_PASS
 	custom_minimum_size = Vector2(RADIUS * 2.0 + 40.0, RADIUS * 2.0 + 60.0)
 	size = custom_minimum_size
 
