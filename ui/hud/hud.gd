@@ -9,6 +9,7 @@ signal next_pressed
 signal continue_pressed
 signal replay_tutorial_pressed
 signal map_pressed
+signal settings_pressed
 signal paused_changed(paused: bool)
 signal star_landed(index: int)
 
@@ -156,6 +157,8 @@ func sheet_action(action: StringName) -> void:
 			replay_tutorial_pressed.emit()
 		&"map":
 			map_pressed.emit()
+		&"settings":
+			settings_pressed.emit()
 
 
 func _process(delta: float) -> void:
@@ -221,6 +224,7 @@ func _build_sheet() -> void:
 	box.add_child(_sheet_button("Resume", &"", &"resume"))
 	box.add_child(_sheet_button("Restart", &"OutlineButton", &"restart"))
 	box.add_child(_sheet_button("Level map", &"TextButton", &"map"))
+	box.add_child(_sheet_button("Settings", &"TextButton", &"settings"))
 	if OS.is_debug_build():
 		box.add_child(_sheet_button("Previous level", &"TextButton", &"prev"))
 		box.add_child(_sheet_button("Next level", &"TextButton", &"next"))

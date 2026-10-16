@@ -38,6 +38,7 @@ var _bot_cooldown := 0.0
 var _tutorial := TutorialController.new()
 var _overlay: TutorialOverlay
 var _banner: Banner
+var _settings: SettingsSheet
 
 
 func _ready() -> void:
@@ -75,6 +76,12 @@ func _ready() -> void:
 	add_child(_overlay)
 	_banner = Banner.new()
 	add_child(_banner)
+	_settings = SettingsSheet.new()
+	add_child(_settings)
+	_settings.closed.connect(_apply_skin)
+	_hud.settings_pressed.connect(func() -> void:
+		_hud.set_paused(true)
+		_settings.open())
 	_hud.replay_tutorial_pressed.connect(func() -> void:
 		Save.store.reset()
 		load_level(0))
@@ -160,6 +167,7 @@ func load_level(index: int) -> void:
 			_banner.show_text(text, InputZone.TOP_HUD + _hud.top_inset + 40.0)
 			Save.store.mark_seen(id)
 			break
+	_apply_skin()
 
 
 func _process(delta: float) -> void:
@@ -393,3 +401,9 @@ func _on_tutorial_step(step: int) -> void:
 
 func _to_screen(local: Vector2) -> Vector2:
 	return get_global_transform_with_canvas() * local
+
+
+func _apply_skin() -> void:
+	var skin := Skins.get_skin(Save.store.settings["skin_id"])
+	_prism_view.set_skin(skin)
+	_juice.set_spark_amount(skin["sparks"])

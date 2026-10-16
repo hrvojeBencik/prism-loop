@@ -94,3 +94,8 @@ static func _spark_texture() -> GradientTexture2D:
 	texture.width = 32
 	texture.height = 32
 	return texture
+
+
+func set_spark_amount(amount: int) -> void:
+	for particles in _sparks:
+		particles.amount = amount

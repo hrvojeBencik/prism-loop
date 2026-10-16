@@ -23,6 +23,7 @@ var _closed := {}
 var _rotation_tween: Tween
 var _weight_tween: Tween
 var _combo := 0
+var _skin := Skins.get_skin("ink")
 ## rotation = _base + _spin. _base follows the ring layout; _spin is the tap animation on top,
 ## so a layout change during a spin never fights the spin.
 var _base := 0.0
@@ -112,7 +113,7 @@ func _final_weights() -> Array[float]:
 func _draw() -> void:
 	if exits.is_empty():
 		return
-	draw_arc(Vector2.ZERO, RIM, 0.0, TAU, 96, Palette.LINE, LINE, true)
+	draw_arc(Vector2.ZERO, RIM, 0.0, TAU, 96, _skin["rim"], LINE, true)
 	var centers := PrismLayout.centers(_weights)
 	var closed: Array[bool] = []
 	for i in exits.size():
@@ -125,7 +126,7 @@ func _draw() -> void:
 			continue
 		var base := Palette.item_color(exits[i])
 		if i == active_index:
-			draw_colored_polygon(_ring_segment(from_angle, to_angle), Palette.glow(exits[i], 1.6))
+			draw_colored_polygon(_ring_segment(from_angle, to_angle), Palette.glow(exits[i], float(_skin["glow"])))
 			continue
 		# Inactive exits: one faint arc plus the colour's shape, so the active one reads at a glance.
 		var mid := (OUTER + INNER) / 2.0
@@ -169,3 +170,8 @@ static func _kill(tween: Tween) -> void:
 
 func is_spinning() -> bool:
 	return _rotation_tween != null and _rotation_tween.is_running()
+
+
+func set_skin(skin: Dictionary) -> void:
+	_skin = skin
+	queue_redraw()
