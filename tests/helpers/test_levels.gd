@@ -19,6 +19,8 @@ static func make(colors: Array[int], slot_count: int, bin_target: int, sequence:
 	prism.position = prism_position
 	data.prisms = [prism]
 	data.feeder_position = feeder_position if feeder_position >= 0.0 else slot_count / 2.0
+	# Tests opt in to the ramp, so older timing tests stay exact.
+	data.ramp_per_sort = 1.0
 	return data
 
 

@@ -17,3 +17,7 @@ extends Resource
 ## Fixed colour order. Empty means a seeded random order.
 @export var sequence: Array[int] = []
 @export var rng_seed: int = 1
+## Belt speed multiplier per correct sort. 1.0 turns the ramp off.
+@export var ramp_per_sort: float = 1.03
+## Highest belt speed multiple the ramp reaches.
+@export var ramp_max: float = 1.8

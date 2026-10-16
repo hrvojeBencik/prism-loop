@@ -26,6 +26,13 @@ var bin_counts := {}
 var peak_pressure := 0.0
 var combo := 0
 var prism_point: float
+## Pressure ramp: belt speed multiple, raised by every correct sort.
+var speed_multiplier := 1.0
+## Stats for the result screens.
+var elapsed := 0.0
+var best_combo := 0
+var sorted_count := 0
+var min_free: int
 
 var _feeder_point: float
 var _last_pressure := -1.0
@@ -38,6 +45,7 @@ func _init(p_data: LevelData) -> void:
 	feeder = FeederModel.new(data.colors, data.bin_target, data.feed_interval, data.sequence, data.rng_seed)
 	prism_point = data.prisms[0].position
 	_feeder_point = data.feeder_position
+	min_free = data.slot_count
 	assert(not is_equal_approx(prism_point, _feeder_point), "Prism and feeder must differ")
 	for color in data.colors:
 		bin_counts[color] = 0
@@ -54,13 +62,51 @@ func combo_step() -> int:
 	return mini(combo, MAX_COMBO_STEP)
 
 
+func free_slots() -> int:
+	return belt.slot_count - belt.occupied_count()
+
+
+func total_items() -> int:
+	return data.colors.size() * data.bin_target
+
+
+func current_belt_speed() -> float:
+	return data.belt_speed * speed_multiplier
+
+
+func current_feed_interval() -> float:
+	return data.feed_interval / speed_multiplier
+
+
+## Slot of the item that reaches the prism next, or -1 on an empty belt.
+func next_item_slot() -> int:
+	var best_slot := -1
+	var best_distance := INF
+	for slot in belt.slot_count:
+		if belt.get_item(slot) == null:
+			continue
+		var distance := distance_to_prism(slot)
+		if distance < best_distance:
+			best_distance = distance
+			best_slot = slot
+	return best_slot
+
+
+## Slots left before `slot` reaches the prism. An item sitting on the prism was
+## already decided, so it is a full lap away.
+func distance_to_prism(slot: int) -> float:
+	var distance := fposmod(prism_point - belt.slot_position(slot), belt.slot_count)
+	return distance if distance > 0.0 else float(belt.slot_count)
+
+
 func step(delta: float) -> void:
 	if state != State.PLAYING:
 		return
 	var dt := minf(delta, MAX_STEP)
+	elapsed += dt
 	feeder.tick(dt)
 	var from := belt.offset
-	var to := from + data.belt_speed * dt
+	var to := from + current_belt_speed() * dt
 	belt.offset = to
 	# Prism first: a sort frees its slot before the feeder can fill the belt.
 	for slot in belt.crossings(from, to, prism_point):
@@ -95,7 +141,10 @@ func _on_slot_at_prism(slot: int) -> void:
 		return
 	belt.clear_slot(slot)
 	combo += 1
+	best_combo = maxi(best_combo, combo)
+	sorted_count += 1
 	bin_counts[item.color] += 1
+	_apply_ramp()
 	item_sorted.emit(slot, item)
 	combo_changed.emit(combo)
 	_update_pressure()
@@ -119,9 +168,15 @@ func _on_slot_at_feeder(slot: int) -> void:
 		level_lost.emit(&"belt_full")
 
 
+func _apply_ramp() -> void:
+	speed_multiplier = minf(speed_multiplier * data.ramp_per_sort, data.ramp_max)
+	feeder.interval = current_feed_interval()
+
+
 func _update_pressure() -> void:
 	var value := belt.pressure()
 	peak_pressure = maxf(peak_pressure, value)
+	min_free = mini(min_free, free_slots())
 	if not is_equal_approx(value, _last_pressure):
 		_last_pressure = value
 		belt_pressure_changed.emit(value)

@@ -44,8 +44,9 @@ Status: approved, 2026-10-16
 - The feeder stops when it has inserted every item the bins need.
 
 ### Pressure ramp
-- Each correct sort multiplies the belt speed by 1.03 and the feed interval by 0.97.
-- The ramp stops at 1.8 times the base belt speed and 0.55 times the base feed interval.
+- Each correct sort multiplies the belt speed by `ramp_per_sort` (1.03 by default).
+- The feed interval is the base feed interval divided by the same speed multiple.
+- The ramp stops at `ramp_max` (1.8 by default) times the base belt speed, which puts the feed interval at 0.56 times its base.
 - Levels from 2 onward hold 2 to 3 times as many items as the belt has slots.
 
 ### Modifiers
