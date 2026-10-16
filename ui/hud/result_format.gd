@@ -18,3 +18,11 @@ static func combo(best: int) -> String:
 
 static func progress(sorted: int, total: int) -> String:
 	return "%d of %d sorted" % [sorted, total]
+
+
+static func lose_title(sorted: int, total: int) -> String:
+	return "So close" if sorted * 4 >= total * 3 else "Belt full"
+
+
+static func sorts_left(count: int) -> String:
+	return "1 sort from clear" if count == 1 else "%d sorts from clear" % count

@@ -12,12 +12,17 @@ signal belt_pressure_changed(value: float)
 signal level_won(stars: int)
 signal level_lost(reason: StringName)
 signal item_removed(slot: int)
+signal near_miss
+signal speed_step(step: int)
 
 enum State { PLAYING, WON, LOST }
 
 const MAX_STEP := 0.1
 const MAX_COMBO_STEP := 8
 const CONTINUE_CLEARS := 3
+const NEAR_MISS_FREE := 1
+const NEAR_MISS_COOLDOWN := 2.0
+const SPEED_STEPS := [1.1, 1.2, 1.3, 1.4]
 
 var data: LevelData
 var belt: BeltModel
@@ -38,6 +43,9 @@ var min_free: int
 var continue_used := false
 ## True freezes the belt, the feeder and the clock (tutorial step 1). Taps still rotate.
 var hold := false
+
+var _last_near_miss := -INF
+var _speed_steps_passed := 0
 
 var _feeder_point: float
 var _last_pressure := -1.0
@@ -142,7 +150,11 @@ func _on_slot_at_prism(slot: int) -> void:
 		if combo > 0:
 			combo = 0
 			combo_changed.emit(0)
+		item.laps += 1
 		item_passed.emit(slot, item)
+		if free_slots() <= NEAR_MISS_FREE and elapsed - _last_near_miss >= NEAR_MISS_COOLDOWN:
+			_last_near_miss = elapsed
+			near_miss.emit()
 		return
 	belt.clear_slot(slot)
 	combo += 1
@@ -179,6 +191,12 @@ func _on_slot_at_feeder(slot: int) -> void:
 func _apply_ramp() -> void:
 	speed_multiplier = minf(speed_multiplier * data.ramp_per_sort, data.ramp_max)
 	feeder.interval = current_feed_interval()
+	while _speed_steps_passed < SPEED_STEPS.size():
+		var threshold: float = SPEED_STEPS[_speed_steps_passed]
+		if speed_multiplier < threshold - 0.000001:
+			break
+		_speed_steps_passed += 1
+		speed_step.emit(_speed_steps_passed)
 
 
 func _update_pressure() -> void:
