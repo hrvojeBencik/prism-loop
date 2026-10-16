@@ -12,6 +12,8 @@ var _click: AudioStreamWAV
 var _bin_full: AudioStreamWAV
 var _win: Array[AudioStreamWAV] = []
 var _lose: AudioStreamWAV
+var _bomb: AudioStreamWAV
+var _unlock: AudioStreamWAV
 
 
 func _ready() -> void:
@@ -26,9 +28,13 @@ func _ready() -> void:
 	for note: float in [523.25, 659.25, 783.99]:
 		_win.append(ToneSynth.make_tone(note, 0.35, 0.5))
 	_lose = ToneSynth.make_tone(196.0, 0.45, 0.5, 0.4)
+	_bomb = ToneSynth.make_tone(130.0, 0.25, 0.6, 0.3)
+	_unlock = ToneSynth.make_tone(2400.0, 0.03, 0.3)
 
 
 func play_sort(color: int, combo_step: int) -> void:
+	if color < 0:
+		return
 	_play(_sort_tones[color], ToneSynth.combo_pitch(combo_step))
 
 
@@ -58,3 +64,11 @@ func _play(stream: AudioStreamWAV, pitch: float) -> void:
 	player.stream = stream
 	player.pitch_scale = pitch
 	player.play()
+
+
+func play_bomb() -> void:
+	_play(_bomb, 1.0)
+
+
+func play_unlock() -> void:
+	_play(_unlock, 1.0)

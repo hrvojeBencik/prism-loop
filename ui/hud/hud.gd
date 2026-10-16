@@ -8,6 +8,7 @@ signal prev_pressed
 signal next_pressed
 signal continue_pressed
 signal replay_tutorial_pressed
+signal map_pressed
 signal paused_changed(paused: bool)
 signal star_landed(index: int)
 
@@ -87,7 +88,10 @@ func show_win(stars: int, stats: Dictionary) -> void:
 	caption.add_theme_font_override("font", InkTheme.spaced(InkTheme.SEMIBOLD, STAT_SPACING))
 	_result_box.add_child(caption)
 	_result_box.add_child(_spacer(32))
-	_result_box.add_child(_button("Next level", &"", next_pressed))
+	if bool(stats.get("last", false)):
+		_result_box.add_child(_button("Level map", &"", map_pressed))
+	else:
+		_result_box.add_child(_button("Next level", &"", next_pressed))
 	_result_box.add_child(_button("Replay", &"TextButton", restart_pressed))
 	await get_tree().process_frame
 	for i in stars:
@@ -99,10 +103,10 @@ func show_win(stars: int, stats: Dictionary) -> void:
 		star_landed.emit(i)
 
 
-func show_lose(sorted: int, total: int, can_continue: bool, bins: Array) -> void:
+func show_lose(sorted: int, total: int, can_continue: bool, bins: Array, reason := &"belt_full") -> void:
 	_open_result()
 	_result_box.add_child(InkTheme.caps_label("Level %s" % _level_label.text, Palette.TEXT_DIM))
-	_result_box.add_child(InkTheme.title(ResultFormat.lose_title(sorted, total)))
+	_result_box.add_child(InkTheme.title(ResultFormat.lose_title(sorted, total, reason)))
 	_result_box.add_child(InkTheme.body(ResultFormat.sorts_left(maxi(total - sorted, 0)), Palette.TEXT))
 	_result_box.add_child(_spacer(24))
 	var mini := MiniBins.new()
@@ -150,6 +154,8 @@ func sheet_action(action: StringName) -> void:
 			next_pressed.emit()
 		&"replay_tutorial":
 			replay_tutorial_pressed.emit()
+		&"map":
+			map_pressed.emit()
 
 
 func _process(delta: float) -> void:
@@ -214,8 +220,10 @@ func _build_sheet() -> void:
 	box.add_child(_spacer(48))
 	box.add_child(_sheet_button("Resume", &"", &"resume"))
 	box.add_child(_sheet_button("Restart", &"OutlineButton", &"restart"))
-	box.add_child(_sheet_button("Previous level", &"TextButton", &"prev"))
-	box.add_child(_sheet_button("Next level", &"TextButton", &"next"))
+	box.add_child(_sheet_button("Level map", &"TextButton", &"map"))
+	if OS.is_debug_build():
+		box.add_child(_sheet_button("Previous level", &"TextButton", &"prev"))
+		box.add_child(_sheet_button("Next level", &"TextButton", &"next"))
 	if OS.is_debug_build():
 		box.add_child(_sheet_button("Replay tutorial", &"TextButton", &"replay_tutorial"))
 

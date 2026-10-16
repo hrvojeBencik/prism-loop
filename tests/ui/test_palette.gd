@@ -28,3 +28,12 @@ func test_colours_match_design_doc() -> void:
 	assert_str(Palette.item_color(1).to_html(false)).is_equal("ffd60a")
 	assert_str(Palette.item_color(2).to_html(false)).is_equal("30d158")
 	assert_str(Palette.item_color(3).to_html(false)).is_equal("0a84ff")
+
+
+func test_bomb_and_debris_have_their_own_look() -> void:
+	assert_int(Palette.shape_for(ItemState.TRASH)).is_equal(Palette.Shape.CROSS)
+	assert_int(Palette.shape_for(ItemState.DEBRIS)).is_equal(Palette.Shape.SHARD)
+	assert_int(Palette.shape_points(Palette.Shape.CROSS, 30.0).size()).is_equal(12)
+	assert_int(Palette.shape_points(Palette.Shape.SHARD, 30.0).size()).is_equal(4)
+	assert_str(Palette.item_color(ItemState.TRASH).to_html(false)).is_equal("8e8e93")
+	assert_str(Palette.item_color(ItemState.DEBRIS).to_html(false)).is_equal("3a3a40")

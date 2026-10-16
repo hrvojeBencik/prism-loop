@@ -6,6 +6,9 @@ extends Node2D
 const BASE_SIZE := Vector2(1080, 1920)
 const BIN_Y := 1640.0
 const BIN_SAG := 40.0
+## Bins shrink and pack closer when 5 share the screen (4 colours plus trash).
+const BIN_SMALL_SCALE := 0.85
+const BIN_ROW_WIDTH := 1040.0
 const BIN_SPACING := 236.0
 const FLIGHT_S := 0.18
 const BOT_TAP_INTERVAL := 0.12
@@ -32,7 +35,6 @@ var _heartbeat := 0.0
 var _paused := false
 var _autoplay := false
 var _bot_cooldown := 0.0
-var _progress := ProgressStore.new()
 var _tutorial := TutorialController.new()
 var _overlay: TutorialOverlay
 var _banner: Banner
@@ -74,11 +76,12 @@ func _ready() -> void:
 	_banner = Banner.new()
 	add_child(_banner)
 	_hud.replay_tutorial_pressed.connect(func() -> void:
-		_progress.reset()
+		Save.store.reset()
 		load_level(0))
 	_hud.restart_pressed.connect(func() -> void: load_level(_index))
 	_hud.prev_pressed.connect(func() -> void: load_level(_index - 1))
-	_hud.next_pressed.connect(func() -> void: load_level(_index + 1))
+	_hud.next_pressed.connect(func() -> void: load_level(LevelLoader.next_index(_index)))
+	_hud.map_pressed.connect(func() -> void: Router.go_to_map())
 	_hud.continue_pressed.connect(_on_continue_pressed)
 	_hud.paused_changed.connect(func(paused: bool) -> void: get_tree().paused = paused)
 	_hud.star_landed.connect(func(_i: int) -> void:
@@ -86,9 +89,11 @@ func _ready() -> void:
 		Haptics.play(&"star"))
 	get_viewport().size_changed.connect(_center_vertically)
 	_center_vertically()
-	_levels = PrototypeLevels.all()
+	_levels = LevelLoader.all()
+	_index = Router.level_index
 	_read_user_args()
-	load_level(0)
+	Screenshot.from_args(self)
+	load_level(_index)
 
 
 func load_level(index: int) -> void:
@@ -99,7 +104,7 @@ func load_level(index: int) -> void:
 	_juice.reset()
 	for pop in _combo_pops:
 		pop.visible = false
-	_index = posmod(index, _levels.size())
+	_index = clampi(index, 0, _levels.size() - 1)
 	_sim = GameSim.new(_levels[_index])
 	_sim.item_sorted.connect(_on_item_sorted)
 	_sim.prism_rotated.connect(_on_prism_rotated)
@@ -110,6 +115,9 @@ func load_level(index: int) -> void:
 	_sim.level_lost.connect(_on_level_lost)
 	_sim.near_miss.connect(_on_near_miss)
 	_sim.speed_step.connect(_on_speed_step)
+	_sim.item_unlocked.connect(func(_s: int, _i: ItemState) -> void:
+		Audio.play_unlock()
+		Haptics.play(&"unlock"))
 	_hud.show_level(_sim.data.number)
 	_belt_view.bind(_sim)
 	_free_counter.setup(_sim.data.slot_count)
@@ -119,12 +127,17 @@ func load_level(index: int) -> void:
 	for child in _bins_root.get_children():
 		child.queue_free()
 	_bins.clear()
-	var colors := _sim.data.colors
-	var spots := BinLayout.positions(colors.size(), BASE_SIZE.x / 2.0, BIN_Y, BIN_SPACING, BIN_SAG)
+	var colors: Array[int] = _sim.data.colors.duplicate()
+	if _sim.data.bomb_count > 0:
+		colors.append(ItemState.TRASH)
+	var bin_scale := 1.0 if colors.size() <= 4 else BIN_SMALL_SCALE
+	var spacing := BinLayout.fit_spacing(colors.size(), BIN_SPACING, BinView.SIZE.x * bin_scale, BIN_ROW_WIDTH)
+	var spots := BinLayout.positions(colors.size(), BASE_SIZE.x / 2.0, BIN_Y, spacing, BIN_SAG)
 	for i in colors.size():
 		var bin := BinView.new()
 		_bins_root.add_child(bin)
-		bin.setup(colors[i], _sim.data.bin_target)
+		bin.base_scale = bin_scale
+		bin.setup(colors[i], 0 if colors[i] == ItemState.TRASH else _sim.data.bin_target)
 		bin.position = spots[i]
 		_bins[colors[i]] = bin
 	_heartbeat = 0.0
@@ -132,20 +145,20 @@ func load_level(index: int) -> void:
 	_hud.set_progress(0, _sim.total_items())
 	_update_chute()
 	_overlay.show_step(0)
-	if _index == 0 and not _progress.tutorial_done:
+	if _index == 0 and not Save.store.tutorial_done:
 		_tutorial = TutorialController.new()
 		_tutorial.step_changed.connect(_on_tutorial_step)
 		_tutorial.time_scale_requested.connect(func(s: float) -> void: Engine.time_scale = s)
 		_tutorial.finished.connect(func() -> void:
-			_progress.mark_tutorial_done()
+			Save.store.mark_tutorial_done()
 			_overlay.show_step(0))
 		_tutorial.start(_sim)
 	for banner in Banners.for_level(_levels, _index):
 		var id: String = banner["id"]
-		if not _progress.has_seen(id):
+		if not Save.store.has_seen(id):
 			var text: String = banner["text"]
 			_banner.show_text(text, InputZone.TOP_HUD + _hud.top_inset + 40.0)
-			_progress.mark_seen(id)
+			Save.store.mark_seen(id)
 			break
 
 
@@ -153,6 +166,12 @@ func _process(delta: float) -> void:
 	if _paused:
 		return
 	_sim.step(delta)
+	for key in _sim.data.timed_bins:
+		var timed_color: int = key
+		var total: float = _sim.data.timed_bins[key]
+		if _bins.has(timed_color):
+			var timed_bin: BinView = _bins[timed_color]
+			timed_bin.set_time(_sim.time_left(timed_color), total)
 	if _tutorial.active:
 		_tutorial.update(delta / maxf(Engine.time_scale, 0.01))
 		if _tutorial.step == 2 and _tutorial.watched_slot >= 0:
@@ -247,8 +266,9 @@ func _on_item_sorted(slot: int, item: ItemState) -> void:
 	var bin: BinView = _bins[item.color]
 	var generation := _generation
 	var combo_step := _sim.combo_step()
-	_belt_view.add_trail(item.color, item.laps)
-	_hud.set_progress(_sim.sorted_count, _sim.total_items())
+	if item.color >= 0:
+		_belt_view.add_trail(item.color, item.laps)
+		_hud.set_progress(_sim.sorted_count, _sim.total_items())
 	if _sim.combo >= 2:
 		_combo_pops[_next_pop].pop("×%d" % _sim.combo, item.color, _prism_view.position - Vector2(0.0, PrismView.RIM + 40.0))
 		_next_pop = (_next_pop + 1) % _combo_pops.size()
@@ -265,6 +285,11 @@ func _on_item_landed(view: ItemView, bin: BinView, generation: int, combo_step: 
 	_belt_view.release(view)
 	bin.add_one()
 	_tutorial.on_sort_landed()
+	if bin.color_id == ItemState.TRASH:
+		Audio.play_bomb()
+		Haptics.play(&"bomb")
+		_juice.shake(4.0, 0.15)
+		return
 	_juice.sparks(bin.position + Vector2(0.0, -40.0), bin.color_id)
 	Audio.play_sort(bin.color_id, combo_step)
 	Haptics.play(&"sort", combo_step)
@@ -276,6 +301,7 @@ func _on_item_landed(view: ItemView, bin: BinView, generation: int, combo_step: 
 
 func _on_level_won(stars: int) -> void:
 	_tutorial.finish_now()
+	Save.store.record_win(_sim.data.number, stars)
 	var generation := _generation
 	Haptics.play(&"win")
 	Audio.play_win()
@@ -283,7 +309,7 @@ func _on_level_won(stars: int) -> void:
 	print("level_won stars=%d t=%.1f" % [stars, Time.get_ticks_msec() / 1000.0])
 	await get_tree().create_timer(0.6, true, false, true).timeout
 	if generation == _generation:
-		_hud.show_win(stars, {"best_combo": _sim.best_combo, "time_s": _sim.elapsed,
+		_hud.show_win(stars, {"last": _index == _levels.size() - 1, "best_combo": _sim.best_combo, "time_s": _sim.elapsed,
 			"trails": _belt_view.trail_drawing(), "bounds": _belt_view.loop_bounds(),
 			"outline": _belt_view.loop_outline()})
 
@@ -299,7 +325,8 @@ func _on_level_lost(reason: StringName) -> void:
 		var bins: Array = []
 		for color in _sim.data.colors:
 			bins.append({"color": color, "count": _sim.bin_counts[color], "target": _sim.data.bin_target})
-		_hud.show_lose(_sim.sorted_count, _sim.total_items(), not _sim.continue_used, bins)
+		var can_continue := not _sim.continue_used and reason == &"belt_full"
+		_hud.show_lose(_sim.sorted_count, _sim.total_items(), can_continue, bins, reason)
 
 
 func _center_vertically() -> void:
@@ -320,35 +347,16 @@ func _setup_glow() -> void:
 
 
 func _read_user_args() -> void:
-	var screenshot_path := ""
-	var screenshot_at := 6.0
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--autoplay":
 			_autoplay = true
-		elif arg.begins_with("--screenshot="):
-			screenshot_path = arg.trim_prefix("--screenshot=")
-		elif arg.begins_with("--screenshot-at="):
-			screenshot_at = float(arg.trim_prefix("--screenshot-at="))
+		elif arg == "--sampler":
+			_levels = [ModifierSampler.level()]
+			_index = 0
 		elif arg == "--reset-progress":
-			_progress.reset()
+			Save.store.reset()
 		elif arg.begins_with("--quit-after="):
 			_quit_later(float(arg.trim_prefix("--quit-after=")))
-	if screenshot_path != "":
-		_take_screenshot_later(screenshot_path, screenshot_at)
-
-
-func _take_screenshot_later(path: String, seconds: float) -> void:
-	await get_tree().create_timer(seconds, true, false, true).timeout
-	await RenderingServer.frame_post_draw
-	var image := get_viewport().get_texture().get_image()
-	# With HDR 2D the viewport holds linear colour; the screen gets an sRGB conversion, so match it.
-	if get_viewport().use_hdr_2d:
-		for y in image.get_height():
-			for x in image.get_width():
-				image.set_pixel(x, y, image.get_pixel(x, y).linear_to_srgb())
-	image.save_png(path)
-	print("screenshot saved %s" % path)
-	get_tree().quit()
 
 
 func _quit_later(seconds: float) -> void:

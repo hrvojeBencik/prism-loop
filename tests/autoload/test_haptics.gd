@@ -55,3 +55,9 @@ func test_unknown_event_plays_nothing() -> void:
 	var h := _make()
 	h.play(&"nonsense")
 	assert_array(_calls).is_empty()
+
+
+func test_modifier_patterns() -> void:
+	var h := _make()
+	assert_array(h.pattern_for(&"bomb")).is_equal([[40, 0.8, 0]])
+	assert_array(h.pattern_for(&"unlock")).is_equal([[10, 0.5, 0]])

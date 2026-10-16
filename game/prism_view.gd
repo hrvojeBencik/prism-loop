@@ -165,3 +165,7 @@ func _ring_segment(from_angle: float, to_angle: float) -> PackedVector2Array:
 static func _kill(tween: Tween) -> void:
 	if tween and tween.is_valid():
 		tween.kill()
+
+
+func is_spinning() -> bool:
+	return _rotation_tween != null and _rotation_tween.is_running()

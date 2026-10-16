@@ -1,0 +1,32 @@
+class_name MapLayout
+extends RefCounted
+## Positions on the level map: level 1 at the bottom, a gentle snake upward, a gap before each world.
+
+const ROW := 220.0
+const WORLD_GAP := 200.0
+const TOP := 260.0
+const BOTTOM := 320.0
+const MARGIN := 140.0
+const SWING := 300.0
+
+
+static func is_world_start(number: int) -> bool:
+	return (number - 1) % LevelCatalog.LEVELS_PER_WORLD == 0
+
+
+static func content_height(count: int) -> float:
+	var worlds := ceili(float(count) / LevelCatalog.LEVELS_PER_WORLD)
+	return TOP + BOTTOM + (count - 1) * ROW + worlds * WORLD_GAP
+
+
+static func node_position(number: int, count: int, width: float) -> Vector2:
+	var world := LevelCatalog.world_of(number)
+	var y := content_height(count) - BOTTOM - (number - 1) * ROW - world * WORLD_GAP
+	var swing := minf(SWING, width / 2.0 - MARGIN)
+	var x := width / 2.0 + sin((number - 1) * 0.75) * swing
+	return Vector2(x, y)
+
+
+## The level that pulses on the map: the highest unlocked one, or 0 once every level is won.
+static func current_level(highest_unlocked: int, count: int) -> int:
+	return highest_unlocked if highest_unlocked <= count else 0
