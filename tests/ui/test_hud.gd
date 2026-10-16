@@ -11,7 +11,7 @@ func test_stars_stop_landing_after_the_next_level_shows() -> void:
 	var hud := _hud()
 	var landed: Array[int] = []
 	hud.star_landed.connect(func(i: int) -> void: landed.append(i))
-	hud.show_win(3, {"closest_call": 3, "best_combo": 9, "time_s": 72.0})
+	hud.show_win(3, {"best_combo": 9, "time_s": 72.0, "trails": [], "bounds": Rect2()})
 	hud.show_level(2)
 	await await_millis(1000)
 	assert_array(landed).is_empty()
@@ -21,7 +21,7 @@ func test_win_lands_every_earned_star() -> void:
 	var hud := _hud()
 	var landed: Array[int] = []
 	hud.star_landed.connect(func(i: int) -> void: landed.append(i))
-	hud.show_win(2, {"closest_call": 3, "best_combo": 9, "time_s": 72.0})
+	hud.show_win(2, {"best_combo": 9, "time_s": 72.0, "trails": [], "bounds": Rect2()})
 	await await_millis(1200)
 	assert_array(landed).contains_exactly([0, 1])
 
@@ -41,6 +41,12 @@ func test_closing_the_overlay_unpauses() -> void:
 	var paused: Array[bool] = []
 	hud.paused_changed.connect(func(p: bool) -> void: paused.append(p))
 	hud.set_paused(true)
-	hud.show_lose(5, 24, true)
+	hud.show_lose(5, 24, true, [])
 	hud.hide_overlay()
 	assert_array(paused).contains_exactly([true, false])
+
+
+func test_progress_text() -> void:
+	var hud := _hud()
+	hud.set_progress(14, 24)
+	assert_str(hud.progress_text()).is_equal("14/24")

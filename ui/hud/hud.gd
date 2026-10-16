@@ -16,6 +16,7 @@ const TOP := 96.0
 const RESULT_FADE_S := 0.3
 const RESULT_RISE := 24.0
 const BUTTON_SIZE := Vector2(760, 176)
+const PROGRESS_WIDTH := 300.0
 const FRAME_WINDOW := 120
 ## HDR 2D blends in linear light, so a layer must be nearly opaque to hide the game.
 const LAYER_ALPHA := 0.98
@@ -28,6 +29,8 @@ var top_inset := 0.0
 
 var _root: Control
 var _level_label: Label
+var _progress_fill: ColorRect
+var _progress_label: Label
 var _fps_label: Label
 var _sheet: ColorRect
 var _result: ColorRect
@@ -59,18 +62,24 @@ func show_level(number: int) -> void:
 
 func show_win(stars: int, stats: Dictionary) -> void:
 	var generation := _open_result()
-	var closest: int = stats["closest_call"]
 	var best: int = stats["best_combo"]
 	var seconds: float = stats["time_s"]
+	var trails: Array = stats["trails"]
+	var bounds: Rect2 = stats["bounds"]
 	_result_box.add_child(InkTheme.caps_label("Level %s" % _level_label.text, Palette.TEXT_DIM))
 	_result_box.add_child(InkTheme.title("Cleared"))
+	var drawing := LightDrawing.new()
+	drawing.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	drawing.set_drawing(trails, bounds)
+	_result_box.add_child(drawing)
 	var star_row := StarRow.new()
 	_result_box.add_child(star_row)
-	_result_box.add_child(_hairline())
-	_result_box.add_child(_stat_row("Closest call", ResultFormat.closest_call(closest)))
-	_result_box.add_child(_stat_row("Best combo", ResultFormat.combo(best)))
-	_result_box.add_child(_stat_row("Time", ResultFormat.time(seconds)))
-	_result_box.add_child(_spacer(48))
+	var hero := InkTheme.title(ResultFormat.combo(best))
+	_result_box.add_child(hero)
+	var caption := InkTheme.caps_label("Best combo · %s" % ResultFormat.time(seconds), Palette.TEXT_DIM)
+	caption.add_theme_font_override("font", InkTheme.spaced(InkTheme.SEMIBOLD, STAT_SPACING))
+	_result_box.add_child(caption)
+	_result_box.add_child(_spacer(32))
 	_result_box.add_child(_button("Next level", &"", next_pressed))
 	_result_box.add_child(_button("Replay", &"TextButton", restart_pressed))
 	await get_tree().process_frame
@@ -83,16 +92,28 @@ func show_win(stars: int, stats: Dictionary) -> void:
 		star_landed.emit(i)
 
 
-func show_lose(sorted: int, total: int, can_continue: bool) -> void:
+func show_lose(sorted: int, total: int, can_continue: bool, bins: Array) -> void:
 	_open_result()
 	_result_box.add_child(InkTheme.caps_label("Level %s" % _level_label.text, Palette.TEXT_DIM))
-	_result_box.add_child(InkTheme.title("Belt full"))
-	_result_box.add_child(InkTheme.body(ResultFormat.progress(sorted, total), Palette.TEXT_DIM))
-	_result_box.add_child(_progress_line(float(sorted) / maxi(total, 1)))
+	_result_box.add_child(InkTheme.title(ResultFormat.lose_title(sorted, total)))
+	_result_box.add_child(InkTheme.body(ResultFormat.sorts_left(maxi(total - sorted, 0)), Palette.TEXT))
+	_result_box.add_child(_spacer(24))
+	var mini := MiniBins.new()
+	mini.set_bins(bins)
+	_result_box.add_child(mini)
 	_result_box.add_child(_spacer(96))
 	_result_box.add_child(_button("Try again", &"", restart_pressed))
 	if can_continue:
 		_result_box.add_child(_button("▶  Clear 3 spaces", &"OutlineButton", continue_pressed))
+
+
+func set_progress(sorted: int, total: int) -> void:
+	_progress_fill.size.x = PROGRESS_WIDTH * (0.0 if total <= 0 else clampf(float(sorted) / total, 0.0, 1.0))
+	_progress_label.text = "%d/%d" % [sorted, total]
+
+
+func progress_text() -> String:
+	return _progress_label.text
 
 
 func hide_overlay() -> void:
@@ -146,12 +167,23 @@ func _build_top() -> void:
 	_level_label.add_theme_font_size_override("font_size", InkTheme.SIZE_BODY)
 	_level_label.position = Vector2(SIDE, y - 36.0)
 	_root.add_child(_level_label)
-	var line := ColorRect.new()
-	line.color = Palette.LINE
-	line.position = Vector2(SIDE + 96.0, y)
-	line.size = Vector2(300.0, InkTheme.LINE)
-	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.add_child(line)
+	var track := ColorRect.new()
+	track.color = Palette.SOCKET
+	track.position = Vector2(SIDE + 96.0, y)
+	track.size = Vector2(PROGRESS_WIDTH, InkTheme.LINE)
+	track.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(track)
+	_progress_fill = ColorRect.new()
+	_progress_fill.color = Palette.TEXT
+	_progress_fill.size = Vector2(0.0, InkTheme.LINE)
+	_progress_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	track.add_child(_progress_fill)
+	_progress_label = Label.new()
+	_progress_label.add_theme_font_override("font", InkTheme.SEMIBOLD)
+	_progress_label.add_theme_font_size_override("font_size", 32)
+	_progress_label.add_theme_color_override("font_color", Palette.TEXT_DIM)
+	_progress_label.position = Vector2(SIDE + 96.0 + PROGRESS_WIDTH + 24.0, y - 22.0)
+	_root.add_child(_progress_label)
 	var pause := PauseIcon.new()
 	_root.add_child(pause)
 	_anchor(pause, Vector2(1.0, 0.0), Rect2(-SIDE - 112.0, y - 56.0, 112.0, 112.0))
@@ -240,39 +272,6 @@ func _sheet_button(text: String, variation: StringName, action: StringName) -> B
 	else:
 		button.pressed.connect(func() -> void: sheet_action(action))
 	return button
-
-
-func _stat_row(label: String, value: String) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.custom_minimum_size = Vector2(STAT_WIDTH, 0)
-	row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var left := InkTheme.caps_label(label, Palette.TEXT_DIM)
-	left.add_theme_font_override("font", InkTheme.spaced(InkTheme.SEMIBOLD, STAT_SPACING))
-	left.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(left)
-	var right := InkTheme.body(value, Palette.TEXT)
-	right.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	row.add_child(right)
-	return row
-
-
-func _hairline() -> ColorRect:
-	var line := ColorRect.new()
-	line.color = Palette.LINE
-	line.custom_minimum_size = Vector2(STAT_WIDTH, InkTheme.LINE)
-	line.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	return line
-
-
-func _progress_line(share: float) -> Control:
-	var bar := Control.new()
-	bar.custom_minimum_size = Vector2(480, 12)
-	bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	bar.draw.connect(func() -> void:
-		bar.draw_rect(Rect2(Vector2.ZERO, bar.size), Palette.SOCKET)
-		bar.draw_rect(Rect2(Vector2.ZERO, Vector2(bar.size.x * clampf(share, 0.0, 1.0), bar.size.y)), Palette.TEXT))
-	return bar
 
 
 func _spacer(height: float) -> Control:

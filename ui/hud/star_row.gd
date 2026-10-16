@@ -8,7 +8,7 @@ const BIG := 1.35
 const SPACING := 190.0
 const LAND_S := 0.25
 
-var _scales: Array[float] = [1.0, 1.0, 1.0]
+var _fills: Array[float] = [0.0, 0.0, 0.0]
 var _earned: Array[bool] = [false, false, false]
 
 
@@ -23,15 +23,13 @@ func earned_count() -> int:
 
 func land(index: int) -> Signal:
 	_earned[index] = true
-	_scales[index] = 2.2
 	var tween := create_tween()
-	tween.tween_method(_set_star_scale.bind(index), 2.2, 1.0, LAND_S) \
-		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_method(_set_star_fill.bind(index), 0.0, 1.0, LAND_S).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	return tween.finished
 
 
-func _set_star_scale(value: float, index: int) -> void:
-	_scales[index] = value
+func _set_star_fill(value: float, index: int) -> void:
+	_fills[index] = value
 	queue_redraw()
 
 
@@ -47,17 +45,19 @@ static func star_points(radius: float) -> PackedVector2Array:
 func _draw() -> void:
 	var center := size / 2.0
 	for i in 3:
-		var base := RADIUS * (BIG if i == 1 else 1.0) * _scales[i]
+		var radius := RADIUS * (BIG if i == 1 else 1.0)
 		var offset := center + Vector2((i - 1) * SPACING, -12.0 if i == 1 else 0.0)
-		var points := star_points(base)
-		for k in points.size():
-			points[k] += offset
-		if _earned[i]:
-			draw_colored_polygon(points, Palette.item_color(1))
-		else:
-			var outline := points.duplicate()
-			outline.append(points[0])
-			draw_polyline(outline, Palette.LINE, InkTheme.LINE, true)
+		var points := star_points(radius)
+		var outline := PackedVector2Array()
+		for p in points:
+			outline.append(p + offset)
+		outline.append(outline[0])
+		draw_polyline(outline, Palette.LINE, InkTheme.LINE, true)
+		for poly in fill_polygons(points, _fills[i]):
+			var moved := PackedVector2Array()
+			for p in poly:
+				moved.append(p + offset)
+			draw_colored_polygon(moved, Palette.item_color(1))
 
 
 ## The part of `star` below a line that rises with `fill` (0 empty, 1 full).
