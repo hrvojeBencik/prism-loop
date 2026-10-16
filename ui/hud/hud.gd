@@ -88,7 +88,10 @@ func show_win(stars: int, stats: Dictionary) -> void:
 	caption.add_theme_font_override("font", InkTheme.spaced(InkTheme.SEMIBOLD, STAT_SPACING))
 	_result_box.add_child(caption)
 	_result_box.add_child(_spacer(32))
-	_result_box.add_child(_button("Next level", &"", next_pressed))
+	if bool(stats.get("last", false)):
+		_result_box.add_child(_button("Level map", &"", map_pressed))
+	else:
+		_result_box.add_child(_button("Next level", &"", next_pressed))
 	_result_box.add_child(_button("Replay", &"TextButton", restart_pressed))
 	await get_tree().process_frame
 	for i in stars:

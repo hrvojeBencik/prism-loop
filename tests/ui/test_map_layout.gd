@@ -23,3 +23,9 @@ func test_world_starts() -> void:
 	assert_bool(MapLayout.is_world_start(1)).is_true()
 	assert_bool(MapLayout.is_world_start(16)).is_true()
 	assert_bool(MapLayout.is_world_start(17)).is_false()
+
+
+func test_no_current_level_once_every_level_is_won() -> void:
+	assert_int(MapLayout.current_level(5, 60)).is_equal(5)
+	assert_int(MapLayout.current_level(60, 60)).is_equal(60)
+	assert_int(MapLayout.current_level(61, 60)).is_equal(0)

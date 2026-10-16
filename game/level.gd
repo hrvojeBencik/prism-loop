@@ -309,7 +309,7 @@ func _on_level_won(stars: int) -> void:
 	print("level_won stars=%d t=%.1f" % [stars, Time.get_ticks_msec() / 1000.0])
 	await get_tree().create_timer(0.6, true, false, true).timeout
 	if generation == _generation:
-		_hud.show_win(stars, {"best_combo": _sim.best_combo, "time_s": _sim.elapsed,
+		_hud.show_win(stars, {"last": _index == _levels.size() - 1, "best_combo": _sim.best_combo, "time_s": _sim.elapsed,
 			"trails": _belt_view.trail_drawing(), "bounds": _belt_view.loop_bounds(),
 			"outline": _belt_view.loop_outline()})
 

@@ -25,3 +25,8 @@ static func node_position(number: int, count: int, width: float) -> Vector2:
 	var swing := minf(SWING, width / 2.0 - MARGIN)
 	var x := width / 2.0 + sin((number - 1) * 0.75) * swing
 	return Vector2(x, y)
+
+
+## The level that pulses on the map: the highest unlocked one, or 0 once every level is won.
+static func current_level(highest_unlocked: int, count: int) -> int:
+	return highest_unlocked if highest_unlocked <= count else 0

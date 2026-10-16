@@ -59,3 +59,18 @@ func test_win_screen_fits_on_a_16_by_9_phone() -> void:
 	await get_tree().process_frame
 	assert_float(hud.result_content_height()).is_less_equal(Hud.RESULT_HEIGHT)
 	assert_float(Hud.RESULT_HEIGHT).is_less_equal(1920.0 - 2.0 * Hud.TOP)
+
+
+func test_last_level_win_offers_the_map_instead_of_next() -> void:
+	var hud := _hud()
+	var maps := [0]
+	hud.map_pressed.connect(func() -> void: maps[0] += 1)
+	hud.show_win(3, {"best_combo": 9, "time_s": 72.0, "trails": [], "bounds": Rect2(), "last": true})
+	var texts: Array[String] = []
+	for button: Button in hud.find_children("*", "Button", true, false):
+		if button.is_visible_in_tree():
+			texts.append(button.text)
+			if button.text == "Level map":
+				button.pressed.emit()
+	assert_bool(texts.has("Next level")).is_false()
+	assert_int(maps[0]).is_equal(1)

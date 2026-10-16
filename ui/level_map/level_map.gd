@@ -26,7 +26,7 @@ func _ready() -> void:
 	_content.custom_minimum_size = Vector2(width, MapLayout.content_height(LevelCatalog.COUNT))
 	_content.draw.connect(_draw_path)
 	_scroll.add_child(_content)
-	var next := mini(Save.store.highest_unlocked, LevelCatalog.COUNT)
+	var next := MapLayout.current_level(Save.store.highest_unlocked, LevelCatalog.COUNT)
 	for n in range(1, LevelCatalog.COUNT + 1):
 		var node := LevelNode.new()
 		node.setup(n, Save.store.is_unlocked(n), n == next, Save.store.best_stars(n))
@@ -63,7 +63,7 @@ func _ready() -> void:
 			Router.go_to_map())
 		add_child(unlock)
 	await get_tree().process_frame
-	var target := MapLayout.node_position(next, LevelCatalog.COUNT, width).y
+	var target := MapLayout.node_position(next if next > 0 else LevelCatalog.COUNT, LevelCatalog.COUNT, width).y
 	_scroll.scroll_vertical = int(target - get_viewport().get_visible_rect().size.y / 2.0)
 
 

@@ -25,6 +25,9 @@ func _init(p_path := PATH, p_legacy_path := LEGACY_PATH) -> void:
 
 
 func record_win(level: int, earned: int) -> void:
+	# Only catalog levels count; debug levels (the sampler is 99) never touch progress.
+	if level < 1 or level > LevelCatalog.COUNT:
+		return
 	stars[level] = maxi(best_stars(level), earned)
 	highest_unlocked = maxi(highest_unlocked, level + 1)
 	write()
@@ -111,11 +114,20 @@ func _read(file_path: String) -> bool:
 	var seen: Variant = data.get("seen_banners")
 	if not (unlocked is float or unlocked is int) or not stars_in is Dictionary or not done is bool or not seen is Array:
 		return false
-	highest_unlocked = maxi(int(unlocked), 1)
+	var unlocked_value: float = unlocked
+	highest_unlocked = int(clampf(unlocked_value, 1.0, LevelCatalog.COUNT + 1.0))
 	stars = {}
 	var stars_dict: Dictionary = stars_in
 	for key in stars_dict:
-		stars[int(str(key))] = clampi(int(stars_dict[key]), 0, 3)
+		var value: Variant = stars_dict[key]
+		var level_text := str(key)
+		# Skip anything a newer or damaged file might hold instead of a level number and a count.
+		if not level_text.is_valid_int() or not (value is float or value is int):
+			continue
+		var level := level_text.to_int()
+		if level >= 1 and level <= LevelCatalog.COUNT:
+			var count: float = value
+			stars[level] = clampi(int(count), 0, 3)
 	tutorial_done = done
 	seen_banners.clear()
 	var seen_list: Array = seen

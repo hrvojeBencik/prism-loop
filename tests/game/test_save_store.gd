@@ -79,3 +79,22 @@ func test_unlock_all_and_reset() -> void:
 	assert_bool(store.is_unlocked(60)).is_true()
 	store.reset()
 	assert_bool(store.is_unlocked(2)).is_false()
+
+
+func test_wins_outside_the_catalog_are_not_recorded() -> void:
+	var store := _store()
+	store.record_win(99, 3)
+	store.record_win(0, 3)
+	assert_int(store.highest_unlocked).is_equal(1)
+	assert_int(store.total_stars()).is_equal(0)
+
+
+func test_bad_values_are_skipped_without_partial_state() -> void:
+	var file := FileAccess.open(PATH, FileAccess.WRITE)
+	file.store_string('{"version":1,"highest_unlocked":1e300,"stars":{"1":null,"x":9,"2":2,"3":{"a":1}},"tutorial_done":true,"seen_banners":[]}')
+	file.close()
+	var store := _store()
+	assert_int(store.highest_unlocked).is_equal(LevelCatalog.COUNT + 1)
+	assert_int(store.total_stars()).is_equal(2)
+	assert_int(store.best_stars(2)).is_equal(2)
+	assert_bool(store.tutorial_done).is_true()
