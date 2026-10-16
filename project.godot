@@ -5,6 +5,7 @@ config_version=5
 config/name="Prism Loop"
 run/main_scene="res://game/level.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
+config/icon="res://icon.png"
 run/max_fps=0
 
 [autoload]
