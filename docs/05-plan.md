@@ -2,10 +2,10 @@
 
 Generated from tasks.yaml on 2026-10-16. Do not edit; edit tasks.yaml.
 
-Overall: 10/12 tasks done (83%).
+Overall: 12/21 tasks done (57%).
 
-## M1: Validate game feel with a playable prototype on iPhone and Android (active)
-Progress: 10/12 tasks (83%). Target: 2026-10-23.
+## M1: Validate game feel with a playable prototype on iPhone and Android (done)
+Progress: 12/12 tasks (100%). Target: 2026-10-23. Done: 2026-10-16.
 
 | Id | Task | Status | Est. h | Due | Done |
 |---|---|---|---|---|---|
@@ -19,5 +19,20 @@ Progress: 10/12 tasks (83%). Target: 2026-10-23.
 | T008 | Build belt, prism, bin and item views wired to GameSim | done | 3 |  | 2026-10-16 |
 | T009 | Add prototype HUD with pressure bar, fps meter and result overlay | done | 2 |  | 2026-10-16 |
 | T010 | Add juice with sparks, shake and slow motion | done | 1 |  | 2026-10-16 |
-| T011 | Build debug apps for Android and iOS | in_progress | 2 |  |  |
-| T012 | Playtest on devices and record the go/no-go decision | todo | 2 |  |  |
+| T011 | Build debug apps for Android and iOS | done | 2 |  | 2026-10-16 |
+| T012 | Playtest on devices and record the go/no-go decision | done | 2 |  | 2026-10-16 |
+
+## M2: Make the prototype losable, learnable and premium for playtest round 2 (active)
+Progress: 0/9 tasks (0%). Target: 2026-10-26.
+
+| Id | Task | Status | Est. h | Due | Done |
+|---|---|---|---|---|---|
+| T013 | Add pressure ramp, level stats and danger level | todo | 2 |  |  |
+| T014 | Remove full exits from the prism and add ring layout math | todo | 2 |  |  |
+| T015 | Add Minimal Ink palette, Inter font and theme | todo | 2 |  |  |
+| T016 | Restyle world views in Minimal Ink and add the free counter | todo | 4 |  |  |
+| T017 | Build HUD, pause sheet, result screens and continue | todo | 4 |  |  |
+| T018 | Build level 1 tutorial, progress store and banners | todo | 4 |  |  |
+| T019 | Build human-like bot and difficulty simulator | todo | 2 |  |  |
+| T020 | Shorten level 1 and tune levels 2 and 3 by simulation | todo | 2 |  |  |
+| T021 | Build for devices and run playtest round 2 | todo | 2 |  |  |
