@@ -173,6 +173,7 @@ func load_level(index: int) -> void:
 			Save.store.mark_seen(id)
 			break
 	_apply_skin()
+	Analytics.level_start(_sim.data.number)
 
 
 func _process(delta: float) -> void:
@@ -325,6 +326,9 @@ func _on_level_won(stars: int) -> void:
 	if _daily or _sim.data.number <= LevelCatalog.COUNT:
 		streak = Save.store.record_streak_win(today)
 		Save.reschedule_reminder()
+	Analytics.level_complete(_sim.data.number, stars, _sim.elapsed)
+	if not streak.is_empty() and bool(streak["increased"]):
+		Analytics.streak(streak["count"])
 	var generation := _generation
 	Haptics.play(&"win")
 	Audio.play_win()
@@ -343,6 +347,7 @@ func _on_level_lost(reason: StringName) -> void:
 	Audio.play_lose()
 	_juice.shake(10.0, 0.3)
 	print("level_lost reason=%s t=%.1f" % [reason, Time.get_ticks_msec() / 1000.0])
+	Analytics.level_fail(_sim.data.number, reason, _sim.sorted_count)
 	await get_tree().create_timer(0.4, true, false, true).timeout
 	if generation == _generation:
 		var bins: Array = []
