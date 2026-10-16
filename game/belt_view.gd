@@ -15,6 +15,7 @@ const STREAK_S := 0.6
 const STREAK_SLOTS := 1.5
 
 var _sim: GameSim
+var _center := Vector2.INF
 var _curve: Curve2D
 var _length := 0.0
 var _points := PackedVector2Array()
@@ -47,6 +48,7 @@ func bind(sim: GameSim) -> void:
 	_curve = sim.data.track
 	_length = _curve.get_baked_length()
 	_points = _curve.get_baked_points()
+	_center = Vector2.INF
 	_socket_alpha = PackedFloat32Array()
 	_socket_alpha.resize(sim.belt.slot_count)
 	_socket_alpha.fill(1.0)
@@ -84,11 +86,14 @@ func item_position(slot: int) -> Vector2:
 	return point_at(_sim.belt.slot_position(slot))
 
 
+## Centre of the loop's bounds; worked out once per track, it is read on every sort.
 func loop_center() -> Vector2:
-	var bounds := Rect2(_points[0], Vector2.ZERO)
-	for p in _points:
-		bounds = bounds.expand(p)
-	return bounds.get_center()
+	if _center == Vector2.INF:
+		var bounds := Rect2(_points[0], Vector2.ZERO)
+		for p in _points:
+			bounds = bounds.expand(p)
+		_center = bounds.get_center()
+	return _center
 
 
 ## Hands the item in `slot` to the caller, who must call release() when done.

@@ -8,7 +8,9 @@ signal dismissed
 ## Opaque: HDR 2D blends in linear light, so any see-through dim lets the board's numbers show.
 const DIM := Palette.BACKGROUND
 const FADE_S := 0.25
-const DRAWING_Y := 620.0
+const DRAWING_Y := 700.0
+const BUTTON_SIZE := Vector2(840, 156)
+const BUTTON_BOTTOM := 160.0
 const HINT_SIZE := 64
 
 var _blocker: ColorRect
@@ -42,7 +44,10 @@ func _ready() -> void:
 	_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	_box.add_theme_constant_override("separation", 36)
 	_blocker.add_child(_box)
-	_title = InkTheme.caps_label("", Palette.TEXT)
+	var eyebrow := InkTheme.caps_label("New", Palette.item_color(1))
+	_box.add_child(eyebrow)
+	_title = InkTheme.title("")
+	_title.add_theme_font_size_override("font_size", 120)
 	_box.add_child(_title)
 	_body = InkTheme.body("", Palette.TEXT_DIM)
 	_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -50,10 +55,8 @@ func _ready() -> void:
 	_got_it = Button.new()
 	_got_it.text = "Got it"
 	_got_it.focus_mode = Control.FOCUS_NONE
-	_got_it.custom_minimum_size = Vector2(520, SettingsSheet.TOUCH_MIN)
-	_got_it.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_got_it.pressed.connect(press_got_it)
-	_box.add_child(_got_it)
+	_blocker.add_child(_got_it)
 	_hint = Label.new()
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.add_theme_font_override("font", InkTheme.LIGHT)
@@ -67,7 +70,7 @@ func _ready() -> void:
 func show_kind(kind: String) -> void:
 	_kind = kind
 	var text: Dictionary = MechanicIntros.TEXTS[kind]
-	_title.text = String(text["title"]).to_upper()
+	_title.text = text["title"]
 	_body.text = text["body"]
 	var size := get_viewport().get_visible_rect().size
 	_item.visible = kind != "timed"
@@ -82,8 +85,10 @@ func show_kind(kind: String) -> void:
 		_bin.setup(2, 8)
 		_bin.set_time(20.0, 30.0)
 		_bin.position = Vector2(size.x / 2.0, DRAWING_Y)
-	_box.position = Vector2(0.0, DRAWING_Y + 240.0)
-	_box.size = Vector2(size.x, 600.0)
+	_box.position = Vector2(0.0, DRAWING_Y + 200.0)
+	_box.size = Vector2(size.x, 460.0)
+	_got_it.position = Vector2((size.x - BUTTON_SIZE.x) / 2.0, size.y - BUTTON_BOTTOM - BUTTON_SIZE.y)
+	_got_it.size = BUTTON_SIZE
 	_blocker.visible = true
 	_blocker.modulate.a = 0.0
 	create_tween().tween_property(_blocker, "modulate:a", 1.0, FADE_S)

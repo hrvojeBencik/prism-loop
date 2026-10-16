@@ -51,3 +51,20 @@ func test_streak_chip_opens_the_streak_sheet() -> void:
 	assert_int(sheets.size()).is_equal(1)
 	map.streak_chip().pressed.emit()
 	assert_bool((sheets[0] as StreakSheet).is_open()).is_true()
+
+
+func test_play_button_starts_the_next_level() -> void:
+	Save.store.record_win(1, 3)
+	var map: Control = auto_free(load("res://ui/level_map/level_map.tscn").instantiate())
+	add_child(map)
+	await get_tree().process_frame
+	assert_str(map.play_button().text).is_equal("Play level 2")
+
+
+func test_daily_card_shows_locked_before_level_5() -> void:
+	var map: Control = auto_free(load("res://ui/level_map/level_map.tscn").instantiate())
+	add_child(map)
+	await get_tree().process_frame
+	var cards := map.find_children("*", "DailyCard", false, false)
+	assert_int(cards.size()).is_equal(1)
+	assert_bool((cards[0] as DailyCard).locked).is_true()

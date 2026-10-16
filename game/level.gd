@@ -102,7 +102,8 @@ func _ready() -> void:
 	_hud.map_pressed.connect(func() -> void: _leave(Router.go_to_map))
 	_hud.continue_pressed.connect(_on_continue_pressed)
 	_hud.paused_changed.connect(func(paused: bool) -> void: get_tree().paused = paused)
-	_hud.star_landed.connect(func(_i: int) -> void:
+	_hud.star_landed.connect(func(i: int) -> void:
+		Audio.play_star(i)
 		_juice.shake(6.0, 0.25)
 		Haptics.play(&"star"))
 	get_viewport().size_changed.connect(_center_vertically)
@@ -376,7 +377,7 @@ func _on_level_won(stars: int) -> void:
 	await get_tree().create_timer(0.6, true, false, true).timeout
 	if generation == _generation:
 		_hud.show_win(stars, {"last": _index == _levels.size() - 1, "streak": streak, "best_combo": _sim.best_combo, "time_s": _sim.elapsed,
-			"misses": _sim.misses,
+			"misses": _sim.misses, "teaser": "" if _daily else ResultFormat.teaser(_sim.data.number, stars),
 			"trails": _belt_view.trail_drawing(), "bounds": _belt_view.loop_bounds(),
 			"outline": _belt_view.loop_outline()})
 

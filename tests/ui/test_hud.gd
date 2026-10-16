@@ -79,7 +79,7 @@ func test_last_level_win_offers_the_map_instead_of_next() -> void:
 func test_win_shows_the_streak_and_a_new_skin() -> void:
 	var hud := _hud()
 	hud.show_win(3, {"best_combo": 9, "time_s": 72.0, "trails": [], "bounds": Rect2(),
-		"streak": {"count": 3, "increased": true, "skin": "ember"}})
+		"streak": {"count": 3, "increased": true, "skin": "ember"}, "misses": 1, "teaser": "Bombs arrive in 3 levels"})
 	var texts: Array[String] = []
 	for label: Label in hud.find_children("*", "Label", true, false):
 		texts.append(label.text.to_upper())

@@ -23,6 +23,7 @@ const RESULT_RISE := 24.0
 const PRIMARY_SIZE := Vector2(840, 156)
 const HALF_SIZE := Vector2(408, 136)
 const SHEET_RADIUS := 64
+const ACTIONS_FADE_S := 0.2
 const PROGRESS_WIDTH := 360.0
 const PROGRESS_LINE := 6.0
 const FRAME_WINDOW := 120
@@ -101,16 +102,24 @@ func show_win(stars: int, stats: Dictionary) -> void:
 	var streak: Dictionary = stats.get("streak", {})
 	if not streak.is_empty():
 		_result_box.add_child(_streak_pill(streak))
-	_result_box.add_child(_spacer(16))
-	var last := bool(stats.get("last", false))
-	if last:
-		_result_box.add_child(_icon_button(&"map", "Level map", &"", PRIMARY_SIZE, map_pressed))
-		_result_box.add_child(_icon_button(&"restart", "Replay", &"OutlineButton", PRIMARY_SIZE, restart_pressed))
+	var teaser: String = stats.get("teaser", "")
+	if teaser != "":
+		var line := InkTheme.body(teaser, Palette.TEXT_DIM)
+		line.add_theme_font_size_override("font_size", 36)
+		_result_box.add_child(line)
+	_result_box.add_child(_spacer(8))
+	# Buttons fade in once the stars have landed, so the celebration reads first.
+	var actions := VBoxContainer.new()
+	actions.add_theme_constant_override("separation", BOX_SEPARATION)
+	actions.modulate.a = 0.0
+	_result_box.add_child(actions)
+	if bool(stats.get("last", false)):
+		actions.add_child(_icon_button(&"map", "Level map", &"", PRIMARY_SIZE, map_pressed))
+		actions.add_child(_icon_button(&"restart", "Replay", &"OutlineButton", PRIMARY_SIZE, restart_pressed))
 	else:
-		_result_box.add_child(_icon_button(&"next", "Next level", &"", PRIMARY_SIZE, next_pressed))
-		var row := _pair(_icon_button(&"restart", "Replay", &"OutlineButton", HALF_SIZE, restart_pressed),
-			_icon_button(&"map", "Level map", &"OutlineButton", HALF_SIZE, map_pressed))
-		_result_box.add_child(row)
+		actions.add_child(_icon_button(&"next", "Next level", &"", PRIMARY_SIZE, next_pressed))
+		actions.add_child(_pair(_icon_button(&"restart", "Replay", &"OutlineButton", HALF_SIZE, restart_pressed),
+			_icon_button(&"map", "Level map", &"OutlineButton", HALF_SIZE, map_pressed)))
 	await get_tree().process_frame
 	for i in stars:
 		if generation != _overlay_generation:
@@ -119,6 +128,8 @@ func show_win(stars: int, stats: Dictionary) -> void:
 		if generation != _overlay_generation:
 			return
 		star_landed.emit(i)
+	if generation == _overlay_generation and is_instance_valid(actions):
+		create_tween().tween_property(actions, "modulate:a", 1.0, ACTIONS_FADE_S)
 
 
 func show_lose(sorted: int, total: int, can_continue: bool, bins: Array, reason := &"belt_full") -> void:
@@ -136,8 +147,8 @@ func show_lose(sorted: int, total: int, can_continue: bool, bins: Array, reason 
 	_result_box.add_child(card)
 	_result_box.add_child(_spacer(48))
 	if can_continue:
-		_result_box.add_child(_icon_button(&"play", "Clear 3 spaces", &"", PRIMARY_SIZE, continue_pressed))
-		var note := InkTheme.body("Watch a short ad and keep this run", Palette.TEXT_DIM)
+		_result_box.add_child(_icon_button(&"play", "Clear 3 spaces  ·  Ad", &"", PRIMARY_SIZE, continue_pressed))
+		var note := InkTheme.body("A short video, then you keep this run", Palette.TEXT_DIM)
 		note.add_theme_font_size_override("font_size", 34)
 		_result_box.add_child(note)
 		_result_box.add_child(_spacer(8))

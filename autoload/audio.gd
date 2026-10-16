@@ -52,6 +52,11 @@ func play_win() -> void:
 		await get_tree().create_timer(0.09, true, false, true).timeout
 
 
+## One rising note per landed star: C5, E5, G5.
+func play_star(index: int) -> void:
+	_play(_win[clampi(index, 0, _win.size() - 1)], 1.0)
+
+
 func play_lose() -> void:
 	_play(_lose, 1.0)
 

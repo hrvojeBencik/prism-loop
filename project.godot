@@ -33,6 +33,7 @@ Analytics="*res://autoload/analytics.gd"
 Ads="*res://autoload/ads.gd"
 Iap="*res://autoload/iap.gd"
 Router="*res://autoload/router.gd"
+ButtonFeel="*res://autoload/button_feel.gd"
 
 [display]
 
