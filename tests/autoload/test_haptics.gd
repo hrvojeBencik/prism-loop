@@ -20,6 +20,7 @@ func test_patterns_match_design_doc() -> void:
 	assert_array(h.pattern_for(&"pressure")).is_equal([[12, 0.4, 0]])
 	assert_array(h.pattern_for(&"win")).is_equal([[15, 0.4, 50], [20, 0.6, 50], [30, 0.9, 0]])
 	assert_array(h.pattern_for(&"lose")).is_equal([[250, 0.5, 0]])
+	assert_array(h.pattern_for(&"star")).is_equal([[15, 0.6, 0]])
 
 
 func test_sort_strength_rises_with_combo_and_caps() -> void:

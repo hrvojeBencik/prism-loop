@@ -8,6 +8,7 @@ const PATTERNS := {
 	&"pressure": [[12, 0.4, 0]],
 	&"win": [[15, 0.4, 50], [20, 0.6, 50], [30, 0.9, 0]],
 	&"lose": [[250, 0.5, 0]],
+	&"star": [[15, 0.6, 0]],
 }
 const SORT_DURATION_MS := 15
 const SORT_BASE := 0.5

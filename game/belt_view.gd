@@ -46,6 +46,7 @@ func bind(sim: GameSim) -> void:
 	set_danger(false)
 	sim.item_inserted.connect(_on_item_inserted)
 	sim.item_passed.connect(_on_item_passed)
+	sim.item_removed.connect(_on_item_removed)
 	queue_redraw()
 	_danger_edge.queue_redraw()
 
@@ -152,3 +153,14 @@ func _acquire() -> ItemView:
 	var view := ItemView.new()
 	add_child(view)
 	return view
+
+
+func _on_item_removed(slot: int) -> void:
+	if not _views.has(slot):
+		return
+	var view: ItemView = _views[slot]
+	_views.erase(slot)
+	_flying.append(view)
+	var tween := view.animate()
+	tween.tween_property(view, "scale", Vector2.ZERO, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	tween.tween_callback(func() -> void: release(view))

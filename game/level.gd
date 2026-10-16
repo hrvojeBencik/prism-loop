@@ -54,7 +54,11 @@ func _ready() -> void:
 	_hud.restart_pressed.connect(func() -> void: load_level(_index))
 	_hud.prev_pressed.connect(func() -> void: load_level(_index - 1))
 	_hud.next_pressed.connect(func() -> void: load_level(_index + 1))
-	_hud.star_landed.connect(func(_i: int) -> void: _juice.shake(6.0, 0.25))
+	_hud.continue_pressed.connect(_on_continue_pressed)
+	_hud.paused_changed.connect(func(paused: bool) -> void: get_tree().paused = paused)
+	_hud.star_landed.connect(func(_i: int) -> void:
+		_juice.shake(6.0, 0.25)
+		Haptics.play(&"star"))
 	get_viewport().size_changed.connect(_center_vertically)
 	_center_vertically()
 	_levels = PrototypeLevels.all()
@@ -63,6 +67,7 @@ func _ready() -> void:
 
 
 func load_level(index: int) -> void:
+	get_tree().paused = false
 	_generation += 1
 	_juice.reset()
 	_index = posmod(index, _levels.size())
@@ -117,9 +122,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var touch := event as InputEventScreenTouch
 	if touch == null or not touch.pressed:
 		return
-	var local := make_input_local(touch) as InputEventScreenTouch
-	var visible_size := get_viewport_rect().size
-	if InputZone.is_play_area(local.position + Vector2(0.0, position.y), visible_size):
+	if InputZone.is_play_area(touch.position, _hud.top_inset):
 		_on_tap()
 
 
@@ -159,7 +162,6 @@ func _on_pressure_changed(_value: float) -> void:
 	_danger = Danger.level_for(free, _sim.data.slot_count)
 	_free_counter.set_state(free, _danger)
 	_belt_view.set_danger(_danger == Danger.Level.DANGER)
-	_hud.set_pressure(_sim.belt.pressure())
 
 
 func _on_item_sorted(slot: int, item: ItemState) -> void:
@@ -196,7 +198,7 @@ func _on_level_won(stars: int) -> void:
 	print("level_won stars=%d t=%.1f" % [stars, Time.get_ticks_msec() / 1000.0])
 	await get_tree().create_timer(0.6, true, false, true).timeout
 	if generation == _generation:
-		_hud.show_win(stars)
+		_hud.show_win(stars, {"closest_call": _sim.min_free, "best_combo": _sim.best_combo, "time_s": _sim.elapsed})
 
 
 func _on_level_lost(reason: StringName) -> void:
@@ -207,7 +209,7 @@ func _on_level_lost(reason: StringName) -> void:
 	print("level_lost reason=%s t=%.1f" % [reason, Time.get_ticks_msec() / 1000.0])
 	await get_tree().create_timer(0.4, true, false, true).timeout
 	if generation == _generation:
-		_hud.show_lose()
+		_hud.show_lose(_sim.sorted_count, _sim.total_items(), not _sim.continue_used)
 
 
 func _center_vertically() -> void:
@@ -260,3 +262,8 @@ func _take_screenshot_later(path: String, seconds: float) -> void:
 func _quit_later(seconds: float) -> void:
 	await get_tree().create_timer(seconds, true, false, true).timeout
 	get_tree().quit()
+
+
+func _on_continue_pressed() -> void:
+	if _sim.continue_after_loss():
+		_hud.hide_overlay()

@@ -1,13 +1,36 @@
 extends GdUnitTestSuite
 
 
-func test_stars_stop_landing_after_the_next_level_shows() -> void:
+func _hud() -> Hud:
 	var hud: Hud = auto_free(Hud.new())
 	add_child(hud)
+	return hud
+
+
+func test_stars_stop_landing_after_the_next_level_shows() -> void:
+	var hud := _hud()
 	var landed: Array[int] = []
 	hud.star_landed.connect(func(i: int) -> void: landed.append(i))
-	hud.show_win(3)
-	# The player taps Next before the first star lands.
+	hud.show_win(3, {"closest_call": 3, "best_combo": 9, "time_s": 72.0})
 	hud.show_level(2)
 	await await_millis(1000)
 	assert_array(landed).is_empty()
+
+
+func test_win_lands_every_earned_star() -> void:
+	var hud := _hud()
+	var landed: Array[int] = []
+	hud.star_landed.connect(func(i: int) -> void: landed.append(i))
+	hud.show_win(2, {"closest_call": 3, "best_combo": 9, "time_s": 72.0})
+	await await_millis(1200)
+	assert_array(landed).contains_exactly([0, 1])
+
+
+func test_sheet_actions_unpause_first() -> void:
+	var hud := _hud()
+	var order: Array[String] = []
+	hud.paused_changed.connect(func(p: bool) -> void: order.append("paused=%s" % p))
+	hud.restart_pressed.connect(func() -> void: order.append("restart"))
+	hud.set_paused(true)
+	hud.sheet_action(&"restart")
+	assert_array(order).contains_exactly(["paused=true", "paused=false", "restart"])

@@ -11,11 +11,13 @@ signal combo_changed(step: int)
 signal belt_pressure_changed(value: float)
 signal level_won(stars: int)
 signal level_lost(reason: StringName)
+signal item_removed(slot: int)
 
 enum State { PLAYING, WON, LOST }
 
 const MAX_STEP := 0.1
 const MAX_COMBO_STEP := 8
+const CONTINUE_CLEARS := 3
 
 var data: LevelData
 var belt: BeltModel
@@ -33,6 +35,7 @@ var elapsed := 0.0
 var best_combo := 0
 var sorted_count := 0
 var min_free: int
+var continue_used := false
 
 var _feeder_point: float
 var _last_pressure := -1.0
@@ -190,3 +193,27 @@ func _all_bins_full() -> bool:
 		if bin_counts[color] < data.bin_target:
 			return false
 	return true
+
+
+## Clears the items nearest the feeder and resumes play. Once per attempt, only after a loss.
+func continue_after_loss() -> bool:
+	if state != State.LOST or continue_used:
+		return false
+	continue_used = true
+	var slots: Array[int] = []
+	for slot in belt.slot_count:
+		if belt.get_item(slot) != null:
+			slots.append(slot)
+	slots.sort_custom(func(a: int, b: int) -> bool:
+		return _distance_to_feeder(a) < _distance_to_feeder(b))
+	for i in mini(CONTINUE_CLEARS, slots.size()):
+		belt.clear_slot(slots[i])
+		item_removed.emit(slots[i])
+	state = State.PLAYING
+	_update_pressure()
+	return true
+
+
+func _distance_to_feeder(slot: int) -> float:
+	var d := fposmod(belt.slot_position(slot) - _feeder_point, belt.slot_count)
+	return minf(d, belt.slot_count - d)
