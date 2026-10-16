@@ -181,4 +181,4 @@ tasks:
     title: Build for devices and run playtest round 3
     status: in_progress
     estimate_h: 1
-    note: APK built; waiting for the phone to be connected
+    note: Round 3 build installed on Galaxy S25+; waiting for Hrvoje's playtest
