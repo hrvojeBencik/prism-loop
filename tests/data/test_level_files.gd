@@ -13,7 +13,8 @@ func test_every_level_is_winnable_and_follows_the_speed_curve() -> void:
 	for n in range(2, LevelCatalog.COUNT + 1):
 		var level := LevelLoader.load_level(n)
 		assert_float(level.measured_win_rate).is_greater_equal(0.6)
-		assert_float(level.belt_speed).is_less_equal(LevelCatalog.belt_speed(n))
+		# Speeds are stored as 32-bit floats, so allow rounding.
+		assert_float(level.belt_speed).is_less_equal(LevelCatalog.belt_speed(n) + 0.001)
 
 
 func test_next_after_the_last_level_stays_on_it() -> void:

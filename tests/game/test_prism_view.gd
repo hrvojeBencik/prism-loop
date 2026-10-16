@@ -40,20 +40,21 @@ func test_no_jump_after_the_spin_when_an_exit_closes() -> void:
 	var view := _view([0, 1, 2])
 	view.close_exit(0)
 	view.set_active(1)
-	# The fastest legitimate motion is the spin: 128 degrees in 60 ms. A frame may move that fast
-	# for its real duration plus the overshoot; a snap on a short frame moves much more.
-	var max_speed := deg_to_rad(128.0) / 0.06
+	# Once the tap spin has finished, the ring only settles toward its final angle; the old bug
+	# snapped away from it. This holds at any frame rate.
 	var start := Time.get_ticks_msec()
-	var previous := view.rotation
-	var worst_excess := 0.0
+	var previous := INF
+	var worst_increase := 0.0
 	while Time.get_ticks_msec() - start < 400:
 		await get_tree().process_frame
-		# The engine's own frame delta is what the tweens advanced by.
-		var allowed := max_speed * get_process_delta_time() + deg_to_rad(8.0)
-		worst_excess = maxf(worst_excess, absf(wrapf(view.rotation - previous, -PI, PI)) - allowed)
-		previous = view.rotation
-	assert_float(worst_excess).is_less_equal(0.0)
-	assert_float(wrapf(view.rotation - view.desired_rotation(), -PI, PI)).is_equal_approx(0.0, 0.001)
+		if view.is_spinning():
+			continue
+		var distance := absf(wrapf(view.rotation - view.desired_rotation(), -PI, PI))
+		if previous < INF:
+			worst_increase = maxf(worst_increase, distance - previous)
+		previous = distance
+	assert_float(worst_increase).is_less_equal(0.0001)
+	assert_float(previous).is_equal_approx(0.0, 0.001)
 
 
 func test_counter_clockwise_tap_spins_backwards() -> void:
