@@ -19,6 +19,8 @@ var _combo := 0
 
 
 func setup(p_exits: Array[int]) -> void:
+	if _tween and _tween.is_valid():
+		_tween.kill()
 	exits = p_exits.duplicate()
 	active_index = 0
 	_target_angle = 0.0

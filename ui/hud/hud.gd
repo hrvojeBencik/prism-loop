@@ -22,6 +22,8 @@ var _next_button: Button
 var _frame_ms := PackedFloat32Array()
 var _last_usec := 0
 var _fps_refresh := 0.0
+## Bumped whenever the overlay closes, so a running star animation knows to stop.
+var _overlay_generation := 0
 
 
 func _ready() -> void:
@@ -53,12 +55,15 @@ func show_win(stars: int) -> void:
 	_title.text = "Level complete"
 	_next_button.visible = true
 	_overlay.visible = true
+	var generation := _overlay_generation
 	for star in _stars:
 		star.visible = true
 		star.modulate = Color(1, 1, 1, 0.15)
 		star.scale = Vector2.ONE
 	await get_tree().process_frame
 	for i in stars:
+		if generation != _overlay_generation:
+			return
 		var star := _stars[i]
 		star.pivot_offset = star.size / 2.0
 		star.modulate = Color(1.6, 1.3, 0.4)
@@ -67,6 +72,8 @@ func show_win(stars: int) -> void:
 		tween.tween_property(star, "scale", Vector2.ONE, STAR_S) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		await tween.finished
+		if generation != _overlay_generation:
+			return
 		star_landed.emit(i)
 
 
@@ -79,6 +86,7 @@ func show_lose() -> void:
 
 
 func hide_overlay() -> void:
+	_overlay_generation += 1
 	_overlay.visible = false
 
 
