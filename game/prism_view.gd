@@ -1,56 +1,69 @@
 class_name PrismView
 extends Node2D
-## The rotating prism ring. Exit i sits at local angle PI/2 - i*step, so the
-## active exit points down toward the bins when rotation = active_index * step.
+## The prism ring in Minimal Ink. Open exits share the ring; the active exit
+## points down toward the bins. Full exits shrink away over 200 ms.
 
-const OUTER := 96.0
-const INNER := 52.0
-const GAP := 0.07
+const OUTER := 112.0
+const INNER := 68.0
+const RIM := 150.0
+const GAP := 0.06
+const LINE := 4.0
 ## 8 degrees in radians.
 const OVERSHOOT := 0.13962634
+const CLOSE_S := 0.2
 
 var exits: Array[int] = []
 var active_index := 0
 
-var _target_angle := 0.0
-var _tween: Tween
-var _full := {}
+var _weights: Array[float] = []
+var _from_weights: Array[float] = []
+var _closed := {}
+var _rotation_tween: Tween
+var _weight_tween: Tween
 var _combo := 0
 
 
 func setup(p_exits: Array[int]) -> void:
-	if _tween and _tween.is_valid():
-		_tween.kill()
+	_kill(_rotation_tween)
+	_kill(_weight_tween)
 	exits = p_exits.duplicate()
 	active_index = 0
-	_target_angle = 0.0
-	rotation = 0.0
-	_full.clear()
 	_combo = 0
+	_closed.clear()
+	_weights.clear()
+	for e in exits:
+		_weights.append(1.0)
+	rotation = desired_rotation()
 	queue_redraw()
+
+
+## Rotation that puts the active exit at the bottom, using the final (post-animation) layout.
+func desired_rotation() -> float:
+	return PI / 2.0 - PrismLayout.centers(_final_weights())[active_index]
 
 
 ## Spins clockwise to `index`: 60 ms out to the overshoot, 30 ms back.
 func set_active(index: int) -> void:
-	var count := exits.size()
-	var steps := posmod(index - active_index, count)
-	if steps == 0:
-		steps = count
 	active_index = index
-	_target_angle += steps * TAU / count
-	if _tween and _tween.is_valid():
-		_tween.kill()
-	_tween = create_tween()
-	_tween.tween_property(self, "rotation", _target_angle + OVERSHOOT, 0.06) \
+	_kill(_rotation_tween)
+	var target := PrismLayout.forward_target(rotation, desired_rotation())
+	_rotation_tween = create_tween()
+	_rotation_tween.tween_property(self, "rotation", target + OVERSHOOT, 0.06) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_tween.tween_property(self, "rotation", _target_angle, 0.03) \
+	_rotation_tween.tween_property(self, "rotation", target, 0.03) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	queue_redraw()
 
 
-func set_full(color: int) -> void:
-	_full[color] = true
-	queue_redraw()
+func close_exit(color: int) -> void:
+	var index := exits.find(color)
+	if index < 0 or _closed.has(index):
+		return
+	_closed[index] = true
+	_kill(_weight_tween)
+	_from_weights = _weights.duplicate()
+	_weight_tween = create_tween()
+	_weight_tween.tween_method(_blend_weights, 0.0, 1.0, CLOSE_S)
 
 
 func set_combo(step: int) -> void:
@@ -58,31 +71,56 @@ func set_combo(step: int) -> void:
 	queue_redraw()
 
 
+func _blend_weights(t: float) -> void:
+	var finals := _final_weights()
+	for i in _weights.size():
+		_weights[i] = lerpf(_from_weights[i], finals[i], t)
+	# Keep the active exit at the bottom while the ring re-shares, unless a tap is turning it.
+	if _rotation_tween == null or not _rotation_tween.is_running():
+		rotation = PrismLayout.nearest_target(rotation, PI / 2.0 - PrismLayout.centers(_weights)[active_index])
+	queue_redraw()
+
+
+func _final_weights() -> Array[float]:
+	var finals: Array[float] = []
+	for i in exits.size():
+		finals.append(0.0 if _closed.has(i) else 1.0)
+	return finals
+
+
 func _draw() -> void:
-	var count := exits.size()
-	if count == 0:
+	if exits.is_empty():
 		return
-	var step := TAU / count
-	for i in count:
-		var center := PI / 2.0 - i * step
-		var color := Palette.item_color(exits[i])
-		if _full.has(exits[i]):
-			color = Color(color, 0.25)
-		elif i == active_index:
-			color = Palette.glow(exits[i], 1.8)
+	draw_arc(Vector2.ZERO, RIM, 0.0, TAU, 96, Palette.LINE, LINE, true)
+	var centers := PrismLayout.centers(_weights)
+	for i in exits.size():
+		var half := PrismLayout.half_span(_weights, i)
+		var from_angle := centers[i] - half + GAP
+		var to_angle := centers[i] + half - GAP
+		if to_angle <= from_angle:
+			continue
+		var points := _ring_segment(from_angle, to_angle)
+		if i == active_index:
+			draw_colored_polygon(points, Palette.glow(exits[i], 1.6))
 		else:
-			color = Color(color, 0.55)
-		draw_colored_polygon(_ring_segment(center - step / 2.0 + GAP, center + step / 2.0 - GAP), color)
-	if _combo > 0:
-		draw_arc(Vector2.ZERO, OUTER + 12.0, 0.0, TAU, 64, Color(1, 1, 1, 0.06 * _combo), 6.0, true)
+			var outline := points.duplicate()
+			outline.append(points[0])
+			draw_polyline(outline, Color(Palette.item_color(exits[i]), 0.6), LINE, true)
+	if _combo > 1:
+		draw_arc(Vector2.ZERO, RIM + 16.0, 0.0, TAU, 96, Color(1, 1, 1, 0.05 * _combo), 6.0, true)
 
 
 func _ring_segment(from_angle: float, to_angle: float) -> PackedVector2Array:
 	var points := PackedVector2Array()
-	for k in 13:
-		var angle := lerpf(from_angle, to_angle, k / 12.0)
+	for k in 17:
+		var angle := lerpf(from_angle, to_angle, k / 16.0)
 		points.append(Vector2(cos(angle), sin(angle)) * OUTER)
-	for k in 13:
-		var angle := lerpf(to_angle, from_angle, k / 12.0)
+	for k in 17:
+		var angle := lerpf(to_angle, from_angle, k / 16.0)
 		points.append(Vector2(cos(angle), sin(angle)) * INNER)
 	return points
+
+
+static func _kill(tween: Tween) -> void:
+	if tween and tween.is_valid():
+		tween.kill()

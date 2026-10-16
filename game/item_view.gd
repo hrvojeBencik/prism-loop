@@ -44,10 +44,7 @@ func wobble() -> void:
 
 func _draw() -> void:
 	var base := Palette.item_color(color_id)
-	for i in 3:
-		draw_circle(Vector2.ZERO, RADIUS * (1.7 - i * 0.2), Color(base, 0.07))
+	for i in 2:
+		draw_circle(Vector2.ZERO, RADIUS * (1.6 - i * 0.25), Color(base, 0.08))
 	var points := Palette.shape_points(Palette.shape_for(color_id), RADIUS)
-	draw_colored_polygon(points, Palette.glow(color_id, 1.35))
-	var outline := points.duplicate()
-	outline.append(points[0])
-	draw_polyline(outline, Color(1, 1, 1, 0.4), 3.0, true)
+	draw_colored_polygon(points, Palette.glow(color_id, 1.3))

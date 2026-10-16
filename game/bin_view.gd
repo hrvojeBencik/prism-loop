@@ -1,12 +1,17 @@
 class_name BinView
 extends Node2D
-## A colour bin with a wobbling liquid fill.
+## A colour bin in Minimal Ink: hairline outline, wobbling liquid, shape marker below.
+## Redraws only while the liquid is moving.
 
-const SIZE := Vector2(124, 190)
-const INSET := 10.0
+const SIZE := Vector2(160, 248)
+const INSET := 16.0
+const RADIUS := 24
+const LINE := 4
 const WAVE_SEGMENTS := 16
 const WAVE_PX := 9.0
 const MIN_LIQUID_PX := 2.0
+const MARKER_RADIUS := 14.0
+const MARKER_GAP := 48.0
 
 var color_id := 0
 var target := 6
@@ -15,7 +20,12 @@ var count := 0
 var _fill := 0.0
 var _wobble := 0.0
 var _time := 0.0
+var _fill_tween: Tween
 var _style := StyleBoxFlat.new()
+
+
+func _ready() -> void:
+	set_process(false)
 
 
 func setup(p_color: int, p_target: int) -> void:
@@ -25,10 +35,10 @@ func setup(p_color: int, p_target: int) -> void:
 	_fill = 0.0
 	_wobble = 0.0
 	scale = Vector2.ONE
-	_style.bg_color = Palette.BELT
-	_style.set_corner_radius_all(24)
+	_style.draw_center = false
 	_style.border_color = Color(Palette.item_color(color_id), 0.6)
-	_style.set_border_width_all(3)
+	_style.set_border_width_all(LINE)
+	_style.set_corner_radius_all(RADIUS)
 	queue_redraw()
 
 
@@ -40,10 +50,13 @@ func is_full() -> bool:
 func add_one() -> void:
 	count = mini(count + 1, target)
 	_wobble = 1.0
-	var tween := create_tween().set_parallel(true)
-	tween.tween_property(self, "_fill", float(count) / target, 0.25) \
+	if _fill_tween and _fill_tween.is_valid():
+		_fill_tween.kill()
+	_fill_tween = create_tween().set_parallel(true)
+	_fill_tween.tween_property(self, "_fill", float(count) / target, 0.25) \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tween.tween_property(self, "_wobble", 0.0, 0.4)
+	_fill_tween.tween_property(self, "_wobble", 0.0, 0.4)
+	set_process(true)
 
 
 ## 300 ms scale burst when the bin is full.
@@ -75,15 +88,19 @@ static func liquid_polygon(inner: Rect2, fill: float, wobble: float, time: float
 func _process(delta: float) -> void:
 	_time += delta
 	queue_redraw()
+	var filling := _fill_tween != null and _fill_tween.is_running()
+	if _wobble <= 0.0 and not filling:
+		set_process(false)
 
 
 func _draw() -> void:
 	var rect := Rect2(-SIZE / 2.0, SIZE)
 	_style.draw(get_canvas_item(), rect)
-	var points := liquid_polygon(rect.grow(-INSET), _fill, _wobble, _time)
-	if not points.is_empty():
-		draw_colored_polygon(points, Palette.glow(color_id, 1.25 if is_full() else 1.0))
+	var liquid := liquid_polygon(rect.grow(-INSET), _fill, _wobble, _time)
+	if not liquid.is_empty():
+		var color := Palette.glow(color_id, 1.25) if is_full() else Palette.item_color(color_id)
+		draw_colored_polygon(liquid, color)
 	var marker := PackedVector2Array()
-	for p in Palette.shape_points(Palette.shape_for(color_id), 14.0):
-		marker.append(p + Vector2(0.0, SIZE.y / 2.0 + 34.0))
+	for p in Palette.shape_points(Palette.shape_for(color_id), MARKER_RADIUS):
+		marker.append(p + Vector2(0.0, SIZE.y / 2.0 + MARKER_GAP))
 	draw_colored_polygon(marker, Palette.item_color(color_id))

@@ -4,8 +4,8 @@ extends Node2D
 ## --quit-after=<seconds>.
 
 const BASE_SIZE := Vector2(1080, 1920)
-const BIN_Y := 1560.0
-const BIN_SPACING := 150.0
+const BIN_Y := 1650.0
+const BIN_SPACING := 236.0
 const FLIGHT_S := 0.18
 const BOT_TAP_INTERVAL := 0.12
 const HEARTBEAT_S := 1.0
@@ -15,11 +15,13 @@ var _index := 0
 var _sim: GameSim
 var _generation := 0
 var _belt_view: BeltView
+var _free_counter: FreeCounter
 var _prism_view: PrismView
 var _bins := {}
 var _bins_root: Node2D
 var _hud: Hud
 var _juice: Juice
+var _danger := Danger.Level.NORMAL
 var _heartbeat := 0.0
 var _paused := false
 var _autoplay := false
@@ -31,6 +33,8 @@ func _ready() -> void:
 	_setup_glow()
 	_belt_view = BeltView.new()
 	add_child(_belt_view)
+	_free_counter = FreeCounter.new()
+	add_child(_free_counter)
 	_prism_view = PrismView.new()
 	add_child(_prism_view)
 	_bins_root = Node2D.new()
@@ -65,12 +69,15 @@ func load_level(index: int) -> void:
 	_sim = GameSim.new(_levels[_index])
 	_sim.item_sorted.connect(_on_item_sorted)
 	_sim.prism_rotated.connect(_on_prism_rotated)
-	_sim.combo_changed.connect(_prism_view.set_combo)
+	_sim.bin_filled.connect(_on_bin_filled)
+	_sim.combo_changed.connect(_on_combo_changed)
+	_sim.belt_pressure_changed.connect(_on_pressure_changed)
 	_sim.level_won.connect(_on_level_won)
 	_sim.level_lost.connect(_on_level_lost)
-	_sim.belt_pressure_changed.connect(_hud.set_pressure)
 	_hud.show_level(_sim.data.number)
 	_belt_view.bind(_sim)
+	_free_counter.setup(_sim.data.slot_count)
+	_free_counter.position = _belt_view.loop_center()
 	_prism_view.setup(_sim.prism.exits)
 	_prism_view.position = _belt_view.point_at(_sim.prism_point)
 	for child in _bins_root.get_children():
@@ -85,6 +92,7 @@ func load_level(index: int) -> void:
 		bin.position = Vector2(start_x + BIN_SPACING * i, BIN_Y)
 		_bins[colors[i]] = bin
 	_heartbeat = 0.0
+	_on_pressure_changed(0.0)
 
 
 func _process(delta: float) -> void:
@@ -96,7 +104,7 @@ func _process(delta: float) -> void:
 		if _bot_cooldown <= 0.0 and AutoplayBot.wants_tap(_sim):
 			_bot_cooldown = BOT_TAP_INTERVAL
 			_on_tap()
-	if _sim.state == GameSim.State.PLAYING and _belt_view.pressure > BeltView.DANGER_PRESSURE:
+	if _sim.state == GameSim.State.PLAYING and _danger == Danger.Level.DANGER:
 		_heartbeat += delta
 		if _heartbeat >= HEARTBEAT_S:
 			_heartbeat = 0.0
@@ -137,6 +145,23 @@ func _on_prism_rotated(index: int) -> void:
 	_prism_view.set_active(index)
 
 
+func _on_bin_filled(color: int) -> void:
+	_prism_view.close_exit(color)
+
+
+func _on_combo_changed(step: int) -> void:
+	_prism_view.set_combo(step)
+	_free_counter.set_combo(step)
+
+
+func _on_pressure_changed(_value: float) -> void:
+	var free := _sim.free_slots()
+	_danger = Danger.level_for(free, _sim.data.slot_count)
+	_free_counter.set_state(free, _danger)
+	_belt_view.set_danger(_danger == Danger.Level.DANGER)
+	_hud.set_pressure(_sim.belt.pressure())
+
+
 func _on_item_sorted(slot: int, item: ItemState) -> void:
 	var view := _belt_view.take(slot)
 	var bin: BinView = _bins[item.color]
@@ -159,7 +184,6 @@ func _on_item_landed(view: ItemView, bin: BinView, generation: int, combo_step: 
 	Haptics.play(&"sort", combo_step)
 	if bin.is_full():
 		bin.burst()
-		_prism_view.set_full(bin.color_id)
 		Audio.play_bin_full()
 		Haptics.play(&"bin_full")
 
@@ -195,7 +219,8 @@ func _setup_glow() -> void:
 	environment.background_mode = Environment.BG_CANVAS
 	environment.glow_enabled = true
 	environment.glow_intensity = 0.8
-	environment.glow_bloom = 0.1
+	# No bloom: only HDR colours (items, prism) glow, per docs/04-design.md.
+	environment.glow_bloom = 0.0
 	environment.glow_hdr_threshold = 1.0
 	var world := WorldEnvironment.new()
 	world.environment = environment
