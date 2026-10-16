@@ -1,0 +1,89 @@
+class_name BinView
+extends Node2D
+## A colour bin with a wobbling liquid fill.
+
+const SIZE := Vector2(124, 190)
+const INSET := 10.0
+const WAVE_SEGMENTS := 16
+const WAVE_PX := 9.0
+const MIN_LIQUID_PX := 2.0
+
+var color_id := 0
+var target := 6
+var count := 0
+
+var _fill := 0.0
+var _wobble := 0.0
+var _time := 0.0
+var _style := StyleBoxFlat.new()
+
+
+func setup(p_color: int, p_target: int) -> void:
+	color_id = p_color
+	target = p_target
+	count = 0
+	_fill = 0.0
+	_wobble = 0.0
+	scale = Vector2.ONE
+	_style.bg_color = Palette.SURFACE
+	_style.set_corner_radius_all(24)
+	_style.border_color = Color(Palette.item_color(color_id), 0.6)
+	_style.set_border_width_all(3)
+	queue_redraw()
+
+
+func is_full() -> bool:
+	return count >= target
+
+
+## Fill rises over 250 ms; the surface wobbles for 400 ms.
+func add_one() -> void:
+	count = mini(count + 1, target)
+	_wobble = 1.0
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(self, "_fill", float(count) / target, 0.25) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, "_wobble", 0.0, 0.4)
+
+
+## 300 ms scale burst when the bin is full.
+func burst() -> void:
+	var tween := create_tween()
+	tween.tween_property(self, "scale", Vector2(1.15, 1.15), 0.12) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, "scale", Vector2.ONE, 0.18)
+
+
+## Liquid surface polygon inside `inner`. Empty when there is nothing to draw.
+static func liquid_polygon(inner: Rect2, fill: float, wobble: float, time: float) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	var height := inner.size.y * fill
+	if height < MIN_LIQUID_PX:
+		return points
+	var top := inner.end.y - height
+	# Capping the wave at half the depth keeps it above the floor, so the polygon never self-intersects.
+	var amplitude := minf(WAVE_PX * wobble, height * 0.5)
+	for k in WAVE_SEGMENTS + 1:
+		var x := lerpf(inner.position.x, inner.end.x, float(k) / WAVE_SEGMENTS)
+		var y := top + sin(time * 18.0 + k * 0.9) * amplitude
+		points.append(Vector2(x, y))
+	points.append(inner.end)
+	points.append(Vector2(inner.position.x, inner.end.y))
+	return points
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	queue_redraw()
+
+
+func _draw() -> void:
+	var rect := Rect2(-SIZE / 2.0, SIZE)
+	_style.draw(get_canvas_item(), rect)
+	var points := liquid_polygon(rect.grow(-INSET), _fill, _wobble, _time)
+	if not points.is_empty():
+		draw_colored_polygon(points, Palette.glow(color_id, 1.25 if is_full() else 1.0))
+	var marker := PackedVector2Array()
+	for p in Palette.shape_points(Palette.shape_for(color_id), 14.0):
+		marker.append(p + Vector2(0.0, SIZE.y / 2.0 + 34.0))
+	draw_colored_polygon(marker, Palette.item_color(color_id))

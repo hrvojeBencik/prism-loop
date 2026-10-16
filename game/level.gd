@@ -1,0 +1,203 @@
+extends Node2D
+## Builds one level from data and wires GameSim signals to views, sound and haptics.
+## User args (after `--`): --autoplay, --screenshot=<path>, --screenshot-at=<seconds, default 6>,
+## --quit-after=<seconds>.
+
+const BASE_SIZE := Vector2(1080, 1920)
+const BIN_Y := 1560.0
+const BIN_SPACING := 150.0
+const FLIGHT_S := 0.18
+const BOT_TAP_INTERVAL := 0.12
+const HEARTBEAT_S := 1.0
+
+var _levels: Array[LevelData] = []
+var _index := 0
+var _sim: GameSim
+var _generation := 0
+var _belt_view: BeltView
+var _prism_view: PrismView
+var _bins := {}
+var _bins_root: Node2D
+var _heartbeat := 0.0
+var _paused := false
+var _autoplay := false
+var _bot_cooldown := 0.0
+
+
+func _ready() -> void:
+	RenderingServer.set_default_clear_color(Palette.BACKGROUND)
+	_setup_glow()
+	_belt_view = BeltView.new()
+	add_child(_belt_view)
+	_prism_view = PrismView.new()
+	add_child(_prism_view)
+	_bins_root = Node2D.new()
+	add_child(_bins_root)
+	get_viewport().size_changed.connect(_center_vertically)
+	_center_vertically()
+	_levels = PrototypeLevels.all()
+	_read_user_args()
+	load_level(0)
+
+
+func load_level(index: int) -> void:
+	_generation += 1
+	Engine.time_scale = 1.0
+	_index = posmod(index, _levels.size())
+	_sim = GameSim.new(_levels[_index])
+	_sim.item_sorted.connect(_on_item_sorted)
+	_sim.prism_rotated.connect(_on_prism_rotated)
+	_sim.combo_changed.connect(_prism_view.set_combo)
+	_sim.level_won.connect(_on_level_won)
+	_sim.level_lost.connect(_on_level_lost)
+	_belt_view.bind(_sim)
+	_prism_view.setup(_sim.prism.exits)
+	_prism_view.position = _belt_view.point_at(_sim.prism_point)
+	for child in _bins_root.get_children():
+		child.queue_free()
+	_bins.clear()
+	var colors := _sim.data.colors
+	var start_x := BASE_SIZE.x / 2.0 - BIN_SPACING * (colors.size() - 1) / 2.0
+	for i in colors.size():
+		var bin := BinView.new()
+		_bins_root.add_child(bin)
+		bin.setup(colors[i], _sim.data.bin_target)
+		bin.position = Vector2(start_x + BIN_SPACING * i, BIN_Y)
+		_bins[colors[i]] = bin
+	_heartbeat = 0.0
+
+
+func _process(delta: float) -> void:
+	if _paused:
+		return
+	_sim.step(delta)
+	if _autoplay:
+		_bot_cooldown -= delta
+		if _bot_cooldown <= 0.0 and AutoplayBot.wants_tap(_sim):
+			_bot_cooldown = BOT_TAP_INTERVAL
+			_on_tap()
+	if _sim.state == GameSim.State.PLAYING and _belt_view.pressure > BeltView.DANGER_PRESSURE:
+		_heartbeat += delta
+		if _heartbeat >= HEARTBEAT_S:
+			_heartbeat = 0.0
+			Haptics.play(&"pressure")
+	else:
+		_heartbeat = 0.0
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var touch := event as InputEventScreenTouch
+	if touch == null or not touch.pressed:
+		return
+	var local := make_input_local(touch) as InputEventScreenTouch
+	var visible_size := get_viewport_rect().size
+	if InputZone.is_play_area(local.position + Vector2(0.0, position.y), visible_size):
+		_on_tap()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		_paused = true
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_APPLICATION_RESUMED:
+		_paused = false
+
+
+func _on_tap() -> void:
+	if _sim.state != GameSim.State.PLAYING:
+		return
+	_sim.tap()
+	Haptics.play(&"tap")
+	Audio.play_click()
+
+
+func _on_prism_rotated(index: int) -> void:
+	_prism_view.set_active(index)
+
+
+func _on_item_sorted(slot: int, item: ItemState) -> void:
+	var view := _belt_view.take(slot)
+	var bin: BinView = _bins[item.color]
+	var generation := _generation
+	var combo_step := _sim.combo_step()
+	var tween := view.animate().set_parallel(true)
+	tween.tween_property(view, "position", bin.position + Vector2(0.0, 20.0), FLIGHT_S) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_property(view, "scale", Vector2(0.75, 1.3), FLIGHT_S * 0.66)
+	tween.chain().tween_callback(func() -> void: _on_item_landed(view, bin, generation, combo_step))
+
+
+func _on_item_landed(view: ItemView, bin: BinView, generation: int, combo_step: int) -> void:
+	if generation != _generation:
+		return
+	_belt_view.release(view)
+	bin.add_one()
+	Audio.play_sort(bin.color_id, combo_step)
+	Haptics.play(&"sort", combo_step)
+	if bin.is_full():
+		bin.burst()
+		_prism_view.set_full(bin.color_id)
+		Audio.play_bin_full()
+		Haptics.play(&"bin_full")
+
+
+func _on_level_won(stars: int) -> void:
+	Haptics.play(&"win")
+	Audio.play_win()
+	print("level_won stars=%d t=%.1f" % [stars, Time.get_ticks_msec() / 1000.0])
+
+
+func _on_level_lost(reason: StringName) -> void:
+	Haptics.play(&"lose")
+	Audio.play_lose()
+	print("level_lost reason=%s t=%.1f" % [reason, Time.get_ticks_msec() / 1000.0])
+
+
+func _center_vertically() -> void:
+	position.y = (get_viewport_rect().size.y - BASE_SIZE.y) / 2.0
+
+
+func _setup_glow() -> void:
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_CANVAS
+	environment.glow_enabled = true
+	environment.glow_intensity = 0.8
+	environment.glow_bloom = 0.1
+	environment.glow_hdr_threshold = 1.0
+	var world := WorldEnvironment.new()
+	world.environment = environment
+	add_child(world)
+
+
+func _read_user_args() -> void:
+	var screenshot_path := ""
+	var screenshot_at := 6.0
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--autoplay":
+			_autoplay = true
+		elif arg.begins_with("--screenshot="):
+			screenshot_path = arg.trim_prefix("--screenshot=")
+		elif arg.begins_with("--screenshot-at="):
+			screenshot_at = float(arg.trim_prefix("--screenshot-at="))
+		elif arg.begins_with("--quit-after="):
+			_quit_later(float(arg.trim_prefix("--quit-after=")))
+	if screenshot_path != "":
+		_take_screenshot_later(screenshot_path, screenshot_at)
+
+
+func _take_screenshot_later(path: String, seconds: float) -> void:
+	await get_tree().create_timer(seconds, true, false, true).timeout
+	await RenderingServer.frame_post_draw
+	var image := get_viewport().get_texture().get_image()
+	# With HDR 2D the viewport holds linear colour; the screen gets an sRGB conversion, so match it.
+	if get_viewport().use_hdr_2d:
+		for y in image.get_height():
+			for x in image.get_width():
+				image.set_pixel(x, y, image.get_pixel(x, y).linear_to_srgb())
+	image.save_png(path)
+	print("screenshot saved %s" % path)
+	get_tree().quit()
+
+
+func _quit_later(seconds: float) -> void:
+	await get_tree().create_timer(seconds, true, false, true).timeout
+	get_tree().quit()
