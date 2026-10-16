@@ -25,7 +25,7 @@ func setup(p_color: int, p_target: int) -> void:
 	_fill = 0.0
 	_wobble = 0.0
 	scale = Vector2.ONE
-	_style.bg_color = Palette.SURFACE
+	_style.bg_color = Palette.BELT
 	_style.set_corner_radius_all(24)
 	_style.border_color = Color(Palette.item_color(color_id), 0.6)
 	_style.set_border_width_all(3)

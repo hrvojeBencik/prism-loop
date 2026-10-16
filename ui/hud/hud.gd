@@ -111,7 +111,7 @@ func _build_top() -> void:
 	_level_label.add_theme_color_override("font_color", Palette.TEXT)
 	_root.add_child(_level_label)
 	var bar_back := ColorRect.new()
-	bar_back.color = Palette.SURFACE
+	bar_back.color = Palette.BELT
 	bar_back.size = BAR_SIZE
 	bar_back.position = Vector2(48, 130)
 	bar_back.mouse_filter = Control.MOUSE_FILTER_IGNORE

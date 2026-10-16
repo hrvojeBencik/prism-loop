@@ -28,7 +28,7 @@ Glow uses HDR copies of the item colours. Nothing else glows.
 ### Typography
 - Family: Inter, bundled in the build.
 - Big numbers and titles: Inter ExtraLight 200.
-- Labels: Inter SemiBold 600, uppercase, letter spacing 4 px at 1080 px width.
+- Labels: Inter SemiBold 600, uppercase, letter spacing 16 px at 1080 px width.
 - Scale in px at 1080 px width: 288 free counter, 152 result title, 60 button, 52 body, 40 label.
 
 ### Spacing and shape

@@ -4,13 +4,16 @@ extends RefCounted
 
 enum Shape { CIRCLE, TRIANGLE, SQUARE, HEXAGON }
 
-const BACKGROUND := Color("#0E0F1A")
-const SURFACE := Color("#1A1C2E")
-const BELT := Color("#2A2D45")
-const TEXT := Color("#F4F5FA")
-const TEXT_DIM := Color("#9A9DB8")
-const DANGER := Color("#FF3B5C")
-const ITEM_COLORS := [Color("#FF4D6D"), Color("#FFC23D"), Color("#3DDC97"), Color("#4D9DFF")]
+const BACKGROUND := Color("#0B0B0D")
+const BELT := Color("#1D1D21")
+const LINE := Color("#3A3A40")
+const SOCKET := Color("#2C2C30")
+const TEXT_DIM := Color("#8E8E93")
+const TEXT := Color("#F5F5F7")
+const PRESSED := Color("#D1D1D6")
+const WARNING := Color("#FF9F0A")
+const DANGER := Color("#FF375F")
+const ITEM_COLORS := [Color("#FF375F"), Color("#FFD60A"), Color("#30D158"), Color("#0A84FF")]
 const ITEM_SHAPES := [Shape.CIRCLE, Shape.TRIANGLE, Shape.SQUARE, Shape.HEXAGON]
 
 
