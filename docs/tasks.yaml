@@ -317,3 +317,17 @@ tasks:
     estimate_h: 1
     done: 2026-10-16
     note: tools/render_icon.gd; Gemini image credits were depleted
+  - id: T047
+    milestone: M7
+    title: Fix playtest 2 bugs (map drag, four-colour speed, full-bin turn, stars)
+    status: done
+    done: 2026-10-17
+    estimate_h: 3
+    note: Decisions 025 and 026, revision of 020
+  - id: T048
+    milestone: M7
+    title: Introduce each new mechanic with a card and a guided first ball
+    status: done
+    done: 2026-10-17
+    estimate_h: 3
+    note: Decision 027

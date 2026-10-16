@@ -101,11 +101,13 @@ Not applicable: dropped from version 1, because left and right taps now turn the
 - Overlapping lines add up, so colours sorted often glow brighter.
 
 ### Stars
-| Peak belt pressure during the level | Stars |
+A miss is a ball that reaches the prism and goes past it. A locked ball's forced first pass and debris are not misses (decision 025).
+
+| Misses during the level | Stars |
 |---|---|
-| Below 50% | 3 |
-| 50% to below 80% | 2 |
-| 80% or above | 1 |
+| 0 or 1 | 3 |
+| 2 to a quarter of the level's balls, rounded down | 2 |
+| More | 1 |
 
 - The Win screen shows the best combo as its main stat, with the level time beside it.
 - The Lose screen title is "So close" when 75% or more of the items were sorted, otherwise "Belt full".
