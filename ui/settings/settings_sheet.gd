@@ -10,6 +10,8 @@ const ROW_SIZE := Vector2(760, TOUCH_MIN)
 
 ## The save to edit; defaults to the shared one.
 var store: SaveStore
+## Whether to show "Privacy choices"; tests replace it.
+var privacy_required := func() -> bool: return Ads.privacy_options_required()
 
 var _root: ColorRect
 var _box: VBoxContainer
@@ -130,6 +132,8 @@ func _rebuild() -> void:
 	if not store.ads_removed:
 		_box.add_child(_row("Remove ads   %s" % Iap.PRICE_TEXT, &"remove_ads"))
 	_box.add_child(_row("Restore purchases", &"restore"))
+	if privacy_required.call():
+		_box.add_child(_row("Privacy choices", &"privacy"))
 	if _message != "":
 		_box.add_child(InkTheme.body(_message, Palette.TEXT_DIM))
 
@@ -140,6 +144,8 @@ func press(action: StringName) -> void:
 			Iap.buy_remove_ads()
 		&"restore":
 			Iap.restore()
+		&"privacy":
+			Ads.show_privacy_options()
 
 
 func has_row(text: String) -> bool:

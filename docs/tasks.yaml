@@ -309,7 +309,8 @@ tasks:
       exist
     status: todo
     estimate_h: 4
-    note: Needs Hrvoje's Play Console, App Store Connect and GameAnalytics accounts
+    note: GameAnalytics and real AdMob ids done 2026-10-17; billing needs Play
+      Console and App Store Connect
   - id: T046
     milestone: M7
     title: Draft the app icon with the game's own renderer

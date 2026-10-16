@@ -59,3 +59,17 @@ func test_every_row_meets_the_48_dp_touch_minimum() -> void:
 	for button: Button in buttons:
 		if not button.is_queued_for_deletion():
 			assert_float(button.get_combined_minimum_size().y).is_greater_equal(SettingsSheet.TOUCH_MIN)
+
+
+func test_privacy_row_shows_only_when_required() -> void:
+	var store := SaveStore.new("user://test_settings_save.json", "user://none.cfg")
+	store.reset()
+	var sheet: SettingsSheet = auto_free(SettingsSheet.new())
+	sheet.store = store
+	sheet.privacy_required = func() -> bool: return false
+	add_child(sheet)
+	sheet.open()
+	assert_bool(sheet.has_row("Privacy choices")).is_false()
+	sheet.privacy_required = func() -> bool: return true
+	sheet.open()
+	assert_bool(sheet.has_row("Privacy choices")).is_true()

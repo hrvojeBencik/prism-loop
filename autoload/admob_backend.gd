@@ -1,11 +1,16 @@
 class_name AdMobBackend
 extends RefCounted
 ## Google Mobile Ads through the Poing Studios plugin (decision 024). Asks for consent (UMP) first,
-## then keeps one interstitial and one rewarded ad loaded. Google test unit ids until real ones exist.
+## then keeps one interstitial and one rewarded ad loaded. Debug builds always use Google's test
+## units, so testers never tap live ads on the account.
 
-const UNITS := {
+const TEST_UNITS := {
 	"Android": {"interstitial": "ca-app-pub-3940256099942544/1033173712", "rewarded": "ca-app-pub-3940256099942544/5224354917"},
 	"iOS": {"interstitial": "ca-app-pub-3940256099942544/4411468910", "rewarded": "ca-app-pub-3940256099942544/1712485313"},
+}
+const UNITS := {
+	"Android": {"interstitial": "ca-app-pub-7471321356104495/9126257885", "rewarded": "ca-app-pub-7471321356104495/1491310440"},
+	"iOS": {"interstitial": "ca-app-pub-7471321356104495/8136609843", "rewarded": "ca-app-pub-7471321356104495/2306443520"},
 }
 
 var _interstitial: InterstitialAd
@@ -109,9 +114,24 @@ func _initialize() -> void:
 	MobileAds.initialize(listener)
 
 
+static func unit_for(platform: String, kind: String, debug: bool) -> String:
+	var table: Dictionary = TEST_UNITS if debug else UNITS
+	var units: Dictionary = table.get(platform, table["Android"])
+	return units[kind]
+
+
+## True when the consent SDK says the player must be able to change their choices (EEA, UK).
+func privacy_options_required() -> bool:
+	return UserMessagingPlatform.consent_information.get_privacy_options_requirement_status() \
+		== ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+
+
+func show_privacy_options() -> void:
+	UserMessagingPlatform.show_privacy_options_form(func(_error: FormError) -> void: pass)
+
+
 func _unit(kind: String) -> String:
-	var platform: Dictionary = UNITS.get(OS.get_name(), UNITS["Android"])
-	return platform[kind]
+	return unit_for(OS.get_name(), kind, OS.is_debug_build())
 
 
 func _load_interstitial() -> void:
