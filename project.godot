@@ -7,6 +7,10 @@ run/main_scene="res://game/level.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 run/max_fps=0
 
+[autoload]
+
+Haptics="*res://autoload/haptics.gd"
+
 [display]
 
 window/size/viewport_width=1080
