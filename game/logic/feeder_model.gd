@@ -42,3 +42,8 @@ func take() -> ItemState:
 
 func remaining() -> int:
 	return _queue.size()
+
+
+## Puts a colour back at the end of the queue, e.g. when a continue clears it from the belt.
+func give_back(color: int) -> void:
+	_queue.append(color)

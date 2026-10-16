@@ -82,6 +82,7 @@ Status: approved, 2026-10-16
 ### Continue
 - After a loss, the player can watch a rewarded ad once per level attempt.
 - The continue removes the 3 items nearest to the feeder from the belt and resumes play.
+- Removed items go back to the end of the feeder queue, so every bin can still fill.
 
 ### Combo
 - Each consecutive correct sort increases the combo counter by 1.

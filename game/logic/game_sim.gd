@@ -198,6 +198,7 @@ func _all_bins_full() -> bool:
 
 
 ## Clears the items nearest the feeder and resumes play. Once per attempt, only after a loss.
+## Cleared items go back to the feeder queue: the bins still need them to fill.
 func continue_after_loss() -> bool:
 	if state != State.LOST or continue_used:
 		return false
@@ -209,6 +210,7 @@ func continue_after_loss() -> bool:
 	slots.sort_custom(func(a: int, b: int) -> bool:
 		return _distance_to_feeder(a) < _distance_to_feeder(b))
 	for i in mini(CONTINUE_CLEARS, slots.size()):
+		feeder.give_back(belt.get_item(slots[i]).color)
 		belt.clear_slot(slots[i])
 		item_removed.emit(slots[i])
 	state = State.PLAYING
