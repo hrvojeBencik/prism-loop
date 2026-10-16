@@ -7,7 +7,7 @@ Status: approved, 2026-10-16
 ### Belt
 - The belt is a closed track with a fixed number of slots.
 - Each slot is empty or holds one item.
-- The belt moves at a constant speed defined per level.
+- The belt starts at the base speed defined per level and speeds up through the pressure ramp.
 - Items move with the belt and never leave it except through the prism.
 
 ### Item
@@ -34,13 +34,19 @@ Status: approved, 2026-10-16
 - Each colour has one bin.
 - Each bin has a target count defined per level, with a default of 6.
 - A bin that reaches its target is full and accepts no more items.
-- A full bin's exit is skipped when the prism rotates.
+- A full bin's exit is removed from the prism. The remaining exits share the ring evenly.
+- The active exit after a removal is the next open exit clockwise.
 
 ### Feeder
 - The feeder inserts items into empty slots at a fixed point on the belt.
 - The feeder follows the level's item sequence, or a seeded random sequence.
 - The feeder inserts one item every feed interval, defined per level.
 - The feeder stops when it has inserted every item the bins need.
+
+### Pressure ramp
+- Each correct sort multiplies the belt speed by 1.03 and the feed interval by 0.97.
+- The ramp stops at 1.8 times the base belt speed and 0.55 times the base feed interval.
+- Levels from 2 onward hold 2 to 3 times as many items as the belt has slots.
 
 ### Modifiers
 | Modifier | Rule |
@@ -56,12 +62,21 @@ Status: approved, 2026-10-16
 - The player loses when a timed bin closes before it is full.
 - Belt pressure is the number of occupied slots divided by total slots.
 
+### Danger readout
+- Every empty slot shows a socket on the belt.
+- A counter in the centre of the loop shows the number of free slots, labelled "FREE SPACES".
+- A segmented bar under the counter shows one segment per slot, filled for free slots.
+- The counter and bar are white at 50% free or more, orange below 50% free and red at 2 free slots or fewer.
+- The heartbeat haptic plays every 1000 ms at 2 free slots or fewer.
+
 ### Stars
 | Peak belt pressure during the level | Stars |
 |---|---|
 | Below 50% | 3 |
 | 50% to below 80% | 2 |
 | 80% or above | 1 |
+
+- The Win screen shows the closest call as the fewest free slots during the level.
 
 ### Continue
 - After a loss, the player can watch a rewarded ad once per level attempt.
@@ -80,12 +95,43 @@ Status: approved, 2026-10-16
 
 | Levels | Content introduced |
 |---|---|
-| 1 to 5 | 2 colours, slow belt, tutorial prompts |
+| 1 | 2 colours, 3 items per bin, fewer items than slots, tutorial |
+| 2 to 5 | 2 colours, pressure ramp active |
 | 6 to 15 | 3 colours, shorter feed interval |
 | 16 to 25 | Locked items |
 | 26 to 35 | 4 colours and bombs |
 | 36 to 45 | Two prisms |
 | 46 to 60 | Mystery items, timed bins and combinations |
+
+### Level 1
+- Level 1 has 2 colours and 3 items per bin.
+- Level 1 holds fewer items than belt slots, so it cannot be lost.
+- The first item reaches the prism within 2 seconds of the tutorial's first tap.
+- A typical player finishes level 1 in 20 seconds.
+
+### Tutorial
+- The tutorial runs on the first play of level 1.
+- Each step ends when the player performs the step's action. No step has a button.
+
+| Step | Trigger | Shows | Ends when |
+|---|---|---|---|
+| 1 | Level start; the belt waits | Dim overlay with a spotlight on the prism, a tap ripple and "Tap anywhere to turn the prism" | The player taps |
+| 2 | The first item is 1.5 slots from the prism; time scale 0.4 | Spotlight on the item and the active exit, "Match the bottom colour to the ball" | That item is sorted |
+| 3 | The first sort lands | Arrow to the bins, "Fill every bin to win" | 2 seconds pass |
+| 4 | The third sort lands | Arrow to the free counter, "Don't let the belt fill up" | 2 seconds pass |
+
+- A missed item in step 2 repeats step 2 when it next approaches the prism.
+- The tutorial is not shown again after it completes.
+
+### New element banner
+- A one-line banner appears at the top of the play area the first time a level introduces a new colour or modifier.
+- The banner shows for 2500 ms and never blocks input.
+- Each banner shows once.
+
+### Pause
+- The pause button sits in the top-right corner.
+- The pause sheet holds Resume, Restart and Level map.
+- In the prototype, the pause sheet holds Resume, Restart, Previous level and Next level.
 
 ### Daily streak
 - The streak counts consecutive local calendar days on which the player won at least one level or the daily challenge.
@@ -177,6 +223,8 @@ Status: approved, 2026-10-16
 | settings | Settings | yes | Player settings |
 | unlocked_skins | Array[String] | yes | Skin ids the player owns |
 | ads_removed | bool | yes | True after the Remove ads purchase |
+| tutorial_done | bool | yes | True after the level 1 tutorial completes |
+| seen_banners | Array[String] | yes | Ids of new element banners already shown |
 | levels_since_interstitial | int | yes | Won levels since the last interstitial |
 | last_interstitial_unix | int | yes | Time of the last interstitial |
 
@@ -213,6 +261,8 @@ Status: approved, 2026-10-16
 | feeder_position | float | yes | Feeder position along the belt in slot units |
 | sequence | Array[int] | no | Fixed colour order; empty means a seeded random order |
 | rng_seed | int | yes | Random seed used when sequence is empty |
+| ramp_per_sort | float | yes | Speed multiplier per correct sort, default 1.03 |
+| ramp_max | float | yes | Maximum belt speed multiple, default 1.8 |
 | modifiers | Dictionary | no | Modifier rates and timed bin durations |
 
 ## Screens
@@ -220,9 +270,9 @@ Status: approved, 2026-10-16
 |---|---|---|---|
 | Level map | Choose a level, see streak and daily challenge | App launch, Win, Lose, Pause | Game, Settings, Streak popup |
 | Game | Play a level | Level map, Win "Next", First launch | Pause, Win, Lose |
-| Pause | Pause play | Game | Game, Level map, Settings |
-| Win | Show stars and continue | Game | Game (next level), Level map, Streak popup |
-| Lose | Offer continue or retry | Game | Game, Level map |
+| Pause | Pause play; prototype level switcher | Game | Game, Level map, Settings |
+| Win | Show stars, closest call, best combo and time | Game | Game (next level), Level map, Streak popup |
+| Lose | Show sorted progress, offer retry or continue | Game | Game, Level map |
 | Settings | Change settings and skin | Level map, Pause | Previous screen |
 | Streak popup | Show streak gain or milestone | Win, Level map | Previous screen |
 
