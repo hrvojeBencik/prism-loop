@@ -21,3 +21,11 @@ extends Resource
 @export var ramp_per_sort: float = 1.02
 ## Highest belt speed multiple the ramp reaches.
 @export var ramp_max: float = 1.4
+## Share of items that start locked, 0 to 1.
+@export var locked_share: float = 0.0
+## Share of items that start as mystery items, 0 to 1.
+@export var mystery_share: float = 0.0
+## Bombs mixed into the item sequence.
+@export var bomb_count: int = 0
+## Colour to seconds of play before that bin closes.
+@export var timed_bins: Dictionary = {}

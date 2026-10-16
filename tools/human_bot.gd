@@ -32,7 +32,7 @@ func update(sim: GameSim, now: float) -> int:
 		taps += 1
 	if taps > 0 or not _planned.is_empty():
 		return taps
-	var slot := sim.next_item_slot()
+	var slot := sim.next_actionable_slot()
 	if slot < 0:
 		return 0
 	var steps := sim.prism.steps_to(sim.belt.get_item(slot).color)

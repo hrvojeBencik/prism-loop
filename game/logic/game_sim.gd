@@ -14,6 +14,8 @@ signal level_lost(reason: StringName)
 signal item_removed(slot: int)
 signal near_miss
 signal speed_step(step: int)
+signal item_unlocked(slot: int, item: ItemState)
+signal item_revealed(slot: int, item: ItemState)
 
 enum State { PLAYING, WON, LOST }
 
@@ -25,6 +27,7 @@ const NEAR_MISS_FREE := 1
 const BRAKE_RATE := 0.4
 const NEAR_MISS_COOLDOWN := 2.0
 const SPEED_STEPS := [1.1, 1.2, 1.3, 1.4]
+const MYSTERY_REVEAL_SHARE := 0.25
 
 var data: LevelData
 var belt: BeltModel
@@ -60,8 +63,12 @@ var _last_pressure := -1.0
 func _init(p_data: LevelData) -> void:
 	data = p_data
 	belt = BeltModel.new(data.slot_count)
-	prism = PrismModel.new(data.colors)
-	feeder = FeederModel.new(data.colors, data.bin_target, data.feed_interval, data.sequence, data.rng_seed)
+	var exits: Array[int] = data.colors.duplicate()
+	if data.bomb_count > 0:
+		exits.append(ItemState.TRASH)
+	prism = PrismModel.new(exits)
+	feeder = FeederModel.new(data.colors, data.bin_target, data.feed_interval, data.sequence, data.rng_seed,
+		data.locked_share, data.mystery_share, data.bomb_count)
 	prism_point = data.prisms[0].position
 	_feeder_point = data.feeder_position
 	min_free = data.slot_count
@@ -129,6 +136,7 @@ func step(delta: float) -> void:
 	var from := belt.offset
 	var to := from + current_belt_speed() * dt
 	belt.offset = to
+	_reveal_mysteries()
 	# Prism first: a sort frees its slot before the feeder can fill the belt.
 	for slot in belt.crossings(from, to, prism_point):
 		_on_slot_at_prism(slot)
@@ -138,6 +146,9 @@ func step(delta: float) -> void:
 		_on_slot_at_feeder(slot)
 		if state != State.PLAYING:
 			return
+	_check_timed_bins()
+	if state != State.PLAYING:
+		return
 	if belt.offset >= data.slot_count:
 		belt.offset -= data.slot_count
 
@@ -152,7 +163,13 @@ static func stars_for_peak(peak: float) -> int:
 
 func _on_slot_at_prism(slot: int) -> void:
 	var item := belt.get_item(slot)
-	if item == null:
+	if item == null or item.color == ItemState.DEBRIS:
+		return
+	if item.locked:
+		# The forced first pass breaks the chain and is not the player's miss (decision 019).
+		item.locked = false
+		item.laps += 1
+		item_unlocked.emit(slot, item)
 		return
 	if not prism.accepts(item):
 		if combo > 0:
@@ -163,10 +180,18 @@ func _on_slot_at_prism(slot: int) -> void:
 		if free_slots() <= NEAR_MISS_FREE and elapsed - _last_near_miss >= NEAR_MISS_COOLDOWN:
 			_last_near_miss = elapsed
 			near_miss.emit()
+		if item.color == ItemState.TRASH and item.debris == null:
+			_drop_debris(slot, item)
 		return
 	belt.clear_slot(slot)
 	combo += 1
 	best_combo = maxi(best_combo, combo)
+	if item.color == ItemState.TRASH:
+		item_sorted.emit(slot, item)
+		combo_changed.emit(combo)
+		_clear_debris(item)
+		_update_pressure()
+		return
 	sorted_count += 1
 	bin_counts[item.color] += 1
 	_apply_ramp()
@@ -237,7 +262,9 @@ func continue_after_loss() -> bool:
 	slots.sort_custom(func(a: int, b: int) -> bool:
 		return _distance_to_feeder(a) < _distance_to_feeder(b))
 	for i in mini(CONTINUE_CLEARS, slots.size()):
-		feeder.give_back(belt.get_item(slots[i]).color)
+		var cleared := belt.get_item(slots[i])
+		if cleared.color != ItemState.DEBRIS:
+			feeder.give_back(cleared)
 		belt.clear_slot(slots[i])
 		item_removed.emit(slots[i])
 	state = State.PLAYING
@@ -248,3 +275,71 @@ func continue_after_loss() -> bool:
 func _distance_to_feeder(slot: int) -> float:
 	var d := fposmod(belt.slot_position(slot) - _feeder_point, belt.slot_count)
 	return minf(d, belt.slot_count - d)
+
+
+## Slot of the next item a player can act on: not locked, not hidden, not debris. -1 when none.
+func next_actionable_slot() -> int:
+	var best_slot := -1
+	var best_distance := INF
+	for slot in belt.slot_count:
+		var item := belt.get_item(slot)
+		if item == null or item.locked or not item.revealed or item.color == ItemState.DEBRIS:
+			continue
+		var distance := distance_to_prism(slot)
+		if distance < best_distance:
+			best_distance = distance
+			best_slot = slot
+	return best_slot
+
+
+## Seconds before a timed bin closes, or -1 when the bin is not timed or already full.
+func time_left(color: int) -> float:
+	if not data.timed_bins.has(color) or bin_counts[color] >= data.bin_target:
+		return -1.0
+	var seconds: float = data.timed_bins[color]
+	return maxf(seconds - elapsed, 0.0)
+
+
+func _reveal_mysteries() -> void:
+	var threshold := belt.slot_count * MYSTERY_REVEAL_SHARE
+	for slot in belt.slot_count:
+		var item := belt.get_item(slot)
+		if item != null and item.mystery and not item.revealed and distance_to_prism(slot) <= threshold:
+			item.revealed = true
+			item_revealed.emit(slot, item)
+
+
+func _check_timed_bins() -> void:
+	for key in data.timed_bins:
+		var color: int = key
+		var seconds: float = data.timed_bins[key]
+		if bin_counts.has(color) and bin_counts[color] < data.bin_target and elapsed >= seconds:
+			state = State.LOST
+			level_lost.emit(&"timed_bin")
+			return
+
+
+## A passing bomb leaves debris in the empty slot directly behind it (decision 019).
+func _drop_debris(slot: int, bomb: ItemState) -> void:
+	var behind := posmod(slot - 1, belt.slot_count)
+	if belt.get_item(behind) != null:
+		return
+	var shard := ItemState.new(ItemState.DEBRIS)
+	belt.set_item(behind, shard)
+	bomb.debris = shard
+	item_inserted.emit(behind, shard)
+	_update_pressure()
+	if belt.is_full():
+		state = State.LOST
+		level_lost.emit(&"belt_full")
+
+
+func _clear_debris(bomb: ItemState) -> void:
+	if bomb.debris == null:
+		return
+	for slot in belt.slot_count:
+		if belt.get_item(slot) == bomb.debris:
+			belt.clear_slot(slot)
+			item_removed.emit(slot)
+			break
+	bomb.debris = null
