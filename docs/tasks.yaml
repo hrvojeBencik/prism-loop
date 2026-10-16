@@ -346,3 +346,30 @@ tasks:
     done: 2026-10-17
     estimate_h: 5
     note: Decision 028
+  - id: T051
+    milestone: M7
+    title: Fix the launch audit findings (code, security, UI)
+    status: done
+    done: 2026-10-17
+    estimate_h: 6
+    note: Decision 029
+  - id: T052
+    milestone: M7
+    title: Deliver the daily reminder through a notification plugin
+    status: todo
+    estimate_h: 4
+    note: Row hidden in Settings until it works; needs a device to verify
+  - id: T053
+    milestone: M7
+    title: Make the store package (icon, screenshots, feature graphic, listing,
+      privacy policy)
+    status: done
+    done: 2026-10-17
+    estimate_h: 4
+    note: store/ and tools/store/
+  - id: T054
+    milestone: M7
+    title: Set up Play Console and App Store Connect and upload the first build
+    status: todo
+    estimate_h: 3
+    note: Hrvoje's accounts; see the session log of 2026-10-17 for the steps

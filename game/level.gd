@@ -7,14 +7,15 @@ const BASE_SIZE := Vector2(1080, 1920)
 const BIN_Y := 1640.0
 const BIN_SAG := 40.0
 ## Bins shrink and pack closer when 5 share the screen (4 colours plus trash).
-const BIN_SMALL_SCALE := 0.85
-const BIN_ROW_WIDTH := 1040.0
+const BIN_SMALL_SCALE := 0.8
+## 64 px side margins on a 1080-wide screen.
+const BIN_ROW_WIDTH := 952.0
 const BIN_SPACING := 236.0
 const FLIGHT_S := 0.18
 const BOT_TAP_INTERVAL := 0.12
 const HEARTBEAT_S := 1.0
 const TUTORIAL_TEXT_ABOVE := 440.0
-const TUTORIAL_RIPPLE_OFFSET := Vector2(230.0, 200.0)
+const TUTORIAL_RIPPLE_X := 180.0
 
 var _levels: Array[LevelData] = []
 var _index := 0
@@ -101,13 +102,14 @@ func _ready() -> void:
 	_hud.map_pressed.connect(func() -> void: _leave(Router.go_to_map))
 	_hud.continue_pressed.connect(_on_continue_pressed)
 	_hud.paused_changed.connect(func(paused: bool) -> void: get_tree().paused = paused)
-	_hud.star_landed.connect(func(_i: int) -> void:
+	_hud.star_landed.connect(func(i: int) -> void:
+		Audio.play_star(i)
 		_juice.shake(6.0, 0.25)
 		Haptics.play(&"star"))
 	get_viewport().size_changed.connect(_center_vertically)
 	_center_vertically()
 	_levels = LevelLoader.all()
-	_index = -1 if OS.get_cmdline_user_args().has("--daily") else Router.level_index
+	_index = -1 if DebugArgs.get_args().has("--daily") else Router.level_index
 	if _index < 0:
 		_daily = true
 		_levels = [DailyGenerator.level_for(Clock.today())]
@@ -171,6 +173,7 @@ func load_level(index: int) -> void:
 	_hud.set_progress(0, _sim.total_items())
 	_update_chute()
 	_overlay.show_step(0)
+	_free_counter.visible = true
 	if _index == 0 and not _daily and not Save.store.tutorial_done:
 		_tutorial = TutorialController.new()
 		_tutorial.step_changed.connect(_on_tutorial_step)
@@ -239,13 +242,31 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_on_back()
+		return
 	# Autoplay is a desktop test tool; the test window often runs without focus.
 	if _autoplay:
 		return
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
 		_paused = true
+		# Coming back must not drop the player into a moving belt: open the pause sheet.
+		if _sim != null and _sim.state == GameSim.State.PLAYING and not _card.is_open() and not _hud.is_paused():
+			_hud.set_paused(true)
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_APPLICATION_RESUMED:
 		_paused = false
+
+
+func _on_back() -> void:
+	if _settings.is_open():
+		_settings.close()
+	elif _card.is_open():
+		_card.press_got_it()
+	elif _sim.state != GameSim.State.PLAYING and not _hud.is_result_open():
+		# The result screen is about to open; Back waits for it.
+		return
+	else:
+		_hud.handle_back()
 
 
 func _on_tap(direction := 1) -> void:
@@ -354,14 +375,14 @@ func _on_level_won(stars: int) -> void:
 	if not streak.is_empty() and bool(streak["increased"]):
 		Analytics.streak(streak["count"])
 	var generation := _generation
+	# The stars chime as they land, so the win itself has only the haptic.
 	Haptics.play(&"win")
-	Audio.play_win()
 	_juice.slow_motion(0.3, 0.6)
 	print("level_won stars=%d t=%.1f" % [stars, Time.get_ticks_msec() / 1000.0])
 	await get_tree().create_timer(0.6, true, false, true).timeout
 	if generation == _generation:
 		_hud.show_win(stars, {"last": _index == _levels.size() - 1, "streak": streak, "best_combo": _sim.best_combo, "time_s": _sim.elapsed,
-			"misses": _sim.misses,
+			"misses": _sim.misses, "teaser": "" if _daily else ResultFormat.teaser(_sim.data.number, stars),
 			"trails": _belt_view.trail_drawing(), "bounds": _belt_view.loop_bounds(),
 			"outline": _belt_view.loop_outline()})
 
@@ -403,7 +424,7 @@ func _setup_glow() -> void:
 
 
 func _read_user_args() -> void:
-	for arg in OS.get_cmdline_user_args():
+	for arg in DebugArgs.get_args():
 		if arg == "--autoplay":
 			_autoplay = true
 		elif arg == "--sampler":
@@ -421,7 +442,7 @@ func _read_user_args() -> void:
 func _preview_from_args() -> void:
 	if not OS.is_debug_build():
 		return
-	for arg in OS.get_cmdline_user_args():
+	for arg in DebugArgs.get_args():
 		if not arg.begins_with("--preview="):
 			continue
 		_sim.hold = true
@@ -452,13 +473,14 @@ func _on_continue_pressed() -> void:
 
 func _on_tutorial_step(step: int) -> void:
 	_overlay.show_step(step)
+	# The counter waits until step 4 explains it; earlier it only crowds the instruction.
+	_free_counter.visible = step == 0 or step >= 3
 	var prism_pos := _to_screen(_prism_view.position)
 	match step:
 		1:
 			_overlay.set_spotlight(prism_pos, 220.0)
-			# Text sits above the free counter and the ripple beside it, so neither covers the number.
-			var left := TUTORIAL_RIPPLE_OFFSET * Vector2(-1.0, 1.0)
-			_overlay.set_ripples([_to_screen(_belt_view.loop_center() + left), _to_screen(_belt_view.loop_center() + TUTORIAL_RIPPLE_OFFSET)])
+			# One ripple on each half of the screen, level with the prism: the two places to tap.
+			_overlay.set_ripples([Vector2(TUTORIAL_RIPPLE_X, prism_pos.y), Vector2(get_viewport_rect().size.x - TUTORIAL_RIPPLE_X, prism_pos.y)])
 			_overlay.set_text_y(_to_screen(_belt_view.loop_center()).y - TUTORIAL_TEXT_ABOVE)
 		2:
 			_overlay.set_text_y(_to_screen(_belt_view.loop_center()).y - TUTORIAL_TEXT_ABOVE)

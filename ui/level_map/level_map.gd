@@ -1,7 +1,6 @@
 extends Control
 ## The level map: 60 levels bottom to top in 4 worlds, best stars, the next level pulses.
 
-const WORLD_NAMES := ["World 1", "World 2", "World 3", "World 4"]
 
 var _scroll: ScrollContainer
 var _content: Control
@@ -9,6 +8,7 @@ var _content: Control
 var _inset := 0.0
 var _width := 0.0
 var _streak_chip: StreakChip
+var _play_button: IconButton
 
 
 func _ready() -> void:
@@ -47,10 +47,16 @@ func _ready() -> void:
 		node.pressed.connect(func() -> void: Router.go_to_level(index))
 		_content.add_child(node)
 		if MapLayout.is_world_start(n):
-			var header := InkTheme.caps_label(WORLD_NAMES[LevelCatalog.world_of(n) - 1], Palette.TEXT_DIM)
+			var world := LevelCatalog.world_of(n)
+			var header := InkTheme.caps_label("World %d · %s" % [world, ResultFormat.WORLD_NAMES[world - 1]], Palette.TEXT_DIM)
 			header.size = Vector2(width, 60.0)
-			header.position = Vector2(0.0, _node_pos(n).y + LevelNode.RADIUS + 110.0)
+			header.position = Vector2(0.0, _node_pos(n).y + LevelNode.RADIUS + 96.0)
 			_content.add_child(header)
+			var earned := InkTheme.body("★ %d / %d" % [_world_stars(world), LevelCatalog.LEVELS_PER_WORLD * 3], Palette.TEXT_DIM)
+			earned.add_theme_font_size_override("font_size", 34)
+			earned.size = Vector2(width, 50.0)
+			earned.position = Vector2(0.0, _node_pos(n).y + LevelNode.RADIUS + 156.0)
+			_content.add_child(earned)
 	var bar := ColorRect.new()
 	# Fully opaque: HDR 2D blends in linear light, so partial alpha lets nodes show through.
 	bar.color = Palette.BACKGROUND
@@ -79,35 +85,74 @@ func _ready() -> void:
 	var sheet := SettingsSheet.new()
 	add_child(sheet)
 	gear.pressed.connect(sheet.open)
+	var daily: DailyCard
 	if Save.store.daily_unlocked():
-		var daily := DailyCard.make(Save.store.daily_done_date == today, width - 2.0 * MapLayout.SIDE)
-		daily.position = Vector2(MapLayout.SIDE, 210.0 + top_inset)
+		daily = DailyCard.make(Save.store.daily_done_date == today, width - 2.0 * MapLayout.SIDE)
 		daily.pressed.connect(Router.go_to_daily)
-		add_child(daily)
+	else:
+		daily = DailyCard.make_locked(width - 2.0 * MapLayout.SIDE)
+	daily.position = Vector2(MapLayout.SIDE, 210.0 + top_inset)
+	add_child(daily)
+	if next > 0:
+		# The next level is one thumb-reach tap away, not only a pulsing node on the path.
+		var play := IconButton.make(&"play", "Play level %d" % next, &"", Vector2(840, 156))
+		var screen := get_viewport().get_visible_rect().size
+		play.position = Vector2((screen.x - 840.0) / 2.0, screen.y - MapLayout.PLAY_BOTTOM - 156.0)
+		play.size = Vector2(840, 156)
+		play.pressed.connect(func() -> void: Router.go_to_level(next - 1))
+		add_child(play)
+		_play_button = play
 	var banner := Banner.new()
 	add_child(banner)
 	if bool(refreshed["reset"]):
 		banner.show_text("Streak reset", MapLayout.BAR_HEIGHT + 30.0 + top_inset)
 	elif int(refreshed["used"]) > 0:
 		banner.show_text("Streak freeze used", MapLayout.BAR_HEIGHT + 30.0 + top_inset)
-	if OS.is_debug_build():
+	if DebugArgs.show_debug_ui():
 		var unlock := Button.new()
 		unlock.text = "Unlock all"
 		unlock.theme_type_variation = &"TextButton"
-		unlock.position = Vector2(width - 380.0, get_viewport().get_visible_rect().size.y - 160.0)
+		unlock.add_theme_font_size_override("font_size", 36)
+		unlock.position = Vector2(MapLayout.SIDE, MapLayout.BAR_HEIGHT + top_inset + 10.0)
 		unlock.pressed.connect(func() -> void:
 			Save.store.unlock_all(LevelCatalog.COUNT)
 			Router.go_to_map())
 		add_child(unlock)
-	if OS.is_debug_build() and OS.get_cmdline_user_args().has("--preview=settings"):
+	if OS.is_debug_build() and DebugArgs.get_args().has("--preview=settings"):
 		sheet.open()
-	if OS.is_debug_build() and OS.get_cmdline_user_args().has("--preview=streak"):
+	if OS.is_debug_build() and DebugArgs.get_args().has("--preview=streak"):
 		streak_sheet.open(Save.store.streak, today)
 	await get_tree().process_frame
 	if not is_inside_tree():
 		return
 	var target := _node_pos(next if next > 0 else LevelCatalog.COUNT).y
 	_scroll.scroll_vertical = int(target - get_viewport().get_visible_rect().size.y / 2.0)
+
+
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	for sheet in find_children("*", "SettingsSheet", false, false):
+		if (sheet as SettingsSheet).is_open():
+			(sheet as SettingsSheet).close()
+			return
+	for sheet in find_children("*", "StreakSheet", false, false):
+		if (sheet as StreakSheet).is_open():
+			(sheet as StreakSheet).close()
+			return
+	get_tree().quit()
+
+
+func play_button() -> IconButton:
+	return _play_button
+
+
+func _world_stars(world: int) -> int:
+	var total := 0
+	var first := (world - 1) * LevelCatalog.LEVELS_PER_WORLD + 1
+	for n in range(first, first + LevelCatalog.LEVELS_PER_WORLD):
+		total += Save.store.best_stars(n)
+	return total
 
 
 func streak_chip() -> StreakChip:

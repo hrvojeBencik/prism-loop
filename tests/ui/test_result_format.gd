@@ -23,3 +23,21 @@ func test_sorts_left_is_singular_for_one() -> void:
 func test_timed_loss_title() -> void:
 	assert_str(ResultFormat.lose_title(20, 24, &"timed_bin")).is_equal("Time's up")
 	assert_str(ResultFormat.lose_title(20, 24)).is_equal("So close")
+
+
+func test_teaser_explains_three_stars_first() -> void:
+	assert_str(ResultFormat.teaser(4, 2)).is_equal("3 stars: miss at most 1 ball")
+
+
+func test_teaser_names_the_next_mechanic_when_it_is_close() -> void:
+	assert_str(ResultFormat.teaser(23, 3)).is_equal("Bombs arrive in 3 levels")
+	assert_str(ResultFormat.teaser(25, 3)).is_equal("Bombs arrive next level")
+
+
+func test_teaser_counts_down_to_the_next_world() -> void:
+	assert_str(ResultFormat.teaser(28, 3)).is_equal("3 levels to World 3 · Hidden Colours")
+
+
+func test_teaser_is_empty_far_from_anything_new() -> void:
+	assert_str(ResultFormat.teaser(6, 3)).is_empty()
+	assert_str(ResultFormat.teaser(60, 3)).is_empty()

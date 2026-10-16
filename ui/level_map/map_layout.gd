@@ -8,7 +8,10 @@ const WORLD_GAP := 200.0
 const TOP := 520.0
 ## Height of the opaque header bar on the map, without the safe-area inset.
 const BAR_HEIGHT := 400.0
-const BOTTOM := 320.0
+## Room under level 1 for the world header and the Play button.
+const BOTTOM := 560.0
+## Gap between the Play button and the bottom of the screen.
+const PLAY_BOTTOM := 96.0
 ## Left and right margin of the header controls.
 const SIDE := 64.0
 const MARGIN := 140.0

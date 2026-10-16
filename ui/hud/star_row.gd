@@ -10,6 +10,11 @@ const LAND_S := 0.25
 
 var _fills: Array[float] = [0.0, 0.0, 0.0]
 var _earned: Array[bool] = [false, false, false]
+## Burst progress per star, 0 to 1; above 1 the burst is gone.
+var _bursts: Array[float] = [2.0, 2.0, 2.0]
+
+const BURST_S := 0.45
+const BURST_RAYS := 10
 
 
 func _init() -> void:
@@ -25,6 +30,10 @@ func land(index: int) -> Signal:
 	_earned[index] = true
 	var tween := create_tween()
 	tween.tween_method(_set_star_fill.bind(index), 0.0, 1.0, LAND_S).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	# A ring and short rays burst out as the star fills; they run past the landing.
+	create_tween().tween_method(func(t: float) -> void:
+		_bursts[index] = t
+		queue_redraw(), 0.0, 1.0, BURST_S).set_ease(Tween.EASE_OUT)
 	return tween.finished
 
 
@@ -53,6 +62,13 @@ func _draw() -> void:
 			for p in poly:
 				moved.append(p + offset)
 			draw_colored_polygon(moved, Palette.item_color(1))
+		if _bursts[i] <= 1.0:
+			var t := _bursts[i]
+			var fade := Color(Palette.item_color(1), 0.9 * (1.0 - t))
+			draw_arc(offset, radius * (1.0 + 0.9 * t), 0.0, TAU, 48, fade, 4.0, true)
+			for k in BURST_RAYS:
+				var dir := Vector2.from_angle(TAU * k / BURST_RAYS - PI / 2.0)
+				draw_line(offset + dir * radius * (1.1 + 0.8 * t), offset + dir * radius * (1.3 + 1.0 * t), fade, 4.0, true)
 		# Outline last, so the fill never covers it.
 		var outline := PackedVector2Array()
 		for p in points:

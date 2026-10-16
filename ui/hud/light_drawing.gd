@@ -3,8 +3,8 @@ extends Control
 ## The level's light trails, scaled to fit, as the win screen image.
 
 const MARGIN := 24.0
-const LINE := 4.0
-const ALPHA := 0.55
+const LINE := 6.0
+const ALPHA := 0.7
 ## The drawing paints itself in sort order over this many seconds.
 const REVEAL_S := 1.2
 
@@ -15,7 +15,7 @@ var _elapsed := 0.0
 
 
 func _init() -> void:
-	custom_minimum_size = Vector2(560, 300)
+	custom_minimum_size = Vector2(840, 340)
 	material = BeltView.additive_material()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 

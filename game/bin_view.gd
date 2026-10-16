@@ -10,7 +10,8 @@ const LINE := 4
 const WAVE_SEGMENTS := 16
 const WAVE_PX := 9.0
 const MIN_LIQUID_PX := 2.0
-const SHAPE_RADIUS := 18.0
+## Shapes are the colour-blind cue, so they are large enough to read at a glance.
+const SHAPE_RADIUS := 24.0
 const SHAPE_TOP := 40.0
 const COUNT_GAP := 56.0
 const RING_RADIUS := 32.0

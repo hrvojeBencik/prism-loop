@@ -17,6 +17,8 @@ var _unlock: AudioStreamWAV
 
 
 func _ready() -> void:
+	# Clicks on the pause sheet must sound while the game is paused.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	for i in POOL_SIZE:
 		var player := AudioStreamPlayer.new()
 		add_child(player)
@@ -50,6 +52,11 @@ func play_win() -> void:
 	for i in _win.size():
 		_play(_win[i], 1.0)
 		await get_tree().create_timer(0.09, true, false, true).timeout
+
+
+## One rising note per landed star: C5, E5, G5.
+func play_star(index: int) -> void:
+	_play(_win[clampi(index, 0, _win.size() - 1)], 1.0)
 
 
 func play_lose() -> void:

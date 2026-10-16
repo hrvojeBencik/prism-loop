@@ -11,6 +11,8 @@ const CARD_WIDTH := 920.0
 const ROW_SIZE := Vector2(760, TOUCH_MIN)
 const HEADER := 220.0
 const FADE_S := 0.2
+## Project setting with the public privacy policy URL; the row hides while it is empty.
+const PRIVACY_URL_SETTING := "prism_loop/privacy_url"
 
 ## The save to edit; defaults to the shared one.
 var store: SaveStore
@@ -97,6 +99,10 @@ func close() -> void:
 	closed.emit()
 
 
+func is_open() -> bool:
+	return _root.visible
+
+
 func toggle(key: StringName) -> void:
 	var name := String(key)
 	var value: bool = store.settings[name]
@@ -129,8 +135,8 @@ func _rebuild() -> void:
 		child.queue_free()
 	_section("Game")
 	var game: Array = []
-	for entry: Array in [[&"sound", &"sound", "Sound", ""], [&"haptics", &"haptics", "Haptics", ""],
-			[&"reminder", &"bell", "Daily reminder", "7 PM, if your streak is at risk"]]:
+	# The daily reminder row returns once a notification plugin delivers it (it only logs today).
+	for entry: Array in [[&"sound", &"sound", "Sound", ""], [&"haptics", &"haptics", "Haptics", ""]]:
 		var row := InkRow.make(entry[1], entry[2], InkRow.Accessory.SWITCH, CARD_WIDTH)
 		row.subtitle = entry[3]
 		row.set_meta("setting", entry[0])
@@ -153,6 +159,12 @@ func _rebuild() -> void:
 		swatches.add_child(swatch)
 	_box.add_child(skins)
 	_box.add_child(_note("Win on more days in a row to unlock prisms"))
+	if Iap.is_available():
+		_purchases()
+	_about()
+
+
+func _purchases() -> void:
 	_section("Purchases")
 	var buy: Array = []
 	if not store.ads_removed:
@@ -163,13 +175,28 @@ func _rebuild() -> void:
 	var restore := InkRow.make(&"restart", "Restore purchases", InkRow.Accessory.CHEVRON, CARD_WIDTH)
 	restore.pressed.connect(press.bind(&"restore"))
 	buy.append(restore)
-	if privacy_required.call():
-		var privacy := InkRow.make(&"shield", "Privacy choices", InkRow.Accessory.CHEVRON, CARD_WIDTH)
-		privacy.pressed.connect(press.bind(&"privacy"))
-		buy.append(privacy)
 	_box.add_child(InkRow.card(buy))
 	if _message != "":
 		_box.add_child(_note(_message))
+
+
+func _about() -> void:
+	var rows: Array = []
+	if privacy_required.call():
+		var privacy := InkRow.make(&"shield", "Privacy choices", InkRow.Accessory.CHEVRON, CARD_WIDTH)
+		privacy.pressed.connect(press.bind(&"privacy"))
+		rows.append(privacy)
+	var url := str(ProjectSettings.get_setting(PRIVACY_URL_SETTING, ""))
+	if url != "":
+		var policy := InkRow.make(&"shield", "Privacy policy", InkRow.Accessory.CHEVRON, CARD_WIDTH)
+		policy.pressed.connect(func() -> void: OS.shell_open(url))
+		rows.append(policy)
+	if not rows.is_empty():
+		_section("About")
+		_box.add_child(InkRow.card(rows))
+	var version := _note("Prism Loop %s" % ProjectSettings.get_setting("application/config/version", ""))
+	version.add_theme_font_size_override("font_size", 30)
+	_box.add_child(version)
 
 
 func press(action: StringName) -> void:

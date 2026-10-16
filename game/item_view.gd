@@ -7,6 +7,7 @@ const RADIUS := 40.0
 const CHAIN_RADIUS := 54.0
 const CHAIN_LINE := 4.0
 const LINK := Vector2(10, 18)
+const CHAIN_LINKS := 12
 const MYSTERY := Color("#4A4A52")
 const MARK_SIZE := 48
 const FLIP_S := 0.2
@@ -102,7 +103,11 @@ func _draw() -> void:
 	if _chain_alpha > 0.01:
 		var grow := 1.0 + (1.0 - _chain_alpha) * 0.3
 		var color := Color(Palette.TEXT, 0.75 * _chain_alpha)
-		draw_arc(Vector2.ZERO, CHAIN_RADIUS * grow, 0.0, TAU, 48, color, CHAIN_LINE, true)
-		for side in [-1.0, 1.0]:
-			var at := Vector2(side * CHAIN_RADIUS * grow, 0.0)
-			draw_rect(Rect2(at - LINK / 2.0, LINK), color, false, CHAIN_LINE)
+		# A ring of interlocking links: flat and edge-on links alternate like a real chain.
+		for k in CHAIN_LINKS:
+			var angle := TAU * k / CHAIN_LINKS
+			var at := Vector2.from_angle(angle) * CHAIN_RADIUS * grow
+			var squash := Vector2(1.0, 0.5) if k % 2 == 0 else Vector2(1.0, 0.22)
+			draw_set_transform(at, angle + PI / 2.0, squash)
+			draw_arc(Vector2.ZERO, LINK.y * 0.62, 0.0, TAU, 20, color, CHAIN_LINE / squash.y * 0.6, true)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

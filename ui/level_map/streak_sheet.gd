@@ -87,6 +87,11 @@ func _rebuild() -> void:
 	title.add_theme_font_size_override("font_size", 112)
 	_box.add_child(title)
 	_box.add_child(_wrapped("Win at least one level every day.\nEach day in a row adds one to your streak."))
+	var goal := next_goal(_streak.count)
+	if goal != "":
+		var line := InkTheme.body(goal, Palette.item_color(1))
+		line.add_theme_font_size_override("font_size", 40)
+		_box.add_child(line)
 	var milestones := Control.new()
 	milestones.custom_minimum_size = MILESTONES_SIZE
 	milestones.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -137,6 +142,16 @@ func _rebuild() -> void:
 	_box.add_child(got_it)
 
 
+## "2 more days to Ember": the next prism milestone, or "" once every prism is earned.
+static func next_goal(count: int) -> String:
+	for days: int in StreakModel.MILESTONES:
+		if count < days:
+			var name: String = Skins.get_skin(Skins.for_milestone(days))["name"]
+			var left := days - count
+			return "%d more day%s to %s" % [left, "" if left == 1 else "s", name]
+	return ""
+
+
 func _draw_milestones(canvas: Control) -> void:
 	var y := 60.0
 	var left := 120.0
@@ -149,7 +164,7 @@ func _draw_milestones(canvas: Control) -> void:
 		var reached := _streak.count >= days or _streak.best >= days
 		var rim: Color = skin["rim"]
 		canvas.draw_circle(at, 34.0, Palette.BACKGROUND)
-		canvas.draw_arc(at, 28.0, 0.0, TAU, 48, rim if reached else Color(rim, 0.35), 10.0, true)
+		canvas.draw_arc(at, 28.0, 0.0, TAU, 48, rim if reached else Palette.LINE, 10.0, true)
 		if not reached:
 			InkIcon.draw(canvas, &"lock", at, 28.0, Palette.TEXT_DIM)
 		canvas.draw_string(InkTheme.SEMIBOLD, at + Vector2(-90, 84), "%d days" % days, HORIZONTAL_ALIGNMENT_CENTER, 180, 34, Palette.TEXT)

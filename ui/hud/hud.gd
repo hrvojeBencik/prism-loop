@@ -23,7 +23,9 @@ const RESULT_RISE := 24.0
 const PRIMARY_SIZE := Vector2(840, 156)
 const HALF_SIZE := Vector2(408, 136)
 const SHEET_RADIUS := 64
-const PROGRESS_WIDTH := 300.0
+const ACTIONS_FADE_S := 0.2
+const PROGRESS_WIDTH := 360.0
+const PROGRESS_LINE := 6.0
 const FRAME_WINDOW := 120
 ## HDR 2D blends in linear light, so a layer must be nearly opaque to hide the game.
 const LAYER_ALPHA := 0.98
@@ -70,7 +72,7 @@ func _ready() -> void:
 
 func show_level(number: int) -> void:
 	# Level 0 is the daily challenge.
-	_level_label.text = "Daily" if number == 0 else "%02d" % number
+	_level_label.text = "Daily" if number == 0 else str(number)
 	hide_overlay()
 
 
@@ -100,16 +102,26 @@ func show_win(stars: int, stats: Dictionary) -> void:
 	var streak: Dictionary = stats.get("streak", {})
 	if not streak.is_empty():
 		_result_box.add_child(_streak_pill(streak))
-	_result_box.add_child(_spacer(16))
-	var last := bool(stats.get("last", false))
-	if last:
-		_result_box.add_child(_icon_button(&"map", "Level map", &"", PRIMARY_SIZE, map_pressed))
-		_result_box.add_child(_icon_button(&"restart", "Replay", &"OutlineButton", PRIMARY_SIZE, restart_pressed))
+	var teaser: String = stats.get("teaser", "")
+	if teaser != "":
+		var line := InkTheme.body(teaser, Palette.TEXT_DIM)
+		line.add_theme_font_size_override("font_size", 36)
+		_result_box.add_child(line)
+	_result_box.add_child(_spacer(8))
+	# Buttons fade in once the stars have landed, so the celebration reads first.
+	var actions := VBoxContainer.new()
+	actions.add_theme_constant_override("separation", BOX_SEPARATION)
+	actions.modulate.a = 0.0
+	_result_box.add_child(actions)
+	if bool(stats.get("last", false)):
+		actions.add_child(_icon_button(&"map", "Level map", &"", PRIMARY_SIZE, map_pressed))
+		actions.add_child(_icon_button(&"restart", "Replay", &"OutlineButton", PRIMARY_SIZE, restart_pressed))
 	else:
-		_result_box.add_child(_icon_button(&"next", "Next level", &"", PRIMARY_SIZE, next_pressed))
-		var row := _pair(_icon_button(&"restart", "Replay", &"OutlineButton", HALF_SIZE, restart_pressed),
-			_icon_button(&"map", "Level map", &"OutlineButton", HALF_SIZE, map_pressed))
-		_result_box.add_child(row)
+		actions.add_child(_icon_button(&"next", "Next level", &"", PRIMARY_SIZE, next_pressed))
+		actions.add_child(_pair(_icon_button(&"restart", "Replay", &"OutlineButton", HALF_SIZE, restart_pressed),
+			_icon_button(&"map", "Level map", &"OutlineButton", HALF_SIZE, map_pressed)))
+	# Taps meant to skip the star animation must not hit the still-invisible Next button.
+	_set_buttons_input(actions, false)
 	await get_tree().process_frame
 	for i in stars:
 		if generation != _overlay_generation:
@@ -118,6 +130,9 @@ func show_win(stars: int, stats: Dictionary) -> void:
 		if generation != _overlay_generation:
 			return
 		star_landed.emit(i)
+	if generation == _overlay_generation and is_instance_valid(actions):
+		_set_buttons_input(actions, true)
+		create_tween().tween_property(actions, "modulate:a", 1.0, ACTIONS_FADE_S)
 
 
 func show_lose(sorted: int, total: int, can_continue: bool, bins: Array, reason := &"belt_full") -> void:
@@ -135,8 +150,8 @@ func show_lose(sorted: int, total: int, can_continue: bool, bins: Array, reason 
 	_result_box.add_child(card)
 	_result_box.add_child(_spacer(48))
 	if can_continue:
-		_result_box.add_child(_icon_button(&"play", "Clear 3 spaces", &"", PRIMARY_SIZE, continue_pressed))
-		var note := InkTheme.body("Watch a short ad and keep this run", Palette.TEXT_DIM)
+		_result_box.add_child(_icon_button(&"play", "Clear 3 spaces  ·  Ad", &"", PRIMARY_SIZE, continue_pressed))
+		var note := InkTheme.body("A short video, then you keep this run", Palette.TEXT_DIM)
 		note.add_theme_font_size_override("font_size", 34)
 		_result_box.add_child(note)
 		_result_box.add_child(_spacer(8))
@@ -175,6 +190,22 @@ func set_paused(paused: bool) -> void:
 		_refresh_quick()
 	_sheet.visible = paused
 	paused_changed.emit(paused)
+
+
+func is_paused() -> bool:
+	return _sheet.visible
+
+
+func is_result_open() -> bool:
+	return _result.visible
+
+
+## Android back: leaves a result screen for the map, otherwise toggles the pause sheet.
+func handle_back() -> void:
+	if _result.visible:
+		map_pressed.emit()
+	else:
+		set_paused(not _sheet.visible)
 
 
 ## Runs a pause-sheet action: always unpauses first, then emits the action.
@@ -222,25 +253,25 @@ func _build_top() -> void:
 	var track := ColorRect.new()
 	track.color = Palette.SOCKET
 	track.position = Vector2(SIDE + 96.0, y)
-	track.size = Vector2(PROGRESS_WIDTH, InkTheme.LINE)
+	track.size = Vector2(PROGRESS_WIDTH, PROGRESS_LINE)
 	track.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(track)
 	_progress_fill = ColorRect.new()
 	_progress_fill.color = Palette.TEXT
-	_progress_fill.size = Vector2(0.0, InkTheme.LINE)
+	_progress_fill.size = Vector2(0.0, PROGRESS_LINE)
 	_progress_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	track.add_child(_progress_fill)
 	_progress_label = Label.new()
 	_progress_label.add_theme_font_override("font", InkTheme.SEMIBOLD)
-	_progress_label.add_theme_font_size_override("font_size", 32)
+	_progress_label.add_theme_font_size_override("font_size", 40)
 	_progress_label.add_theme_color_override("font_color", Palette.TEXT_DIM)
-	_progress_label.position = Vector2(SIDE + 96.0 + PROGRESS_WIDTH + 24.0, y - 22.0)
+	_progress_label.position = Vector2(SIDE + 96.0 + PROGRESS_WIDTH + 24.0, y - 27.0)
 	_root.add_child(_progress_label)
 	var pause := PauseIcon.new()
 	_root.add_child(pause)
-	_anchor(pause, Vector2(1.0, 0.0), Rect2(-SIDE - 112.0, y - 56.0, 112.0, 112.0))
+	_anchor(pause, Vector2(1.0, 0.0), Rect2(-SIDE - 132.0 + 10.0, y - 66.0, 132.0, 132.0))
 	pause.pressed.connect(func() -> void: set_paused(true))
-	if OS.is_debug_build():
+	if DebugArgs.show_debug_ui():
 		_fps_label = Label.new()
 		_fps_label.add_theme_font_size_override("font_size", 28)
 		_fps_label.add_theme_color_override("font_color", Palette.TEXT_DIM)
@@ -299,7 +330,7 @@ func _build_sheet() -> void:
 	_sound_button = _quick(quick, &"sound", "Sound", func() -> void: _toggle_setting("sound"))
 	_haptics_button = _quick(quick, &"haptics", "Haptics", func() -> void: _toggle_setting("haptics"))
 	_quick(quick, &"gear", "Settings", func() -> void: sheet_action(&"settings"))
-	if OS.is_debug_build():
+	if DebugArgs.show_debug_ui():
 		var debug := HBoxContainer.new()
 		debug.alignment = BoxContainer.ALIGNMENT_CENTER
 		debug.add_theme_constant_override("separation", 24)
@@ -388,6 +419,11 @@ func _centered_box() -> VBoxContainer:
 	box.add_theme_constant_override("separation", BOX_SEPARATION)
 	_anchor(box, Vector2(0.5, 0.5), Rect2(-420, -RESULT_HEIGHT / 2.0, 840, RESULT_HEIGHT))
 	return box
+
+
+static func _set_buttons_input(root: Node, enabled: bool) -> void:
+	for button in root.find_children("*", "BaseButton", true, false):
+		(button as Control).mouse_filter = Control.MOUSE_FILTER_STOP if enabled else Control.MOUSE_FILTER_IGNORE
 
 
 func _icon_button(kind: StringName, text: String, variation: StringName, min_size: Vector2, pressed_signal: Signal) -> IconButton:

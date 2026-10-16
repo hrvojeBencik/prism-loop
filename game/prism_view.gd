@@ -11,7 +11,7 @@ const LINE := 4.0
 ## 8 degrees in radians.
 const OVERSHOOT := 0.13962634
 const CLOSE_S := 0.2
-const SHAPE_RADIUS := 12.0
+const SHAPE_RADIUS := 16.0
 const TICK := 18.0
 
 var exits: Array[int] = []

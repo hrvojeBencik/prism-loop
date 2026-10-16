@@ -46,3 +46,9 @@ func test_earn_button_calls_back_and_got_it_closes() -> void:
 		if button.text == "Got it":
 			button.pressed.emit()
 	assert_bool(sheet.is_open()).is_false()
+
+
+func test_next_goal_names_the_next_prism() -> void:
+	assert_str(StreakSheet.next_goal(0)).is_equal("3 more days to Ember")
+	assert_str(StreakSheet.next_goal(6)).is_equal("1 more day to Tide")
+	assert_str(StreakSheet.next_goal(30)).is_empty()
