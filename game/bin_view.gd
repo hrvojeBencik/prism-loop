@@ -19,6 +19,11 @@ const PULSE_BELOW_S := 5.0
 var color_id := 0
 var target := 6
 var count := 0
+## Size the bin rests at; bursts return to it. Smaller when 5 bins share the screen.
+var base_scale := 1.0:
+	set(value):
+		base_scale = value
+		scale = Vector2(value, value)
 var _time_left := -1.0
 var _time_total := 0.0
 
@@ -39,7 +44,7 @@ func setup(p_color: int, p_target: int) -> void:
 	count = 0
 	_fill = 0.0
 	_wobble = 0.0
-	scale = Vector2.ONE
+	scale = Vector2(base_scale, base_scale)
 	_style.draw_center = false
 	_style.border_color = Color(Palette.item_color(color_id), 0.6)
 	_style.set_border_width_all(LINE)
@@ -73,9 +78,9 @@ func add_one() -> void:
 ## 300 ms scale burst when the bin is full.
 func burst() -> void:
 	var tween := create_tween()
-	tween.tween_property(self, "scale", Vector2(1.15, 1.15), 0.12) \
+	tween.tween_property(self, "scale", Vector2.ONE * base_scale * 1.15, 0.12) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_property(self, "scale", Vector2.ONE, 0.18)
+	tween.tween_property(self, "scale", Vector2.ONE * base_scale, 0.18)
 
 
 ## Liquid surface polygon inside `inner`. Empty when there is nothing to draw.

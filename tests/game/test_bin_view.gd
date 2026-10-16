@@ -40,3 +40,13 @@ func test_timer_fraction() -> void:
 	assert_float(bin.time_fraction()).is_equal_approx(0.25, 0.0001)
 	bin.set_time(-1.0, 60.0)
 	assert_float(bin.time_fraction()).is_equal(-1.0)
+
+
+func test_burst_returns_to_the_base_scale() -> void:
+	var bin: BinView = auto_free(BinView.new())
+	add_child(bin)
+	bin.setup(1, 6)
+	bin.base_scale = 0.85
+	bin.burst()
+	await await_millis(400)
+	assert_float(bin.scale.x).is_equal_approx(0.85, 0.001)

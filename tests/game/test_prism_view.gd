@@ -45,15 +45,13 @@ func test_no_jump_after_the_spin_when_an_exit_closes() -> void:
 	var max_speed := deg_to_rad(128.0) / 0.06
 	var start := Time.get_ticks_msec()
 	var previous := view.rotation
-	var last_usec := Time.get_ticks_usec()
 	var worst_excess := 0.0
 	while Time.get_ticks_msec() - start < 400:
 		await get_tree().process_frame
-		var now := Time.get_ticks_usec()
-		var allowed := max_speed * (now - last_usec) / 1000000.0 + deg_to_rad(8.0)
+		# The engine's own frame delta is what the tweens advanced by.
+		var allowed := max_speed * get_process_delta_time() + deg_to_rad(8.0)
 		worst_excess = maxf(worst_excess, absf(wrapf(view.rotation - previous, -PI, PI)) - allowed)
 		previous = view.rotation
-		last_usec = now
 	assert_float(worst_excess).is_less_equal(0.0)
 	assert_float(wrapf(view.rotation - view.desired_rotation(), -PI, PI)).is_equal_approx(0.0, 0.001)
 

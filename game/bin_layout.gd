@@ -11,3 +11,10 @@ static func positions(count: int, center_x: float, base_y: float, spacing: float
 		var d := absf(i - middle) / half_width
 		result.append(Vector2(center_x + (i - middle) * spacing, base_y + sag * (1.0 - d * d)))
 	return result
+
+
+## Spacing that keeps `count` bins of `bin_width` inside `max_width`, never wider than `spacing`.
+static func fit_spacing(count: int, spacing: float, bin_width: float, max_width: float) -> float:
+	if count <= 1:
+		return spacing
+	return minf(spacing, (max_width - bin_width) / (count - 1))

@@ -6,6 +6,9 @@ extends Node2D
 const BASE_SIZE := Vector2(1080, 1920)
 const BIN_Y := 1640.0
 const BIN_SAG := 40.0
+## Bins shrink and pack closer when 5 share the screen (4 colours plus trash).
+const BIN_SMALL_SCALE := 0.85
+const BIN_ROW_WIDTH := 1040.0
 const BIN_SPACING := 236.0
 const FLIGHT_S := 0.18
 const BOT_TAP_INTERVAL := 0.12
@@ -125,10 +128,13 @@ func load_level(index: int) -> void:
 	var colors: Array[int] = _sim.data.colors.duplicate()
 	if _sim.data.bomb_count > 0:
 		colors.append(ItemState.TRASH)
-	var spots := BinLayout.positions(colors.size(), BASE_SIZE.x / 2.0, BIN_Y, BIN_SPACING, BIN_SAG)
+	var bin_scale := 1.0 if colors.size() <= 4 else BIN_SMALL_SCALE
+	var spacing := BinLayout.fit_spacing(colors.size(), BIN_SPACING, BinView.SIZE.x * bin_scale, BIN_ROW_WIDTH)
+	var spots := BinLayout.positions(colors.size(), BASE_SIZE.x / 2.0, BIN_Y, spacing, BIN_SAG)
 	for i in colors.size():
 		var bin := BinView.new()
 		_bins_root.add_child(bin)
+		bin.base_scale = bin_scale
 		bin.setup(colors[i], 0 if colors[i] == ItemState.TRASH else _sim.data.bin_target)
 		bin.position = spots[i]
 		_bins[colors[i]] = bin
