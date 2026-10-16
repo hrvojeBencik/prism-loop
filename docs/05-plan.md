@@ -2,7 +2,7 @@
 
 Generated from tasks.yaml on 2026-10-16. Do not edit; edit tasks.yaml.
 
-Overall: 34/35 tasks done (97%).
+Overall: 34/39 tasks done (87%).
 
 ## M1: Validate game feel with a playable prototype on iPhone and Android (done)
 Progress: 12/12 tasks (100%). Target: 2026-10-23. Done: 2026-10-16.
@@ -62,3 +62,13 @@ Progress: 7/8 tasks (88%). Target: 2026-10-19.
 | T033 | Add the level map and a router between map and game | done | 3 |  | 2026-10-16 |
 | T034 | Play the catalog levels, save wins and navigate from the map | done | 2 |  | 2026-10-16 |
 | T035 | Install M4 on devices and playtest the 60 levels | todo | 2 |  |  |
+
+## M5: Bring players back daily with a streak, daily challenge and skins (planned)
+Progress: 0/4 tasks (0%). Target: 2026-10-22.
+
+| Id | Task | Status | Est. h | Due | Done |
+|---|---|---|---|---|---|
+| T036 | Add the daily streak rules with freezes and milestones | todo | 2 |  |  |
+| T037 | Save streak and settings; add the daily challenge, reminder rule and skins | todo | 3 |  |  |
+| T038 | Add the Settings sheet and apply skins and settings | todo | 3 |  |  |
+| T039 | Show the streak on the win screen and map; play the daily challenge | todo | 3 |  |  |

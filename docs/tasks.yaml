@@ -21,6 +21,10 @@ milestones:
     title: Ship special balls, 60 levels, save and the level map
     status: active
     target: 2026-10-19
+  - id: M5
+    title: Bring players back daily with a streak, daily challenge and skins
+    status: planned
+    target: 2026-10-22
 tasks:
   - id: T001
     milestone: M1
@@ -237,3 +241,23 @@ tasks:
     status: todo
     estimate_h: 2
     note: Waiting for Hrvoje's return
+  - id: T036
+    milestone: M5
+    title: Add the daily streak rules with freezes and milestones
+    status: todo
+    estimate_h: 2
+  - id: T037
+    milestone: M5
+    title: Save streak and settings; add the daily challenge, reminder rule and skins
+    status: todo
+    estimate_h: 3
+  - id: T038
+    milestone: M5
+    title: Add the Settings sheet and apply skins and settings
+    status: todo
+    estimate_h: 3
+  - id: T039
+    milestone: M5
+    title: Show the streak on the win screen and map; play the daily challenge
+    status: todo
+    estimate_h: 3

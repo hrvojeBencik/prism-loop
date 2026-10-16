@@ -199,6 +199,7 @@ Not applicable: dropped from version 1, because left and right taps now turn the
 - A prism skin changes the prism's colour treatment and particle style.
 - Skins have no effect on gameplay.
 - The player selects the active skin in Settings.
+- The skins are Ink (default), Ember (3 days), Tide (7 days), Aurora (14 days) and Gold (30 days) (decision 022).
 
 ### Reminder notification
 - The game schedules one local notification at 19:00 local time.
@@ -348,4 +349,3 @@ Not applicable: dropped from version 1, because left and right taps now turn the
 ## Open questions
 - What is the exact text of the reminder notification? Owner: Hrvoje. Decide by: 2026-11-30.
 - How do two-prism levels (36 to 45) take input, now that the screen halves turn one prism both ways? Owner: Claude. Decide by: 2026-11-30.
-- Which 4 prism skins are the streak rewards? Owner: Claude. Decide by: 2026-11-15.
