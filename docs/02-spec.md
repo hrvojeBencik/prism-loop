@@ -74,7 +74,7 @@ Status: approved, 2026-10-16
 - At 50% free or more the counter shows at 38% opacity.
 - Below 50% free the counter shows at full white.
 - At 2 free slots or fewer the counter throbs every 1000 ms, the belt edge glows white and the heartbeat haptic plays every 1000 ms.
-- Danger brake: below half free the belt slows linearly, down to 0.6 times its speed at 2 free slots or fewer.
+- Danger brake: below 60% free the belt slows linearly, down to 0.45 times its speed at 2 free slots or fewer.
 - The brake changes by at most 0.4 per second, so the belt never jerks. See decision 016.
 
 ### Near miss

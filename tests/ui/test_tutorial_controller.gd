@@ -40,7 +40,8 @@ func test_tap_releases_hold() -> void:
 
 
 func test_full_happy_path() -> void:
-	var pair := _start([0, 0, 0, 1, 1, 1])
+	# A 2 s feed keeps the belt below the brake threshold, so arrival times stay exact.
+	var pair := _start([0, 0, 0, 1, 1, 1], 2.0)
 	var sim: GameSim = pair[0]
 	var tutorial: TutorialController = pair[1]
 	sim.tap()

@@ -16,16 +16,16 @@ func test_two_or_fewer_free_is_danger() -> void:
 	assert_int(Danger.level_for(0, 14)).is_equal(Danger.Level.DANGER)
 
 
-func test_brake_is_off_at_half_free_or_more() -> void:
-	assert_float(Danger.brake(7, 14)).is_equal(1.0)
+func test_brake_is_off_at_sixty_percent_free_or_more() -> void:
+	assert_float(Danger.brake(9, 14)).is_equal(1.0)
 	assert_float(Danger.brake(14, 14)).is_equal(1.0)
 
 
 func test_brake_bottoms_out_at_two_free() -> void:
-	assert_float(Danger.brake(2, 14)).is_equal_approx(0.6, 0.0001)
-	assert_float(Danger.brake(0, 14)).is_equal_approx(0.6, 0.0001)
+	assert_float(Danger.brake(2, 14)).is_equal_approx(0.45, 0.0001)
+	assert_float(Danger.brake(0, 14)).is_equal_approx(0.45, 0.0001)
 
 
 func test_brake_eases_in_between() -> void:
-	# 4 of 14 free: 60% of the way from half free to 2 free.
-	assert_float(Danger.brake(4, 14)).is_equal_approx(0.76, 0.0001)
+	# 5 of 14 free: (8.4 - 5) / (8.4 - 2) of the way from 1.0 to 0.45.
+	assert_float(Danger.brake(5, 14)).is_equal_approx(1.0 - 0.55 * 3.4 / 6.4, 0.0001)

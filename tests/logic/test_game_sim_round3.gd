@@ -60,9 +60,9 @@ func test_brake_eases_in_over_a_second() -> void:
 	sim.feeder.take()
 	for slot in 7:
 		sim.belt.set_item(slot, ItemState.new(1))
-	# 1 slot free: the target brake is 0.6, reached at 0.4 per second.
+	# 1 slot free: the target brake is 0.45, approached at 0.4 per second.
 	TestLevels.run(sim, 0.5)
 	assert_float(sim.brake).is_equal_approx(0.8, 0.01)
 	TestLevels.run(sim, 1.0)
-	assert_float(sim.brake).is_equal_approx(0.6, 0.0001)
-	assert_float(sim.current_belt_speed()).is_equal_approx(0.6, 0.0001)
+	assert_float(sim.brake).is_equal_approx(0.45, 0.0001)
+	assert_float(sim.current_belt_speed()).is_equal_approx(0.45, 0.0001)
