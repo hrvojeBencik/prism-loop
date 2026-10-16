@@ -359,3 +359,17 @@ tasks:
     status: todo
     estimate_h: 4
     note: Row hidden in Settings until it works; needs a device to verify
+  - id: T053
+    milestone: M7
+    title: Make the store package (icon, screenshots, feature graphic, listing,
+      privacy policy)
+    status: done
+    done: 2026-10-17
+    estimate_h: 4
+    note: store/ and tools/store/
+  - id: T054
+    milestone: M7
+    title: Set up Play Console and App Store Connect and upload the first build
+    status: todo
+    estimate_h: 3
+    note: Hrvoje's accounts; see the session log of 2026-10-17 for the steps

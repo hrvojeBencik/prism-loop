@@ -2,7 +2,7 @@
 
 Generated from tasks.yaml on 2026-10-16. Do not edit; edit tasks.yaml.
 
-Overall: 49/52 tasks done (94%).
+Overall: 50/54 tasks done (93%).
 
 ## M1: Validate game feel with a playable prototype on iPhone and Android (done)
 Progress: 12/12 tasks (100%). Target: 2026-10-23. Done: 2026-10-16.
@@ -86,7 +86,7 @@ Progress: 5/6 tasks (83%). Target: 2026-10-27.
 | T045 | Wire store billing (godot-iap) and GameAnalytics once accounts and keys exist | todo | 4 |  |  |
 
 ## M7: Prepare the launch with store art, listing and internal testing (active)
-Progress: 6/7 tasks (86%). Target: 2026-10-28.
+Progress: 7/9 tasks (78%). Target: 2026-10-28.
 
 | Id | Task | Status | Est. h | Due | Done |
 |---|---|---|---|---|---|
@@ -97,3 +97,5 @@ Progress: 6/7 tasks (86%). Target: 2026-10-28.
 | T050 | Refresh the map header, pause, settings, win and lose screens and explain the streak | done | 5 |  | 2026-10-17 |
 | T051 | Fix the launch audit findings (code, security, UI) | done | 6 |  | 2026-10-17 |
 | T052 | Deliver the daily reminder through a notification plugin | todo | 4 |  |  |
+| T053 | Make the store package (icon, screenshots, feature graphic, listing, privacy policy) | done | 4 |  | 2026-10-17 |
+| T054 | Set up Play Console and App Store Connect and upload the first build | todo | 3 |  |  |
