@@ -149,30 +149,36 @@ tasks:
   - id: T022
     milestone: M3
     title: Add near miss, speed steps, ball laps and lose text
-    status: todo
+    status: done
     estimate_h: 2
+    done: 2026-10-16
   - id: T023
     milestone: M3
     title: Add bin arc, trail path, next exit, star fill and drawing fit helpers
-    status: todo
+    status: done
     estimate_h: 2
+    done: 2026-10-16
   - id: T024
     milestone: M3
     title: Restyle balls, belt, prism and bins for round 3
-    status: todo
+    status: done
     estimate_h: 3
+    done: 2026-10-16
   - id: T025
     milestone: M3
     title: Add calm counter, near miss, faster streak, combo pop, chute and trails
-    status: todo
+    status: done
     estimate_h: 3
+    done: 2026-10-16
   - id: T026
     milestone: M3
     title: Add goal bar and round 3 result screens
-    status: todo
+    status: done
     estimate_h: 3
+    done: 2026-10-16
   - id: T027
     milestone: M3
     title: Build for devices and run playtest round 3
-    status: todo
+    status: in_progress
     estimate_h: 1
+    note: APK built; waiting for the phone to be connected
