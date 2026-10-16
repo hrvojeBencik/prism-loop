@@ -66,6 +66,24 @@ func _ready() -> void:
 	flame.setup(Save.store.streak.count)
 	flame.position = Vector2(48.0, 70.0 + top_inset)
 	add_child(flame)
+	var today := Clock.today()
+	var freeze_count := Save.store.streak.freezes
+	var freezes := InkTheme.body("%d freeze%s" % [freeze_count, "" if freeze_count == 1 else "s"], Palette.TEXT_DIM)
+	freezes.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	freezes.position = Vector2(48.0, 150.0 + top_inset)
+	add_child(freezes)
+	if Save.store.streak.can_earn_ad_freeze(today):
+		var earn := Button.new()
+		earn.text = "▶ +1 freeze"
+		earn.theme_type_variation = &"TextButton"
+		earn.focus_mode = Control.FOCUS_NONE
+		earn.position = Vector2(32.0, 210.0 + top_inset)
+		earn.pressed.connect(func() -> void:
+			Ads.show_rewarded(&"streak_freeze", func(granted: bool) -> void:
+				if granted and Save.store.streak.grant_ad_freeze(today):
+					Save.store.write()
+				Router.go_to_map()))
+		add_child(earn)
 	var gear := Button.new()
 	gear.text = "Settings"
 	gear.theme_type_variation = &"TextButton"
@@ -82,7 +100,7 @@ func _ready() -> void:
 		daily.theme_type_variation = &"OutlineButton"
 		daily.focus_mode = Control.FOCUS_NONE
 		daily.custom_minimum_size = Vector2(520, 110)
-		daily.position = Vector2(width / 2.0 - 260.0, 200.0 + top_inset)
+		daily.position = Vector2(width - 600.0, 200.0 + top_inset)
 		daily.disabled = done
 		daily.pressed.connect(Router.go_to_daily)
 		add_child(daily)

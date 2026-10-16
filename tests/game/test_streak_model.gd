@@ -103,3 +103,16 @@ func test_damaged_values_load_as_defaults() -> void:
 	assert_str(s.last_win_date).is_equal("")
 	assert_int(s.freezes).is_equal(0)
 	assert_str(s.last_free_freeze_date).is_equal("")
+
+
+func test_ad_freeze_offer_rules() -> void:
+	var s := StreakModel.new()
+	s.freezes = 1
+	assert_bool(s.can_earn_ad_freeze("2026-10-13")).is_true()
+	s.grant_ad_freeze("2026-10-13")
+	assert_bool(s.can_earn_ad_freeze("2026-10-13")).is_false()
+	s.freezes = 0
+	assert_bool(s.can_earn_ad_freeze("2026-10-13")).is_false()
+	assert_bool(s.can_earn_ad_freeze("2026-10-14")).is_true()
+	s.freezes = 2
+	assert_bool(s.can_earn_ad_freeze("2026-10-14")).is_false()

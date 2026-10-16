@@ -19,6 +19,7 @@ const TUTORIAL_RIPPLE_OFFSET := Vector2(230.0, 200.0)
 var _levels: Array[LevelData] = []
 var _index := 0
 var _daily := false
+var _won := false
 var _sim: GameSim
 var _generation := 0
 var _belt_view: BeltView
@@ -88,8 +89,9 @@ func _ready() -> void:
 		load_level(0))
 	_hud.restart_pressed.connect(func() -> void: load_level(_index))
 	_hud.prev_pressed.connect(func() -> void: load_level(_index - 1))
-	_hud.next_pressed.connect(func() -> void: load_level(LevelLoader.next_index(_index)))
-	_hud.map_pressed.connect(func() -> void: Router.go_to_map())
+	_hud.next_pressed.connect(func() -> void:
+		_leave(func() -> void: load_level(LevelLoader.next_index(_index))))
+	_hud.map_pressed.connect(func() -> void: _leave(Router.go_to_map))
 	_hud.continue_pressed.connect(_on_continue_pressed)
 	_hud.paused_changed.connect(func(paused: bool) -> void: get_tree().paused = paused)
 	_hud.star_landed.connect(func(_i: int) -> void:
@@ -109,6 +111,7 @@ func _ready() -> void:
 
 
 func load_level(index: int) -> void:
+	_won = false
 	get_tree().paused = false
 	_tutorial.abort()
 	Engine.time_scale = 1.0
@@ -314,6 +317,7 @@ func _on_item_landed(view: ItemView, bin: BinView, generation: int, combo_step: 
 
 
 func _on_level_won(stars: int) -> void:
+	_won = true
 	_tutorial.finish_now()
 	# The win counts for the day it lands on, even when the level started before midnight.
 	var today := Clock.today()
@@ -348,6 +352,8 @@ func _on_level_lost(reason: StringName) -> void:
 	_juice.shake(10.0, 0.3)
 	print("level_lost reason=%s t=%.1f" % [reason, Time.get_ticks_msec() / 1000.0])
 	Analytics.level_fail(_sim.data.number, reason, _sim.sorted_count)
+	# Losses count toward "every 2 levels" but never show an interstitial.
+	Ads.rules.level_finished(_sim.data.number, false, Ads.clock_s.call(), Save.store.ads_removed)
 	await get_tree().create_timer(0.4, true, false, true).timeout
 	if generation == _generation:
 		var bins: Array = []
@@ -393,8 +399,9 @@ func _quit_later(seconds: float) -> void:
 
 
 func _on_continue_pressed() -> void:
-	if _sim.continue_after_loss():
-		_hud.hide_overlay()
+	Ads.show_rewarded(&"continue", func(granted: bool) -> void:
+		if granted and _sim.continue_after_loss():
+			_hud.hide_overlay())
 
 
 func _on_tutorial_step(step: int) -> void:
@@ -427,3 +434,12 @@ func _apply_skin() -> void:
 	var skin := Skins.get_skin(Save.store.settings["skin_id"])
 	_prism_view.set_skin(skin)
 	_juice.set_spark_amount(skin["sparks"])
+
+
+## Leaving a won level may show an interstitial first; leaving any other way never does.
+func _leave(then: Callable) -> void:
+	if _won and not _daily and (_sim.data.number != 1 or Save.store.tutorial_done):
+		_won = false
+		Ads.after_level(_sim.data.number, true, then)
+	else:
+		then.call()
