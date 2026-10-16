@@ -2,7 +2,7 @@
 
 Generated from tasks.yaml on 2026-10-16. Do not edit; edit tasks.yaml.
 
-Overall: 12/21 tasks done (57%).
+Overall: 21/21 tasks done (100%).
 
 ## M1: Validate game feel with a playable prototype on iPhone and Android (done)
 Progress: 12/12 tasks (100%). Target: 2026-10-23. Done: 2026-10-16.
@@ -22,17 +22,17 @@ Progress: 12/12 tasks (100%). Target: 2026-10-23. Done: 2026-10-16.
 | T011 | Build debug apps for Android and iOS | done | 2 |  | 2026-10-16 |
 | T012 | Playtest on devices and record the go/no-go decision | done | 2 |  | 2026-10-16 |
 
-## M2: Make the prototype losable, learnable and premium for playtest round 2 (active)
-Progress: 0/9 tasks (0%). Target: 2026-10-26.
+## M2: Make the prototype losable, learnable and premium for playtest round 2 (done)
+Progress: 9/9 tasks (100%). Target: 2026-10-26. Done: 2026-10-16.
 
 | Id | Task | Status | Est. h | Due | Done |
 |---|---|---|---|---|---|
-| T013 | Add pressure ramp, level stats and danger level | todo | 2 |  |  |
-| T014 | Remove full exits from the prism and add ring layout math | todo | 2 |  |  |
-| T015 | Add Minimal Ink palette, Inter font and theme | todo | 2 |  |  |
-| T016 | Restyle world views in Minimal Ink and add the free counter | todo | 4 |  |  |
-| T017 | Build HUD, pause sheet, result screens and continue | todo | 4 |  |  |
-| T018 | Build level 1 tutorial, progress store and banners | todo | 4 |  |  |
-| T019 | Build human-like bot and difficulty simulator | todo | 2 |  |  |
-| T020 | Shorten level 1 and tune levels 2 and 3 by simulation | todo | 2 |  |  |
-| T021 | Build for devices and run playtest round 2 | todo | 2 |  |  |
+| T013 | Add pressure ramp, level stats and danger level | done | 2 |  | 2026-10-16 |
+| T014 | Remove full exits from the prism and add ring layout math | done | 2 |  | 2026-10-16 |
+| T015 | Add Minimal Ink palette, Inter font and theme | done | 2 |  | 2026-10-16 |
+| T016 | Restyle world views in Minimal Ink and add the free counter | done | 4 |  | 2026-10-16 |
+| T017 | Build HUD, pause sheet, result screens and continue | done | 4 |  | 2026-10-16 |
+| T018 | Build level 1 tutorial, progress store and banners | done | 4 |  | 2026-10-16 |
+| T019 | Build human-like bot and difficulty simulator | done | 2 |  | 2026-10-16 |
+| T020 | Shorten level 1 and tune levels 2 and 3 by simulation | done | 2 |  | 2026-10-16 |
+| T021 | Build for devices and run playtest round 2 | done | 2 |  | 2026-10-16 |

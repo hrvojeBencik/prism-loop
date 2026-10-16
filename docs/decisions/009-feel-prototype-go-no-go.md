@@ -23,3 +23,9 @@ One report describes a tap that skipped an exit with 3 colours. Instrumented tap
 ## Consequences
 Decisions 010 to 013 define the changes.
 The iPhone checks for frame rate and haptics remain open until an iPhone is connected.
+
+Playtest round 2, 2026-10-16, Galaxy S25+:
+- Level 1 and the tutorial work well. The game feels very good and the UI is clearly better.
+- Levels 2 and 3 felt too fast. The ramp now stops at 1.4x and both levels start slower.
+- A level 2 game got stuck after "Clear 3 spaces" deleted needed balls. Cleared balls now return to the feeder.
+- Round 3 adopts the clarity, reward, light-drawing and belt-texture recommendations from the Fable 5.1 and Claude UI reviews.

@@ -9,7 +9,8 @@ milestones:
     target: 2026-10-23
   - id: M2
     title: Make the prototype losable, learnable and premium for playtest round 2
-    status: active
+    status: done
+    done: 2026-10-16
     target: 2026-10-26
 tasks:
   - id: T001
@@ -90,45 +91,54 @@ tasks:
   - id: T013
     milestone: M2
     title: Add pressure ramp, level stats and danger level
-    status: todo
+    status: done
     estimate_h: 2
+    done: 2026-10-16
   - id: T014
     milestone: M2
     title: Remove full exits from the prism and add ring layout math
-    status: todo
+    status: done
     estimate_h: 2
+    done: 2026-10-16
   - id: T015
     milestone: M2
     title: Add Minimal Ink palette, Inter font and theme
-    status: todo
+    status: done
     estimate_h: 2
+    done: 2026-10-16
   - id: T016
     milestone: M2
     title: Restyle world views in Minimal Ink and add the free counter
-    status: todo
+    status: done
     estimate_h: 4
+    done: 2026-10-16
   - id: T017
     milestone: M2
     title: Build HUD, pause sheet, result screens and continue
-    status: todo
+    status: done
     estimate_h: 4
+    done: 2026-10-16
   - id: T018
     milestone: M2
     title: Build level 1 tutorial, progress store and banners
-    status: todo
+    status: done
     estimate_h: 4
+    done: 2026-10-16
   - id: T019
     milestone: M2
     title: Build human-like bot and difficulty simulator
-    status: todo
+    status: done
     estimate_h: 2
+    done: 2026-10-16
   - id: T020
     milestone: M2
     title: Shorten level 1 and tune levels 2 and 3 by simulation
-    status: todo
+    status: done
     estimate_h: 2
+    done: 2026-10-16
   - id: T021
     milestone: M2
     title: Build for devices and run playtest round 2
-    status: todo
+    status: done
     estimate_h: 2
+    done: 2026-10-16
