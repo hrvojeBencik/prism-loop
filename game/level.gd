@@ -1,6 +1,6 @@
 extends Node2D
 ## Builds one level from data and wires GameSim signals to views, sound and haptics.
-## User args (after `--`): --autoplay, --screenshot=<path>, --screenshot-at=<seconds, default 6>,
+## User args (after `--`): --daily, --autoplay, --screenshot=<path>, --screenshot-at=<seconds, default 6>,
 ## --quit-after=<seconds>.
 
 const BASE_SIZE := Vector2(1080, 1920)
@@ -18,6 +18,7 @@ const TUTORIAL_RIPPLE_OFFSET := Vector2(230.0, 200.0)
 
 var _levels: Array[LevelData] = []
 var _index := 0
+var _daily := false
 var _sim: GameSim
 var _generation := 0
 var _belt_view: BeltView
@@ -97,7 +98,11 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_center_vertically)
 	_center_vertically()
 	_levels = LevelLoader.all()
-	_index = Router.level_index
+	_index = -1 if OS.get_cmdline_user_args().has("--daily") else Router.level_index
+	if _index < 0:
+		_daily = true
+		_levels = [DailyGenerator.level_for(Clock.today())]
+		_index = 0
 	_read_user_args()
 	Screenshot.from_args(self)
 	load_level(_index)
@@ -152,7 +157,7 @@ func load_level(index: int) -> void:
 	_hud.set_progress(0, _sim.total_items())
 	_update_chute()
 	_overlay.show_step(0)
-	if _index == 0 and not Save.store.tutorial_done:
+	if _index == 0 and not _daily and not Save.store.tutorial_done:
 		_tutorial = TutorialController.new()
 		_tutorial.step_changed.connect(_on_tutorial_step)
 		_tutorial.time_scale_requested.connect(func(s: float) -> void: Engine.time_scale = s)
@@ -160,7 +165,7 @@ func load_level(index: int) -> void:
 			Save.store.mark_tutorial_done()
 			_overlay.show_step(0))
 		_tutorial.start(_sim)
-	for banner in Banners.for_level(_levels, _index):
+	for banner in ([] if _daily else Banners.for_level(_levels, _index)):
 		var id: String = banner["id"]
 		if not Save.store.has_seen(id):
 			var text: String = banner["text"]
@@ -309,7 +314,16 @@ func _on_item_landed(view: ItemView, bin: BinView, generation: int, combo_step: 
 
 func _on_level_won(stars: int) -> void:
 	_tutorial.finish_now()
-	Save.store.record_win(_sim.data.number, stars)
+	# The win counts for the day it lands on, even when the level started before midnight.
+	var today := Clock.today()
+	var streak := {}
+	if _daily:
+		Save.store.mark_daily_done(today)
+	else:
+		Save.store.record_win(_sim.data.number, stars)
+	if _daily or _sim.data.number <= LevelCatalog.COUNT:
+		streak = Save.store.record_streak_win(today)
+		Save.reschedule_reminder()
 	var generation := _generation
 	Haptics.play(&"win")
 	Audio.play_win()
@@ -317,7 +331,7 @@ func _on_level_won(stars: int) -> void:
 	print("level_won stars=%d t=%.1f" % [stars, Time.get_ticks_msec() / 1000.0])
 	await get_tree().create_timer(0.6, true, false, true).timeout
 	if generation == _generation:
-		_hud.show_win(stars, {"last": _index == _levels.size() - 1, "best_combo": _sim.best_combo, "time_s": _sim.elapsed,
+		_hud.show_win(stars, {"last": _index == _levels.size() - 1, "streak": streak, "best_combo": _sim.best_combo, "time_s": _sim.elapsed,
 			"trails": _belt_view.trail_drawing(), "bounds": _belt_view.loop_bounds(),
 			"outline": _belt_view.loop_outline()})
 

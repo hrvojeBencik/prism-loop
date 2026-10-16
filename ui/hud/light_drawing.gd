@@ -15,7 +15,7 @@ var _elapsed := 0.0
 
 
 func _init() -> void:
-	custom_minimum_size = Vector2(560, 380)
+	custom_minimum_size = Vector2(560, 300)
 	material = BeltView.additive_material()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 

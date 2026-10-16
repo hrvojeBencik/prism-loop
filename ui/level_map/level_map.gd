@@ -16,6 +16,8 @@ func _ready() -> void:
 	if not Save.store.tutorial_done:
 		Router.go_to_level.call_deferred(0)
 		return
+	var refreshed := Save.store.streak.refresh(Clock.today())
+	Save.store.write()
 	var top_inset := SafeArea.top_inset(DisplayServer.get_display_safe_area(), DisplayServer.window_get_size(), get_viewport().get_visible_rect().size)
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -43,7 +45,7 @@ func _ready() -> void:
 	# Fully opaque: HDR 2D blends in linear light, so partial alpha lets nodes show through.
 	bar.color = Palette.BACKGROUND
 	bar.position = Vector2.ZERO
-	bar.size = Vector2(width, 200.0 + top_inset)
+	bar.size = Vector2(width, 330.0 + top_inset)
 	add_child(bar)
 	var title := InkTheme.caps_label("Prism Loop", Palette.TEXT)
 	title.size = Vector2(width, 60.0)
@@ -53,6 +55,36 @@ func _ready() -> void:
 	total.size = Vector2(width, 60.0)
 	total.position = Vector2(0.0, 120.0 + top_inset)
 	add_child(total)
+	var flame := Flame.new()
+	flame.setup(Save.store.streak.count)
+	flame.position = Vector2(48.0, 70.0 + top_inset)
+	add_child(flame)
+	var gear := Button.new()
+	gear.text = "Settings"
+	gear.theme_type_variation = &"TextButton"
+	gear.focus_mode = Control.FOCUS_NONE
+	gear.position = Vector2(width - 300.0, 70.0 + top_inset)
+	add_child(gear)
+	var sheet := SettingsSheet.new()
+	add_child(sheet)
+	gear.pressed.connect(sheet.open)
+	if Save.store.daily_unlocked():
+		var daily := Button.new()
+		var done := Save.store.daily_done_date == Clock.today()
+		daily.text = "Daily  ✓" if done else "Daily challenge"
+		daily.theme_type_variation = &"OutlineButton"
+		daily.focus_mode = Control.FOCUS_NONE
+		daily.custom_minimum_size = Vector2(520, 110)
+		daily.position = Vector2(width / 2.0 - 260.0, 200.0 + top_inset)
+		daily.disabled = done
+		daily.pressed.connect(Router.go_to_daily)
+		add_child(daily)
+	var banner := Banner.new()
+	add_child(banner)
+	if bool(refreshed["reset"]):
+		banner.show_text("Streak reset", 360.0 + top_inset)
+	elif int(refreshed["used"]) > 0:
+		banner.show_text("Streak freeze used", 360.0 + top_inset)
 	if OS.is_debug_build():
 		var unlock := Button.new()
 		unlock.text = "Unlock all"
