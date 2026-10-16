@@ -44,9 +44,9 @@ Status: approved, 2026-10-16
 - The feeder stops when it has inserted every item the bins need.
 
 ### Pressure ramp
-- Each correct sort multiplies the belt speed by `ramp_per_sort` (1.03 by default).
+- Each correct sort multiplies the belt speed by `ramp_per_sort` (1.02 by default).
 - The feed interval is the base feed interval divided by the same speed multiple.
-- The ramp stops at `ramp_max` (1.8 by default) times the base belt speed, which puts the feed interval at 0.56 times its base.
+- The ramp stops at `ramp_max` (1.4 by default) times the base belt speed, which puts the feed interval at 0.71 times its base.
 - Levels from 2 onward hold 2 to 3 times as many items as the belt has slots.
 
 ### Modifiers
@@ -263,8 +263,8 @@ Status: approved, 2026-10-16
 | feeder_position | float | yes | Feeder position along the belt in slot units |
 | sequence | Array[int] | no | Fixed colour order; empty means a seeded random order |
 | rng_seed | int | yes | Random seed used when sequence is empty |
-| ramp_per_sort | float | yes | Speed multiplier per correct sort, default 1.03 |
-| ramp_max | float | yes | Maximum belt speed multiple, default 1.8 |
+| ramp_per_sort | float | yes | Speed multiplier per correct sort, default 1.02 |
+| ramp_max | float | yes | Maximum belt speed multiple, default 1.4 |
 | modifiers | Dictionary | no | Modifier rates and timed bin durations |
 
 ## Screens

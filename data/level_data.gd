@@ -18,6 +18,6 @@ extends Resource
 @export var sequence: Array[int] = []
 @export var rng_seed: int = 1
 ## Belt speed multiplier per correct sort. 1.0 turns the ramp off.
-@export var ramp_per_sort: float = 1.03
+@export var ramp_per_sort: float = 1.02
 ## Highest belt speed multiple the ramp reaches.
-@export var ramp_max: float = 1.8
+@export var ramp_max: float = 1.4

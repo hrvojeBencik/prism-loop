@@ -14,8 +14,8 @@ static func all() -> Array[LevelData]:
 	level_1.feeder_position = level_1.slot_count - 2.5
 	return [
 		level_1,
-		_make(2, [0, 1, 2], 14, 2.1, 0.47, 10, 22, 1.03),
-		_make(3, [0, 1, 2, 3], 16, 2.55, 0.40, 10, 33, 1.03),
+		_make(2, [0, 1, 2], 14, 1.5, 0.62, 10, 22, 1.02),
+		_make(3, [0, 1, 2, 3], 16, 1.7, 0.56, 10, 33, 1.02),
 	]
 
 
@@ -35,4 +35,6 @@ static func _make(number: int, colors: Array[int], slot_count: int, belt_speed: 
 	data.feeder_position = slot_count / 2.0
 	data.rng_seed = rng_seed
 	data.ramp_per_sort = ramp_per_sort
+	# Playtest round 2: the 1.8x ramp felt too fast after level 1.
+	data.ramp_max = 1.4
 	return data
