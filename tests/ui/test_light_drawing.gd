@@ -20,3 +20,7 @@ func test_drawing_paints_in_over_the_reveal() -> void:
 	assert_int(LightDrawing.visible_count(LightDrawing.REVEAL_S, 10)).is_equal(10)
 	assert_int(LightDrawing.visible_count(9.0, 10)).is_equal(10)
 	assert_int(LightDrawing.visible_count(1.0, 0)).is_equal(0)
+
+
+func test_fit_into_a_box_smaller_than_the_margin_is_identity() -> void:
+	assert_bool(LightDrawing.fit(Rect2(0, 0, 100, 100), Vector2(30, 30), 20.0) == Transform2D.IDENTITY).is_true()

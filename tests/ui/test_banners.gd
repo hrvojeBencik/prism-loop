@@ -17,5 +17,5 @@ func test_new_colour_gets_a_banner() -> void:
 	var banners := Banners.for_level(levels, 1)
 	assert_int(banners.size()).is_equal(1)
 	assert_str(banners[0]["id"]).is_equal("color_2")
-	assert_str(banners[0]["text"]).is_equal("New colour: green ■")
+	assert_str(banners[0]["text"]).is_equal("New colour: green")
 	assert_str(Banners.for_level(levels, 2)[0]["id"]).is_equal("color_3")

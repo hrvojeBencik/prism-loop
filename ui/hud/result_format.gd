@@ -8,16 +8,8 @@ static func time(seconds: float) -> String:
 	return "%d:%02d" % [floori(total / 60.0), total % 60]
 
 
-static func closest_call(free: int) -> String:
-	return "%d free" % free
-
-
 static func combo(best: int) -> String:
 	return "×%d" % best
-
-
-static func progress(sorted: int, total: int) -> String:
-	return "%d of %d sorted" % [sorted, total]
 
 
 static func lose_title(sorted: int, total: int) -> String:

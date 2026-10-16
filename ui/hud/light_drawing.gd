@@ -35,6 +35,8 @@ static func fit(bounds: Rect2, size: Vector2, margin: float) -> Transform2D:
 		return Transform2D.IDENTITY
 	var inner := size - Vector2(margin, margin) * 2.0
 	var s := minf(inner.x / bounds.size.x, inner.y / bounds.size.y)
+	if s <= 0.0:
+		return Transform2D.IDENTITY
 	var offset := size / 2.0 - bounds.get_center() * s
 	return Transform2D(0.0, Vector2(s, s), 0.0, offset)
 

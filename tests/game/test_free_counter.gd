@@ -34,7 +34,24 @@ func test_opacity_follows_the_level() -> void:
 	var counter := _counter()
 	counter.set_state(10, Danger.Level.NORMAL)
 	await await_millis(300)
-	assert_float(counter.modulate.a).is_equal_approx(0.38, 0.01)
+	assert_float(counter.opacity).is_equal_approx(0.38, 0.01)
 	counter.set_state(2, Danger.Level.DANGER)
 	await await_millis(300)
-	assert_float(counter.modulate.a).is_equal_approx(1.0, 0.01)
+	assert_float(counter.opacity).is_equal_approx(1.0, 0.01)
+
+
+func test_moments_show_at_full_strength_even_when_calm() -> void:
+	var counter := _counter()
+	counter.show_faster()
+	assert_float(counter.moment_alpha()).is_equal(1.0)
+	assert_float(counter.opacity).is_equal_approx(0.38, 0.01)
+
+
+func test_setup_clears_a_running_moment_and_fade() -> void:
+	var counter := _counter()
+	counter.set_state(2, Danger.Level.DANGER)
+	counter.show_near_miss()
+	counter.setup(16)
+	await await_millis(300)
+	assert_float(counter.moment_alpha()).is_equal(0.0)
+	assert_float(counter.opacity).is_equal_approx(0.38, 0.01)

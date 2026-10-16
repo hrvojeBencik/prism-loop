@@ -26,7 +26,6 @@ const LAYER_ALPHA := 0.98
 ## Result screens hide the game completely.
 const RESULT_ALPHA := 1.0
 const STAT_SPACING := 4
-const STAT_WIDTH := 720.0
 
 var top_inset := 0.0
 
@@ -39,6 +38,7 @@ var _sheet: ColorRect
 var _result: ColorRect
 var _result_box: VBoxContainer
 var _overlay_generation := 0
+var _result_tween: Tween
 var _frame_ms := PackedFloat32Array()
 var _last_usec := 0
 var _fps_refresh := 0.0
@@ -125,6 +125,8 @@ func progress_text() -> String:
 
 func hide_overlay() -> void:
 	_overlay_generation += 1
+	if _result_tween and _result_tween.is_valid():
+		_result_tween.kill()
 	_result.visible = false
 	# A lose screen can open over the pause sheet; closing must never leave the game paused.
 	if _sheet.visible:
@@ -232,7 +234,10 @@ func _open_result() -> int:
 	_result.modulate.a = 0.0
 	# The whole layer rises from a fixed offset, so reopening mid-animation never drifts.
 	_result.position.y = RESULT_RISE
-	var tween := create_tween().set_parallel(true)
+	if _result_tween and _result_tween.is_valid():
+		_result_tween.kill()
+	_result_tween = create_tween().set_parallel(true)
+	var tween := _result_tween
 	tween.tween_property(_result, "modulate:a", 1.0, RESULT_FADE_S)
 	tween.tween_property(_result, "position:y", 0.0, RESULT_FADE_S) \
 		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)

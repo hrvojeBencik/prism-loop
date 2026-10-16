@@ -6,10 +6,8 @@ func test_time_is_minutes_and_seconds() -> void:
 	assert_str(ResultFormat.time(9.0)).is_equal("0:09")
 
 
-func test_closest_call_combo_and_progress() -> void:
-	assert_str(ResultFormat.closest_call(3)).is_equal("3 free")
+func test_combo() -> void:
 	assert_str(ResultFormat.combo(9)).is_equal("×9")
-	assert_str(ResultFormat.progress(18, 24)).is_equal("18 of 24 sorted")
 
 
 func test_lose_title_rewards_being_close() -> void:

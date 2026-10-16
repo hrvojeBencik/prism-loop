@@ -19,6 +19,8 @@ const FASTER_S := 0.6
 var free := 0
 var slot_count := 1
 var level := Danger.Level.NORMAL
+## Opacity of the number and label; moments ("SO CLOSE", "FASTER") always draw at full strength.
+var opacity := CALM_OPACITY
 
 var _label_font: FontVariation
 var _scale_tween: Tween
@@ -40,8 +42,11 @@ func setup(p_slot_count: int) -> void:
 	slot_count = p_slot_count
 	free = p_slot_count
 	level = Danger.Level.NORMAL
+	_kill(_scale_tween)
+	_kill(_fade_tween)
+	_kill(_moment_tween)
 	scale = Vector2.ONE
-	modulate.a = CALM_OPACITY
+	opacity = CALM_OPACITY
 	_moment_alpha = 0.0
 	queue_redraw()
 
@@ -52,7 +57,7 @@ func set_state(p_free: int, p_level: Danger.Level) -> void:
 	if p_level != level or changed:
 		_kill(_fade_tween)
 		_fade_tween = create_tween()
-		_fade_tween.tween_property(self, "modulate:a", opacity_for(p_level), FADE_S)
+		_fade_tween.tween_method(_set_opacity, opacity, opacity_for(p_level), FADE_S)
 	level = p_level
 	if changed:
 		_pulse(POP_SCALE, POP_S)
@@ -84,9 +89,20 @@ func _pulse(peak: float, duration: float) -> void:
 
 func _show_moment(text: String, duration: float) -> void:
 	_moment = text
+	_moment_alpha = 1.0
+	queue_redraw()
 	_kill(_moment_tween)
 	_moment_tween = create_tween()
 	_moment_tween.tween_method(_set_moment_alpha, 1.0, 0.0, duration).set_ease(Tween.EASE_IN)
+
+
+func moment_alpha() -> float:
+	return _moment_alpha
+
+
+func _set_opacity(value: float) -> void:
+	opacity = value
+	queue_redraw()
 
 
 func _set_moment_alpha(value: float) -> void:
@@ -96,12 +112,10 @@ func _set_moment_alpha(value: float) -> void:
 
 func _draw() -> void:
 	var left := -TEXT_WIDTH / 2.0
-	draw_string(InkTheme.LIGHT, Vector2(left, NUMBER_BASELINE), str(free), HORIZONTAL_ALIGNMENT_CENTER, TEXT_WIDTH, InkTheme.SIZE_COUNTER, Palette.TEXT)
-	draw_string(_label_font, Vector2(left, LABEL_BASELINE), label_text(), HORIZONTAL_ALIGNMENT_CENTER, TEXT_WIDTH, InkTheme.SIZE_LABEL, Palette.TEXT_DIM)
+	draw_string(InkTheme.LIGHT, Vector2(left, NUMBER_BASELINE), str(free), HORIZONTAL_ALIGNMENT_CENTER, TEXT_WIDTH, InkTheme.SIZE_COUNTER, Color(Palette.TEXT, opacity))
+	draw_string(_label_font, Vector2(left, LABEL_BASELINE), label_text(), HORIZONTAL_ALIGNMENT_CENTER, TEXT_WIDTH, InkTheme.SIZE_LABEL, Color(Palette.TEXT_DIM, opacity))
 	if _moment_alpha > 0.01:
-		# Compensate the calm dimming as far as possible, so the label stays readable.
-		var alpha := minf(_moment_alpha / maxf(modulate.a, 0.01), 1.0)
-		draw_string(_label_font, Vector2(left, MOMENT_BASELINE), _moment, HORIZONTAL_ALIGNMENT_CENTER, TEXT_WIDTH, InkTheme.SIZE_LABEL, Color(Palette.TEXT, alpha))
+		draw_string(_label_font, Vector2(left, MOMENT_BASELINE), _moment, HORIZONTAL_ALIGNMENT_CENTER, TEXT_WIDTH, InkTheme.SIZE_LABEL, Color(Palette.TEXT, _moment_alpha))
 
 
 static func _kill(tween: Tween) -> void:

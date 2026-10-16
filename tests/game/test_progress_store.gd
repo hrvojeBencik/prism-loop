@@ -31,3 +31,13 @@ func test_reset_clears_everything() -> void:
 	var again := ProgressStore.new(PATH)
 	assert_bool(again.tutorial_done).is_false()
 	assert_array(again.seen_banners).is_empty()
+
+
+func test_wrong_types_fall_back_to_defaults() -> void:
+	var config := ConfigFile.new()
+	config.set_value("tutorial", "done", "x")
+	config.set_value("banners", "seen", 7)
+	config.save(PATH)
+	var store := ProgressStore.new(PATH)
+	assert_bool(store.tutorial_done).is_false()
+	assert_array(store.seen_banners).is_empty()

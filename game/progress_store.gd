@@ -14,10 +14,13 @@ func _init(p_path := PATH) -> void:
 	var config := ConfigFile.new()
 	if config.load(path) != OK:
 		return
-	tutorial_done = config.get_value("tutorial", "done", false)
-	var seen: Array = config.get_value("banners", "seen", [])
-	for id in seen:
-		seen_banners.append(str(id))
+	# A readable file with the wrong value types falls back to defaults instead of crashing.
+	var done: Variant = config.get_value("tutorial", "done", false)
+	tutorial_done = done if done is bool else false
+	var seen: Variant = config.get_value("banners", "seen", [])
+	if seen is Array:
+		for id in seen:
+			seen_banners.append(str(id))
 
 
 func write() -> void:

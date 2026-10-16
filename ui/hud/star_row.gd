@@ -48,16 +48,17 @@ func _draw() -> void:
 		var radius := RADIUS * (BIG if i == 1 else 1.0)
 		var offset := center + Vector2((i - 1) * SPACING, -12.0 if i == 1 else 0.0)
 		var points := star_points(radius)
-		var outline := PackedVector2Array()
-		for p in points:
-			outline.append(p + offset)
-		outline.append(outline[0])
-		draw_polyline(outline, Palette.LINE, InkTheme.LINE, true)
 		for poly in fill_polygons(points, _fills[i]):
 			var moved := PackedVector2Array()
 			for p in poly:
 				moved.append(p + offset)
 			draw_colored_polygon(moved, Palette.item_color(1))
+		# Outline last, so the fill never covers it.
+		var outline := PackedVector2Array()
+		for p in points:
+			outline.append(p + offset)
+		outline.append(outline[0])
+		draw_polyline(outline, Palette.LINE, InkTheme.LINE, true)
 
 
 ## The part of `star` below a line that rises with `fill` (0 empty, 1 full).

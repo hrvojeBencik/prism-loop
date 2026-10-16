@@ -97,6 +97,8 @@ func load_level(index: int) -> void:
 	Engine.time_scale = 1.0
 	_generation += 1
 	_juice.reset()
+	for pop in _combo_pops:
+		pop.visible = false
 	_index = posmod(index, _levels.size())
 	_sim = GameSim.new(_levels[_index])
 	_sim.item_sorted.connect(_on_item_sorted)

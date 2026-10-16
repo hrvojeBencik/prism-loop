@@ -3,7 +3,6 @@ extends RefCounted
 ## Which one-time banners a level shows: colours not used by any earlier level.
 
 const COLOR_NAMES := ["red", "yellow", "green", "blue"]
-const GLYPHS := ["●", "▲", "■", "⬢"]
 
 
 static func for_level(levels: Array[LevelData], index: int) -> Array[Dictionary]:
@@ -17,6 +16,6 @@ static func for_level(levels: Array[LevelData], index: int) -> Array[Dictionary]
 	for color in levels[index].colors:
 		if not seen.has(color):
 			var name: String = COLOR_NAMES[color]
-			var glyph: String = GLYPHS[color]
-			result.append({"id": "color_%d" % color, "text": "New colour: %s %s" % [name, glyph]})
+			# Words only: Inter has no hexagon glyph for the blue ball.
+			result.append({"id": "color_%d" % color, "text": "New colour: %s" % name})
 	return result
