@@ -17,6 +17,10 @@ milestones:
     status: done
     done: 2026-10-16
     target: 2026-10-22
+  - id: M4
+    title: Ship special balls, 60 levels, save and the level map
+    status: active
+    target: 2026-10-19
 tasks:
   - id: T001
     milestone: M1
@@ -185,3 +189,51 @@ tasks:
     done: 2026-10-16
     note: Round 3 plus brake, win-only drawing and left/right taps approved on
       Galaxy S25+
+  - id: T028
+    milestone: M4
+    title: Add locked, bomb, mystery and timed-bin rules
+    status: done
+    estimate_h: 3
+    done: 2026-10-16
+  - id: T029
+    milestone: M4
+    title: Add the look, sound and haptics of the modifiers
+    status: done
+    estimate_h: 3
+    done: 2026-10-16
+  - id: T030
+    milestone: M4
+    title: Wire modifiers into the level with a trash bin, timers and a sampler
+    status: done
+    estimate_h: 2
+    done: 2026-10-16
+  - id: T031
+    milestone: M4
+    title: Save progress and stars as JSON with a backup
+    status: done
+    estimate_h: 2
+    done: 2026-10-16
+  - id: T032
+    milestone: M4
+    title: Build the 60-level catalog on a designed speed curve
+    status: done
+    estimate_h: 3
+    done: 2026-10-16
+  - id: T033
+    milestone: M4
+    title: Add the level map and a router between map and game
+    status: done
+    estimate_h: 3
+    done: 2026-10-16
+  - id: T034
+    milestone: M4
+    title: Play the catalog levels, save wins and navigate from the map
+    status: done
+    estimate_h: 2
+    done: 2026-10-16
+  - id: T035
+    milestone: M4
+    title: Install M4 on devices and playtest the 60 levels
+    status: todo
+    estimate_h: 2
+    note: Waiting for Hrvoje's return

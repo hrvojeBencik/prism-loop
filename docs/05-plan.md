@@ -2,7 +2,7 @@
 
 Generated from tasks.yaml on 2026-10-16. Do not edit; edit tasks.yaml.
 
-Overall: 27/27 tasks done (100%).
+Overall: 34/35 tasks done (97%).
 
 ## M1: Validate game feel with a playable prototype on iPhone and Android (done)
 Progress: 12/12 tasks (100%). Target: 2026-10-23. Done: 2026-10-16.
@@ -48,3 +48,17 @@ Progress: 6/6 tasks (100%). Target: 2026-10-22. Done: 2026-10-16.
 | T025 | Add calm counter, near miss, faster streak, combo pop, chute and trails | done | 3 |  | 2026-10-16 |
 | T026 | Add goal bar and round 3 result screens | done | 3 |  | 2026-10-16 |
 | T027 | Build for devices and run playtest round 3 | done | 1 |  | 2026-10-16 |
+
+## M4: Ship special balls, 60 levels, save and the level map (active)
+Progress: 7/8 tasks (88%). Target: 2026-10-19.
+
+| Id | Task | Status | Est. h | Due | Done |
+|---|---|---|---|---|---|
+| T028 | Add locked, bomb, mystery and timed-bin rules | done | 3 |  | 2026-10-16 |
+| T029 | Add the look, sound and haptics of the modifiers | done | 3 |  | 2026-10-16 |
+| T030 | Wire modifiers into the level with a trash bin, timers and a sampler | done | 2 |  | 2026-10-16 |
+| T031 | Save progress and stars as JSON with a backup | done | 2 |  | 2026-10-16 |
+| T032 | Build the 60-level catalog on a designed speed curve | done | 3 |  | 2026-10-16 |
+| T033 | Add the level map and a router between map and game | done | 3 |  | 2026-10-16 |
+| T034 | Play the catalog levels, save wins and navigate from the map | done | 2 |  | 2026-10-16 |
+| T035 | Install M4 on devices and playtest the 60 levels | todo | 2 |  |  |
