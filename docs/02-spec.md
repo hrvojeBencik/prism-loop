@@ -1,31 +1,250 @@
 # Prism Loop: Functional Spec
 
-Status: draft, 2026-10-16
+Status: approved, 2026-10-16
 
 ## Features
-One subsection per feature. Each states what the user can do and the rules that apply.
 
-### Feature name
-- Behaviour statement.
+### Belt
+- The belt is a closed track with a fixed number of slots.
+- Each slot is empty or holds one item.
+- The belt moves at a constant speed defined per level.
+- Items move with the belt and never leave it except through the prism.
+
+### Item
+- Every item has one colour from the level's colour set.
+- Every colour has its own shape: circle, triangle, square or hexagon.
+- An item has at most one modifier: locked, bomb or mystery.
+
+### Prism
+- The prism sits at one fixed point on the belt.
+- The prism has one exit per colour in the level, plus a trash exit when the level has bombs.
+- One exit is active at a time.
+- A tap rotates the prism one exit clockwise.
+- When an item reaches the prism and the active exit matches its colour, the item leaves the belt into that bin.
+- When the active exit does not match, the item passes the prism and continues around the belt.
+- A passing item causes no penalty.
+
+### Two-prism levels
+- Some levels have two prisms on one belt.
+- A tap on the left half of the screen rotates the left prism.
+- A tap on the right half of the screen rotates the right prism.
+- Each prism has its own bins.
+
+### Bin
+- Each colour has one bin.
+- Each bin has a target count defined per level, with a default of 6.
+- A bin that reaches its target is full and accepts no more items.
+- A full bin's exit is skipped when the prism rotates.
+
+### Feeder
+- The feeder inserts items into empty slots at a fixed point on the belt.
+- The feeder follows the level's item sequence, or a seeded random sequence.
+- The feeder inserts one item every feed interval, defined per level.
+- The feeder stops when it has inserted every item the bins need.
+
+### Modifiers
+| Modifier | Rule |
+|---|---|
+| Locked | A chain covers the item. The item passes the prism once without sorting, which breaks the chain. |
+| Bomb | A bomb sorts only into the trash exit. A bomb that passes the prism occupies 2 slots until it is sorted. |
+| Mystery | The item shows grey until it is 25% of the belt length before the prism. Then its colour appears. |
+| Timed bin | The bin closes after a set number of seconds from level start. A closed bin counts as failed. |
+
+### Win and lose
+- The player wins when every bin is full.
+- The player loses when every belt slot is occupied.
+- The player loses when a timed bin closes before it is full.
+- Belt pressure is the number of occupied slots divided by total slots.
+
+### Stars
+| Peak belt pressure during the level | Stars |
+|---|---|
+| Below 50% | 3 |
+| 50% to below 80% | 2 |
+| 80% or above | 1 |
+
+### Continue
+- After a loss, the player can watch a rewarded ad once per level attempt.
+- The continue removes the 3 items nearest to the feeder from the belt and resumes play.
+
+### Combo
+- Each consecutive correct sort increases the combo counter by 1.
+- An item that passes the prism resets the combo counter to 0.
+- The combo counter raises the pitch of the sort sound and the strength of the sort haptic, up to step 8.
+
+### Level progression
+- The game has 60 levels in 4 worlds of 15 levels.
+- Level 1 is unlocked at install.
+- Winning a level unlocks the next level.
+- The player can replay any unlocked level to improve its stars.
+
+| Levels | Content introduced |
+|---|---|
+| 1 to 5 | 2 colours, slow belt, tutorial prompts |
+| 6 to 15 | 3 colours, shorter feed interval |
+| 16 to 25 | Locked items |
+| 26 to 35 | 4 colours and bombs |
+| 36 to 45 | Two prisms |
+| 46 to 60 | Mystery items, timed bins and combinations |
+
+### Daily streak
+- The streak counts consecutive local calendar days on which the player won at least one level or the daily challenge.
+- A day without a win consumes one streak freeze if the player has one.
+- A day without a win and without a freeze resets the streak to 0.
+- The player receives 1 free streak freeze every Monday, with a maximum of 2 held.
+- The player can earn 1 extra streak freeze by watching a rewarded ad, once per day.
+- A device clock moved backwards never changes the streak.
+- Streak milestones at 3, 7, 14 and 30 days each unlock one prism skin.
+
+### Daily challenge
+- One daily challenge level exists per local calendar date.
+- The level is generated from a seed derived from the date.
+- The same date produces the same level on every device.
+- Winning the daily challenge counts as a win for the streak.
+- The daily challenge unlocks after the player wins level 5.
+
+### Prism skins
+- A prism skin changes the prism's colour treatment and particle style.
+- Skins have no effect on gameplay.
+- The player selects the active skin in Settings.
+
+### Reminder notification
+- The game schedules one local notification at 19:00 local time.
+- The notification fires only when the player has no win that day and has a streak of 1 or more.
+- The notification text names the current streak length.
+- The player can turn the reminder off in Settings.
+
+### Ads
+- An interstitial ad shows after a won level, starting from level 8.
+- At most one interstitial shows every 2 levels and every 90 seconds.
+- An interstitial never shows after a loss.
+- Rewarded ads serve the continue and the extra streak freeze.
+
+### Remove ads purchase
+- A single non-consumable purchase removes interstitial ads permanently.
+- Rewarded ads stay available after the purchase.
+- Settings contains a "Restore purchases" button.
+
+### Settings
+- Haptics on or off. Default on.
+- Sound on or off. Default on.
+- Music on or off. Default on.
+- Reminder on or off. Default on.
+- Active prism skin.
+- Restore purchases.
 
 ## User flows
-Numbered steps per flow, from entry point to end state.
 
-### Flow name
-1. Step.
+### First launch
+1. The player opens the game.
+2. The game shows the Game screen with level 1 and a tutorial prompt.
+3. The player wins level 1.
+4. The Win screen shows stars and a "Next" button.
+5. The player taps "Next" and level 2 starts.
+
+### Returning player
+1. The player opens the game.
+2. The Level map screen shows the next unlocked level highlighted and the streak counter.
+3. The player taps the highlighted level.
+4. The Game screen starts that level.
+
+### Losing and continuing
+1. The belt fills and the player loses.
+2. The Lose screen offers "Continue (ad)" and "Retry".
+3. The player taps "Continue (ad)" and a rewarded ad plays.
+4. The game removes 3 items and resumes play.
+
+### Daily challenge
+1. The player taps the daily challenge node on the Level map screen.
+2. The Game screen starts the daily level.
+3. The player wins.
+4. The streak increases and the Streak popup shows the new count.
+
+### Streak milestone
+1. The player's streak reaches 3, 7, 14 or 30 days.
+2. The Streak popup shows the unlocked prism skin.
+3. The player taps "Equip" or "Later".
 
 ## Data model
-One table per entity: field, type, required, meaning.
+
+### SaveData
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| version | int | yes | Save format version, starting at 1 |
+| highest_unlocked_level | int | yes | Highest playable level number |
+| stars | Dictionary[int, int] | yes | Level number to best stars, 0 to 3 |
+| streak | StreakState | yes | Streak data |
+| settings | Settings | yes | Player settings |
+| unlocked_skins | Array[String] | yes | Skin ids the player owns |
+| ads_removed | bool | yes | True after the Remove ads purchase |
+| levels_since_interstitial | int | yes | Won levels since the last interstitial |
+| last_interstitial_unix | int | yes | Time of the last interstitial |
+
+### StreakState
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| count | int | yes | Current streak length in days |
+| best | int | yes | Longest streak reached |
+| last_win_date | String | no | Local date of the last counted win, ISO format |
+| freezes | int | yes | Streak freezes held, 0 to 2 |
+| last_free_freeze_date | String | no | Monday on which the last free freeze was granted |
+| last_ad_freeze_date | String | no | Date on which an ad freeze was last earned |
+
+### Settings
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| haptics | bool | yes | Haptics enabled |
+| sound | bool | yes | Sound effects enabled |
+| music | bool | yes | Music enabled |
+| reminder | bool | yes | Evening reminder enabled |
+| skin_id | String | yes | Active prism skin id |
+
+### LevelData
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| number | int | yes | Level number, 1 to 60, or 0 for the daily challenge |
+| track | Curve2D | yes | Belt path |
+| slot_count | int | yes | Number of belt slots |
+| belt_speed | float | yes | Belt speed in slots per second |
+| feed_interval | float | yes | Seconds between feeder inserts |
+| colors | Array[int] | yes | Colour ids used in the level |
+| bin_target | int | yes | Items needed per bin |
+| prisms | Array[PrismData] | yes | One or two prisms with position and exits |
+| sequence | Array[ItemSpec] | no | Fixed item order |
+| seed | int | no | Random seed when no sequence is given |
+| modifiers | Dictionary | no | Modifier rates and timed bin durations |
 
 ## Screens
 | Screen | Purpose | Entry from | Leads to |
 |---|---|---|---|
+| Level map | Choose a level, see streak and daily challenge | App launch, Win, Lose, Pause | Game, Settings, Streak popup |
+| Game | Play a level | Level map, Win "Next", First launch | Pause, Win, Lose |
+| Pause | Pause play | Game | Game, Level map, Settings |
+| Win | Show stars and continue | Game | Game (next level), Level map, Streak popup |
+| Lose | Offer continue or retry | Game | Game, Level map |
+| Settings | Change settings and skin | Level map, Pause | Previous screen |
+| Streak popup | Show streak gain or milestone | Win, Level map | Previous screen |
 
 ## Non-functional requirements
-- Performance, offline behaviour, accessibility, localisation, platform versions. Exact numbers.
+- Frame rate is a steady 60 fps on the reference Android device.
+- Frame rate is 120 fps on 120 Hz iPhones and Android devices.
+- No frame takes longer than 25 ms during play on the reference device.
+- A tap changes the prism on the same frame as the touch-down event.
+- The prism rotation animation lasts 90 ms.
+- Taps during a rotation queue up and never drop.
+- The game is fully playable offline. Ads and analytics need a network.
+- Every colour has a distinct shape for colourblind players.
+- Touch targets are at least 48 by 48 dp.
+- Minimum platforms are iOS 15 and Android 7 (API 24).
+- Install size is below 80 MB.
+- The language is English only.
+- The orientation is portrait only.
 
 ## Type-specific
-mobile-app: distribution (stores, regions, pricing). game: monetisation, progression, session length. client-site: client contact, hosting, content ownership, handover. website: hosting, analytics, SEO targets. tooling: Not applicable: internal tool.
+- Monetisation: interstitial and rewarded ads through AdMob, and one Remove ads purchase at 3.99 USD.
+- Progression: 60 levels with stars, a daily challenge and a daily streak with skin rewards.
+- Session length: 1 to 3 minutes per level, with a target session of 3 to 8 minutes.
 
 ## Open questions
-- Question. Owner: name. Decide by: YYYY-MM-DD.
+- What is the exact text of the reminder notification? Owner: Hrvoje. Decide by: 2026-11-30.
+- Which 4 prism skins are the streak rewards? Owner: Claude. Decide by: 2026-11-15.

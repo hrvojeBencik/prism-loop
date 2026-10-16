@@ -1,7 +1,7 @@
 slug: prism-loop
 name: Prism Loop
 type: game # mobile-app | game | website | client-site | tooling
-status: idea # idea | active | paused | done | dropped
+status: active# idea | active | paused | done | dropped
 created: 2026-10-16
 docs: on # off disables every project-docs procedure and hook
 notion:
@@ -19,10 +19,10 @@ notion:
     decisions: 3fb70f7d-8410-81ec-bcbe-f96919feceac
   hashes:
     tasks.yaml: 7a7e599023857a54584fe7df5863fbb046e88870d559040ea3ec477edf0750a7
-    01-idea.md: 5bcb67146d2ce4b8153b25ae927de85677a8146a00a4bef4e2dc71261c4b7b82
-    02-spec.md: 220f9f33e8127dbbaaed9cfa64433bafbda07accf643734465ca7e2c8e547b21
-    03-architecture.md: b68fadfd3e780c7676f8663520f6570bbda8237b3e6f1649ff1c795634b0d92f
-    04-design.md: db8c811a33f112153b95698b23bd77a41bed2bc9a9d9adb81cf18c0536087001
+    01-idea.md: 046704df09562d28ee4d27fb02d22bdef3d5fc186a9ad15c08bd5b0ed80bd021
+    02-spec.md: c9cdee8f390628db119ce9db4a5986b8a7670c3de3187ca40b15cbdf577face2
+    03-architecture.md: ab9cad578dd57fce62ee2bfe356b26c53e197173337dc9f999509da786dd68dd
+    04-design.md: 38ad5f42d1f5dc44e63225f9a08c137f9d72c3ba99019ccd2f1e129f4db41044
     05-plan.md: 0ba9e92388c21cf19ac5dc8aa5a2e8360c215a2622aae1b10b21b5c5de393d6e
-    decisions: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-    _row: 0024dc9b8fe76b130641227500e38bd528704dbd533461754f71a1f23a4218d7
+    decisions: ea49b6114ebf51531e97f997153795e0bc4fe298becbcbb1fc4369f4b100ad4a
+    _row: b63db16b6717dd669ecaabec9748a8c99a520cc9c16234ee74b44cd5a91b842f
