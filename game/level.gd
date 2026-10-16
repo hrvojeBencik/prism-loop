@@ -1,6 +1,6 @@
 extends Node2D
 ## Builds one level from data and wires GameSim signals to views, sound and haptics.
-## User args (after `--`): --daily, --autoplay, --screenshot=<path>, --screenshot-at=<seconds, default 6>,
+## User args (after `--`): --daily, --autoplay, --level=<number>, --screenshot=<path>, --screenshot-at=<seconds, default 6>,
 ## --quit-after=<seconds>.
 
 const BASE_SIZE := Vector2(1080, 1920)
@@ -40,6 +40,10 @@ var _bot_cooldown := 0.0
 var _tutorial := TutorialController.new()
 var _overlay: TutorialOverlay
 var _banner: Banner
+var _card: MechanicCard
+var _guide := MechanicGuide.new()
+## A colour banner held back while a mechanic card is open.
+var _pending_banner := ""
 var _settings: SettingsSheet
 
 
@@ -78,6 +82,9 @@ func _ready() -> void:
 	add_child(_overlay)
 	_banner = Banner.new()
 	add_child(_banner)
+	_card = MechanicCard.new()
+	add_child(_card)
+	_card.dismissed.connect(_on_card_dismissed)
 	_settings = SettingsSheet.new()
 	add_child(_settings)
 	_settings.closed.connect(_apply_skin)
@@ -114,6 +121,9 @@ func load_level(index: int) -> void:
 	_won = false
 	get_tree().paused = false
 	_tutorial.abort()
+	_guide.abort()
+	_card.close()
+	_card.show_hint("", 0.0)
 	Engine.time_scale = 1.0
 	_generation += 1
 	_juice.reset()
@@ -168,13 +178,19 @@ func load_level(index: int) -> void:
 			Save.store.mark_tutorial_done()
 			_overlay.show_step(0))
 		_tutorial.start(_sim)
+	_pending_banner = ""
 	for banner in ([] if _daily else Banners.for_level(_levels, _index)):
 		var id: String = banner["id"]
 		if not Save.store.has_seen(id):
-			var text: String = banner["text"]
-			_banner.show_text(text, InputZone.TOP_HUD + _hud.top_inset + 40.0)
+			_pending_banner = banner["text"]
 			Save.store.mark_seen(id)
 			break
+	var intro := "" if _daily or _autoplay else MechanicIntros.for_level(_levels, _index)
+	if intro != "" and not Save.store.has_seen("intro_" + intro):
+		_sim.hold = true
+		_card.show_kind(intro)
+	else:
+		_show_pending_banner()
 	_apply_skin()
 	Analytics.level_start(_sim.data.number)
 
@@ -189,6 +205,8 @@ func _process(delta: float) -> void:
 		if _bins.has(timed_color):
 			var timed_bin: BinView = _bins[timed_color]
 			timed_bin.set_time(_sim.time_left(timed_color), total)
+	if _guide.active:
+		_guide.update(delta / maxf(Engine.time_scale, 0.01))
 	if _tutorial.active:
 		_tutorial.update(delta / maxf(Engine.time_scale, 0.01))
 		if _tutorial.step == 2 and _tutorial.watched_slot >= 0:
@@ -319,6 +337,7 @@ func _on_item_landed(view: ItemView, bin: BinView, generation: int, combo_step: 
 func _on_level_won(stars: int) -> void:
 	_won = true
 	_tutorial.finish_now()
+	_guide.abort()
 	# The win counts for the day it lands on, even when the level started before midnight.
 	var today := Clock.today()
 	var streak := {}
@@ -346,6 +365,7 @@ func _on_level_won(stars: int) -> void:
 
 
 func _on_level_lost(reason: StringName) -> void:
+	_guide.abort()
 	var generation := _generation
 	Haptics.play(&"lose")
 	Audio.play_lose()
@@ -387,6 +407,8 @@ func _read_user_args() -> void:
 		elif arg == "--sampler":
 			_levels = [ModifierSampler.level()]
 			_index = 0
+		elif arg.begins_with("--level="):
+			_index = clampi(int(arg.trim_prefix("--level=")) - 1, 0, _levels.size() - 1)
 		elif arg == "--reset-progress":
 			Save.store.reset()
 		elif arg.begins_with("--quit-after="):
@@ -424,6 +446,24 @@ func _on_tutorial_step(step: int) -> void:
 			var counter_pos := _to_screen(_free_counter.position)
 			_overlay.set_text_y(counter_pos.y + 260.0)
 			_overlay.set_arrow(counter_pos + Vector2(0.0, 250.0), counter_pos + Vector2(0.0, 120.0))
+
+
+func _on_card_dismissed() -> void:
+	var kind := MechanicIntros.for_level(_levels, _index)
+	Save.store.mark_seen("intro_" + kind)
+	_sim.hold = false
+	_guide = MechanicGuide.new()
+	var hint_y := _to_screen(_belt_view.loop_center()).y - TUTORIAL_TEXT_ABOVE
+	_guide.hint_changed.connect(func(text: String) -> void: _card.show_hint(text, hint_y))
+	_guide.time_scale_requested.connect(func(s: float) -> void: Engine.time_scale = s)
+	_guide.start(_sim, kind)
+	_show_pending_banner()
+
+
+func _show_pending_banner() -> void:
+	if _pending_banner != "":
+		_banner.show_text(_pending_banner, InputZone.TOP_HUD + _hud.top_inset + 40.0)
+		_pending_banner = ""
 
 
 func _to_screen(local: Vector2) -> Vector2:
