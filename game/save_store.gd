@@ -19,6 +19,9 @@ var streak := StreakModel.new()
 var settings := DEFAULT_SETTINGS.duplicate()
 var unlocked_skins: Array[String] = ["ink"]
 var daily_done_date := ""
+var ads_removed := false
+var levels_since_interstitial := AdRules.EVERY_LEVELS
+var last_interstitial_unix := 0.0
 
 
 func _init(p_path := PATH, p_legacy_path := LEGACY_PATH) -> void:
@@ -92,6 +95,17 @@ func set_setting(key: String, value: Variant) -> void:
 	write()
 
 
+func set_interstitial_counters(levels: int, unix: float) -> void:
+	levels_since_interstitial = levels
+	last_interstitial_unix = unix
+	write()
+
+
+func set_ads_removed(value: bool) -> void:
+	ads_removed = value
+	write()
+
+
 func daily_unlocked() -> bool:
 	return best_stars(5) > 0
 
@@ -110,6 +124,9 @@ func reset() -> void:
 	settings = DEFAULT_SETTINGS.duplicate()
 	unlocked_skins.assign(["ink"])
 	daily_done_date = ""
+	ads_removed = false
+	levels_since_interstitial = AdRules.EVERY_LEVELS
+	last_interstitial_unix = 0.0
 	write()
 
 
@@ -127,6 +144,9 @@ func write() -> void:
 		"settings": settings,
 		"unlocked_skins": unlocked_skins,
 		"daily_done_date": daily_done_date,
+		"ads_removed": ads_removed,
+		"levels_since_interstitial": levels_since_interstitial,
+		"last_interstitial_unix": last_interstitial_unix,
 	})
 	var tmp := path + ".tmp"
 	var file := FileAccess.open(tmp, FileAccess.WRITE)
@@ -193,6 +213,12 @@ func _read(file_path: String) -> bool:
 			if not unlocked_skins.has(str(id)):
 				unlocked_skins.append(str(id))
 	daily_done_date = str(data.get("daily_done_date", ""))
+	var removed: Variant = data.get("ads_removed", false)
+	ads_removed = removed if removed is bool else false
+	var since: Variant = data.get("levels_since_interstitial", AdRules.EVERY_LEVELS)
+	levels_since_interstitial = clampi(int(since), 0, 1000) if (since is int or since is float) else AdRules.EVERY_LEVELS
+	var last: Variant = data.get("last_interstitial_unix", 0.0)
+	last_interstitial_unix = float(last) if (last is int or last is float) else 0.0
 	return true
 
 

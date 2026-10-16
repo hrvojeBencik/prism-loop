@@ -77,8 +77,12 @@ func record_win(today: String) -> Dictionary:
 	return result
 
 
+func can_earn_ad_freeze(today: String) -> bool:
+	return last_ad_freeze_date != today and freezes < MAX_FREEZES
+
+
 func grant_ad_freeze(today: String) -> bool:
-	if last_ad_freeze_date == today or freezes >= MAX_FREEZES:
+	if not can_earn_ad_freeze(today):
 		return false
 	freezes += 1
 	last_ad_freeze_date = today

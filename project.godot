@@ -22,6 +22,9 @@ Audio="*res://autoload/audio.gd"
 Clock="*res://autoload/clock.gd"
 Notifications="*res://autoload/notifications.gd"
 Save="*res://autoload/save.gd"
+Analytics="*res://autoload/analytics.gd"
+Ads="*res://autoload/ads.gd"
+Iap="*res://autoload/iap.gd"
 Router="*res://autoload/router.gd"
 
 [display]
@@ -36,7 +39,7 @@ window/handheld/orientation=1
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg")
+enabled=PackedStringArray("res://addons/admob/plugin.cfg", "res://addons/gdUnit4/plugin.cfg")
 
 [input_devices]
 

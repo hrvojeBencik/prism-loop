@@ -27,8 +27,12 @@ milestones:
     target: 2026-10-22
   - id: M6
     title: Earn from ads and the Remove ads purchase, and measure play
-    status: planned
+    status: active
     target: 2026-10-27
+  - id: M7
+    title: Prepare the launch with store art, listing and internal testing
+    status: active
+    target: 2026-10-28
 tasks:
   - id: T001
     milestone: M1
@@ -272,25 +276,44 @@ tasks:
   - id: T040
     milestone: M6
     title: Add interstitial rules and an Ads facade with a fake backend
-    status: todo
+    status: done
+    done: 2026-10-16
     estimate_h: 2
   - id: T041
     milestone: M6
     title: Add the Remove ads purchase and Restore purchases
-    status: todo
+    status: done
+    done: 2026-10-16
     estimate_h: 2
   - id: T042
     milestone: M6
     title: Send analytics events for levels, ads, purchases and the streak
-    status: todo
+    status: done
+    done: 2026-10-16
     estimate_h: 1
   - id: T043
     milestone: M6
     title: Show interstitials, the rewarded continue and the rewarded streak freeze
-    status: todo
+    status: done
+    done: 2026-10-16
     estimate_h: 3
   - id: T044
     milestone: M6
     title: Add AdMob on Android with Google test ad ids
+    status: done
+    done: 2026-10-16
+    estimate_h: 4
+  - id: T045
+    milestone: M6
+    title: Wire store billing (godot-iap) and GameAnalytics once accounts and keys
+      exist
     status: todo
     estimate_h: 4
+    note: Needs Hrvoje's Play Console, App Store Connect and GameAnalytics accounts
+  - id: T046
+    milestone: M7
+    title: Draft the app icon with the game's own renderer
+    status: done
+    estimate_h: 1
+    done: 2026-10-16
+    note: tools/render_icon.gd; Gemini image credits were depleted
