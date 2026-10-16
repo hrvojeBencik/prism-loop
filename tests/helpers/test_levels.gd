@@ -20,3 +20,9 @@ static func make(colors: Array[int], slot_count: int, bin_target: int, sequence:
 	data.prisms = [prism]
 	data.feeder_position = feeder_position if feeder_position >= 0.0 else slot_count / 2.0
 	return data
+
+
+static func run(sim: GameSim, seconds: float) -> void:
+	var steps := roundi(seconds / STEP)
+	for i in steps:
+		sim.step(STEP)
