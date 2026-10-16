@@ -14,7 +14,8 @@ milestones:
     target: 2026-10-26
   - id: M3
     title: Ship the round 3 UI and run playtest round 3
-    status: active
+    status: done
+    done: 2026-10-16
     target: 2026-10-22
 tasks:
   - id: T001
@@ -179,6 +180,8 @@ tasks:
   - id: T027
     milestone: M3
     title: Build for devices and run playtest round 3
-    status: in_progress
+    status: done
     estimate_h: 1
-    note: Round 3 build installed on Galaxy S25+; waiting for Hrvoje's playtest
+    done: 2026-10-16
+    note: Round 3 plus brake, win-only drawing and left/right taps approved on
+      Galaxy S25+

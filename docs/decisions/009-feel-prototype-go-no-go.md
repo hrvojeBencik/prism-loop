@@ -29,3 +29,9 @@ Playtest round 2, 2026-10-16, Galaxy S25+:
 - Levels 2 and 3 felt too fast. The ramp now stops at 1.4x and both levels start slower.
 - A level 2 game got stuck after "Clear 3 spaces" deleted needed balls. Cleared balls now return to the feeder.
 - Round 3 adopts the clarity, reward, light-drawing and belt-texture recommendations from the Fable 5.1 and Claude UI reviews.
+
+Playtest round 3, 2026-10-16, Galaxy S25+:
+- The round 3 UI feels nice. Lines during play were unclear, so the light drawing now shows only on the win screen.
+- Streaks near a full belt were too hard: the danger brake (decision 016) now eases the belt to 0.45x.
+- Four colours could need 3 taps in half a second: left and right taps now turn the prism both ways (decision 017).
+- Verdict: ready to move on to content and progression.

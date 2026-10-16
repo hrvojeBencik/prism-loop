@@ -2,7 +2,7 @@
 
 Generated from tasks.yaml on 2026-10-16. Do not edit; edit tasks.yaml.
 
-Overall: 26/27 tasks done (96%).
+Overall: 27/27 tasks done (100%).
 
 ## M1: Validate game feel with a playable prototype on iPhone and Android (done)
 Progress: 12/12 tasks (100%). Target: 2026-10-23. Done: 2026-10-16.
@@ -37,8 +37,8 @@ Progress: 9/9 tasks (100%). Target: 2026-10-26. Done: 2026-10-16.
 | T020 | Shorten level 1 and tune levels 2 and 3 by simulation | done | 2 |  | 2026-10-16 |
 | T021 | Build for devices and run playtest round 2 | done | 2 |  | 2026-10-16 |
 
-## M3: Ship the round 3 UI and run playtest round 3 (active)
-Progress: 5/6 tasks (83%). Target: 2026-10-22.
+## M3: Ship the round 3 UI and run playtest round 3 (done)
+Progress: 6/6 tasks (100%). Target: 2026-10-22. Done: 2026-10-16.
 
 | Id | Task | Status | Est. h | Due | Done |
 |---|---|---|---|---|---|
@@ -47,4 +47,4 @@ Progress: 5/6 tasks (83%). Target: 2026-10-22.
 | T024 | Restyle balls, belt, prism and bins for round 3 | done | 3 |  | 2026-10-16 |
 | T025 | Add calm counter, near miss, faster streak, combo pop, chute and trails | done | 3 |  | 2026-10-16 |
 | T026 | Add goal bar and round 3 result screens | done | 3 |  | 2026-10-16 |
-| T027 | Build for devices and run playtest round 3 | in_progress | 1 |  |  |
+| T027 | Build for devices and run playtest round 3 | done | 1 |  | 2026-10-16 |
