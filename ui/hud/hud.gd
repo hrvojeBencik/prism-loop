@@ -120,6 +120,8 @@ func show_win(stars: int, stats: Dictionary) -> void:
 		actions.add_child(_icon_button(&"next", "Next level", &"", PRIMARY_SIZE, next_pressed))
 		actions.add_child(_pair(_icon_button(&"restart", "Replay", &"OutlineButton", HALF_SIZE, restart_pressed),
 			_icon_button(&"map", "Level map", &"OutlineButton", HALF_SIZE, map_pressed)))
+	# Taps meant to skip the star animation must not hit the still-invisible Next button.
+	_set_buttons_input(actions, false)
 	await get_tree().process_frame
 	for i in stars:
 		if generation != _overlay_generation:
@@ -129,6 +131,7 @@ func show_win(stars: int, stats: Dictionary) -> void:
 			return
 		star_landed.emit(i)
 	if generation == _overlay_generation and is_instance_valid(actions):
+		_set_buttons_input(actions, true)
 		create_tween().tween_property(actions, "modulate:a", 1.0, ACTIONS_FADE_S)
 
 
@@ -268,7 +271,7 @@ func _build_top() -> void:
 	_root.add_child(pause)
 	_anchor(pause, Vector2(1.0, 0.0), Rect2(-SIDE - 132.0 + 10.0, y - 66.0, 132.0, 132.0))
 	pause.pressed.connect(func() -> void: set_paused(true))
-	if OS.is_debug_build():
+	if DebugArgs.show_debug_ui():
 		_fps_label = Label.new()
 		_fps_label.add_theme_font_size_override("font_size", 28)
 		_fps_label.add_theme_color_override("font_color", Palette.TEXT_DIM)
@@ -327,7 +330,7 @@ func _build_sheet() -> void:
 	_sound_button = _quick(quick, &"sound", "Sound", func() -> void: _toggle_setting("sound"))
 	_haptics_button = _quick(quick, &"haptics", "Haptics", func() -> void: _toggle_setting("haptics"))
 	_quick(quick, &"gear", "Settings", func() -> void: sheet_action(&"settings"))
-	if OS.is_debug_build():
+	if DebugArgs.show_debug_ui():
 		var debug := HBoxContainer.new()
 		debug.alignment = BoxContainer.ALIGNMENT_CENTER
 		debug.add_theme_constant_override("separation", 24)
@@ -416,6 +419,11 @@ func _centered_box() -> VBoxContainer:
 	box.add_theme_constant_override("separation", BOX_SEPARATION)
 	_anchor(box, Vector2(0.5, 0.5), Rect2(-420, -RESULT_HEIGHT / 2.0, 840, RESULT_HEIGHT))
 	return box
+
+
+static func _set_buttons_input(root: Node, enabled: bool) -> void:
+	for button in root.find_children("*", "BaseButton", true, false):
+		(button as Control).mouse_filter = Control.MOUSE_FILTER_STOP if enabled else Control.MOUSE_FILTER_IGNORE
 
 
 func _icon_button(kind: StringName, text: String, variation: StringName, min_size: Vector2, pressed_signal: Signal) -> IconButton:

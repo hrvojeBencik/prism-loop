@@ -16,15 +16,23 @@ func _on_node_added(node: Node) -> void:
 	if button == null or button.has_meta(&"feel"):
 		return
 	button.set_meta(&"feel", true)
+	# Sound and haptics confirm a real press, so a map scroll that starts on a node stays silent.
+	button.pressed.connect(_confirm.bind(button))
+	if button is LevelNode:
+		return
 	button.button_down.connect(_press.bind(button))
 	button.button_up.connect(_release.bind(button))
+	button.visibility_changed.connect(_release.bind(button))
+
+
+func _confirm(_button: BaseButton) -> void:
+	Audio.play_click()
+	Haptics.play(&"tap")
 
 
 func _press(button: BaseButton) -> void:
 	if button.disabled:
 		return
-	Audio.play_click()
-	Haptics.play(&"tap")
 	button.pivot_offset = button.size / 2.0
 	button.create_tween().tween_property(button, "scale", Vector2.ONE * SQUEEZE, SQUEEZE_S)
 

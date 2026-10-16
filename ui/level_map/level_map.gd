@@ -108,7 +108,7 @@ func _ready() -> void:
 		banner.show_text("Streak reset", MapLayout.BAR_HEIGHT + 30.0 + top_inset)
 	elif int(refreshed["used"]) > 0:
 		banner.show_text("Streak freeze used", MapLayout.BAR_HEIGHT + 30.0 + top_inset)
-	if OS.is_debug_build():
+	if DebugArgs.show_debug_ui():
 		var unlock := Button.new()
 		unlock.text = "Unlock all"
 		unlock.theme_type_variation = &"TextButton"

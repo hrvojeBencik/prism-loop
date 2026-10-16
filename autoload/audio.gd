@@ -17,6 +17,8 @@ var _unlock: AudioStreamWAV
 
 
 func _ready() -> void:
+	# Clicks on the pause sheet must sound while the game is paused.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	for i in POOL_SIZE:
 		var player := AudioStreamPlayer.new()
 		add_child(player)

@@ -260,7 +260,12 @@ func _notification(what: int) -> void:
 func _on_back() -> void:
 	if _settings.is_open():
 		_settings.close()
-	elif not _card.is_open():
+	elif _card.is_open():
+		_card.press_got_it()
+	elif _sim.state != GameSim.State.PLAYING and not _hud.is_result_open():
+		# The result screen is about to open; Back waits for it.
+		return
+	else:
 		_hud.handle_back()
 
 
@@ -370,8 +375,8 @@ func _on_level_won(stars: int) -> void:
 	if not streak.is_empty() and bool(streak["increased"]):
 		Analytics.streak(streak["count"])
 	var generation := _generation
+	# The stars chime as they land, so the win itself has only the haptic.
 	Haptics.play(&"win")
-	Audio.play_win()
 	_juice.slow_motion(0.3, 0.6)
 	print("level_won stars=%d t=%.1f" % [stars, Time.get_ticks_msec() / 1000.0])
 	await get_tree().create_timer(0.6, true, false, true).timeout

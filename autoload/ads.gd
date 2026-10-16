@@ -25,6 +25,8 @@ func _ready() -> void:
 		admob.start()
 		backend = admob
 	if backend == null:
+		# No ad SDK means no consent step to wait for.
+		Analytics.start.call_deferred()
 		var fake := FakeAdsBackend.new()
 		fake.visible_curtain = OS.is_debug_build() and not DebugArgs.get_args().has("--autoplay")
 		backend = fake
@@ -71,7 +73,10 @@ func show_rewarded(placement: StringName, done: Callable) -> void:
 		_rewarded_open = false
 		Analytics.ad_event(&"rewarded" if watched else &"rewarded_failed", placement)
 		done.call(true))
-	_watchdog(finish, false)
+	# The watchdog only frees the button: on iOS a long ad keeps the game running, so granting
+	# here could restart play behind the ad. The real callback still grants when it arrives.
+	if is_inside_tree():
+		get_tree().create_timer(callback_timeout_s, true, false, true).timeout.connect(func() -> void: _rewarded_open = false)
 	backend.show_rewarded(func(watched: bool) -> void: finish.call(watched))
 
 

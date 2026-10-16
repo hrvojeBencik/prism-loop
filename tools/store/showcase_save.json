@@ -1,0 +1,5 @@
+{"version":2,"highest_unlocked":24,"stars":{"1":3,"2":3,"3":3,"4":3,"5":3,"6":3,"7":2,"8":3,"9":3,"10":3,"11":2,"12":3,"13":3,"14":3,"15":3,"16":3,"17":2,"18":3,"19":3,"20":3,"21":2,"22":3,"23":3},
+"tutorial_done":true,"seen_banners":["color_0","color_1","color_2","color_3","intro_locked","intro_bomb","intro_mystery","intro_timed"],
+"streak":{"count":7,"best":7,"last_win_date":"2026-10-17","freezes":1,"last_free_freeze_date":"2026-10-12","last_ad_freeze_date":""},
+"settings":{"haptics":true,"sound":true,"reminder":true,"skin_id":"tide"},
+"unlocked_skins":["ink","ember","tide"],"daily_done_date":"","ads_removed":false,"levels_since_interstitial":0,"last_interstitial_unix":0}

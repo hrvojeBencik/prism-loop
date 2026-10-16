@@ -101,14 +101,15 @@ func test_interstitial_that_never_closes_still_continues_once() -> void:
 	assert_int(went[0]).is_equal(1)
 
 
-func test_rewarded_that_never_closes_still_grants_once() -> void:
+func test_rewarded_that_never_closes_frees_the_button_and_a_late_close_still_grants_once() -> void:
 	var ads := _ads()
 	ads.backend = SilentBackend.new()
 	ads.callback_timeout_s = 0.1
 	var got: Array[bool] = []
 	ads.show_rewarded(&"continue", func(granted: bool) -> void: got.append(granted))
 	await await_millis(300)
-	assert_array(got).contains_exactly([true])
+	assert_array(got).is_empty()
 	assert_bool(ads.is_rewarded_open()).is_false()
+	ads.backend.pending[0].call(true)
 	ads.backend.pending[0].call(true)
 	assert_array(got).contains_exactly([true])
