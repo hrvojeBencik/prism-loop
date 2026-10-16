@@ -29,6 +29,8 @@ func _ready() -> void:
 	add_child(_scroll)
 	_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_content = Control.new()
+	# Drags and wheel turns must reach the ScrollContainer, so nothing inside it stops them.
+	_content.mouse_filter = Control.MOUSE_FILTER_PASS
 	var width := get_viewport().get_visible_rect().size.x
 	_inset = top_inset
 	_width = width
