@@ -210,8 +210,9 @@ Status: approved, 2026-10-16
 | colors | Array[int] | yes | Colour ids used in the level |
 | bin_target | int | yes | Items needed per bin |
 | prisms | Array[PrismData] | yes | One or two prisms with position and exits |
-| sequence | Array[ItemSpec] | no | Fixed item order |
-| seed | int | no | Random seed when no sequence is given |
+| feeder_position | float | yes | Feeder position along the belt in slot units |
+| sequence | Array[int] | no | Fixed colour order; empty means a seeded random order |
+| rng_seed | int | yes | Random seed used when sequence is empty |
 | modifiers | Dictionary | no | Modifier rates and timed bin durations |
 
 ## Screens
