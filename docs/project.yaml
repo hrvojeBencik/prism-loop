@@ -7,8 +7,21 @@ docs: on # off disables every project-docs procedure and hook
 notion:
   project_page_id: 3fb70f7d-8410-81b0-84cf-eef880c42aea
   callout_id: 3fb70f7d-8410-8174-95dc-f573e331814b
-  milestones: {}
-  tasks: {}
+  milestones:
+    M1: 3fb70f7d-8410-81e2-9b22-f75877eb2c17
+  tasks:
+    T001: 3fb70f7d-8410-8126-8c7e-cb314e120811
+    T002: 3fb70f7d-8410-81a8-b79c-fe90e06cc659
+    T003: 3fb70f7d-8410-8168-801f-d91f22949831
+    T004: 3fb70f7d-8410-819c-a352-e38463bfb384
+    T005: 3fb70f7d-8410-8179-95d0-dc40b00363d9
+    T006: 3fb70f7d-8410-8124-80e7-c000f3172f27
+    T007: 3fb70f7d-8410-8109-915e-ee9014452201
+    T008: 3fb70f7d-8410-8108-94c5-dd3b519f97d4
+    T009: 3fb70f7d-8410-8109-ab13-ce43c3bc1104
+    T010: 3fb70f7d-8410-817b-bbd1-dcd76a805ffc
+    T011: 3fb70f7d-8410-81ad-9ca7-ead9ae58f8b6
+    T012: 3fb70f7d-8410-8116-aaf1-c8fc5234b07e
   sessions: {}
   documents:
     01-idea.md: 3fb70f7d-8410-81b1-bee3-df1a34c37d94
@@ -18,11 +31,11 @@ notion:
     05-plan.md: 3fb70f7d-8410-81c9-80ef-ccd278d8259e
     decisions: 3fb70f7d-8410-81ec-bcbe-f96919feceac
   hashes:
-    tasks.yaml: 7a7e599023857a54584fe7df5863fbb046e88870d559040ea3ec477edf0750a7
+    tasks.yaml: 245fb005bcc589abd302d79dc53ea561edbc53d68e25462b844eb234585fdabd
     01-idea.md: 046704df09562d28ee4d27fb02d22bdef3d5fc186a9ad15c08bd5b0ed80bd021
     02-spec.md: c9cdee8f390628db119ce9db4a5986b8a7670c3de3187ca40b15cbdf577face2
     03-architecture.md: ab9cad578dd57fce62ee2bfe356b26c53e197173337dc9f999509da786dd68dd
     04-design.md: 38ad5f42d1f5dc44e63225f9a08c137f9d72c3ba99019ccd2f1e129f4db41044
-    05-plan.md: 0ba9e92388c21cf19ac5dc8aa5a2e8360c215a2622aae1b10b21b5c5de393d6e
+    05-plan.md: 7db6c446f79249230ca412d3beef621f5ee0843470132959caae52440914308a
     decisions: ea49b6114ebf51531e97f997153795e0bc4fe298becbcbb1fc4369f4b100ad4a
-    _row: 0c3d9f807ca7cf537495adfce289afec370b184702f193362f5bd05341c1046d
+    _row: 23e94d7607dd32e95ce9b8813ba167af60bb42991fbbb00811f43757a8678bde
