@@ -13,7 +13,6 @@ const DASH_SLOTS := 0.06
 const DASH_ALPHA := 0.45
 const STREAK_S := 0.6
 const STREAK_SLOTS := 1.5
-const TRAIL_INSET := 40.0
 const TRAIL_FADE_S := 0.2
 const TRAIL_ALPHA := 0.35
 const TRAIL_WIDTH := 4.0
@@ -32,7 +31,9 @@ var _danger := false
 var _pulse_time := 0.0
 var _trail_layer: Node2D
 var _trails: Array = []
-var _trail_age := 0.0
+var _new_trail: Node2D
+var _static_count := 0
+var _fade_tween: Tween
 var _streak_time := -1.0
 
 
@@ -43,8 +44,15 @@ func _ready() -> void:
 	_danger_edge.draw.connect(_draw_danger_edge)
 	add_child(_danger_edge)
 	_trail_layer = Node2D.new()
+	_trail_layer.material = additive_material()
 	_trail_layer.draw.connect(_draw_trails)
 	add_child(_trail_layer)
+	# The newest trail fades in on its own node, so finished trails never redraw per frame.
+	_new_trail = Node2D.new()
+	_new_trail.material = additive_material()
+	_new_trail.visible = false
+	_new_trail.draw.connect(_draw_new_trail)
+	add_child(_new_trail)
 	_sockets = Node2D.new()
 	_sockets.draw.connect(_draw_sockets)
 	add_child(_sockets)
@@ -60,7 +68,10 @@ func bind(sim: GameSim) -> void:
 	_socket_alpha.resize(sim.belt.slot_count)
 	_socket_alpha.fill(1.0)
 	_trails.clear()
-	_trail_age = TRAIL_FADE_S
+	_static_count = 0
+	if _fade_tween and _fade_tween.is_valid():
+		_fade_tween.kill()
+	_new_trail.visible = false
 	_streak_time = -1.0
 	_trail_layer.queue_redraw()
 	set_danger(false)
@@ -131,9 +142,6 @@ func _process(delta: float) -> void:
 		if _streak_time > STREAK_S:
 			_streak_time = -1.0
 	_sockets.queue_redraw()
-	if _trail_age < TRAIL_FADE_S:
-		_trail_age += delta
-		_trail_layer.queue_redraw()
 	if _danger:
 		_pulse_time += delta
 		_danger_edge.modulate.a = 0.35 + 0.5 * (0.5 + 0.5 * sin(_pulse_time * TAU))
@@ -210,10 +218,18 @@ func run_streak() -> void:
 
 func add_trail(color: int, laps: int) -> void:
 	var span := TrailPath.span(_sim.data.feeder_position, _sim.prism_point, laps, _sim.belt.slot_count)
-	var points := TrailPath.points(_curve, _sim.belt.slot_count, _sim.data.feeder_position, span, TRAIL_INSET, loop_center())
+	var points := TrailPath.points(_curve, _sim.belt.slot_count, _sim.data.feeder_position, span, TrailPath.lane_inset(color, laps), loop_center())
 	_trails.append({"points": points, "color": color})
-	_trail_age = 0.0
+	_static_count = _trails.size() - 1
 	_trail_layer.queue_redraw()
+	if _fade_tween and _fade_tween.is_valid():
+		_fade_tween.kill()
+	_new_trail.visible = true
+	_new_trail.modulate.a = 0.0
+	_new_trail.queue_redraw()
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(_new_trail, "modulate:a", 1.0, TRAIL_FADE_S)
+	_fade_tween.tween_callback(_settle_trails)
 
 
 func trail_drawing() -> Array:
@@ -228,15 +244,42 @@ func loop_bounds() -> Rect2:
 
 
 func _draw_trails() -> void:
-	for i in _trails.size():
-		var trail: Dictionary = _trails[i]
-		var points: PackedVector2Array = trail["points"]
-		var color: int = trail["color"]
-		var alpha := TRAIL_ALPHA
-		if i == _trails.size() - 1:
-			alpha *= clampf(_trail_age / TRAIL_FADE_S, 0.0, 1.0)
-		_trail_layer.draw_polyline(points, Color(Palette.glow(color, 1.3), alpha), TRAIL_WIDTH, true)
+	for i in _static_count:
+		_draw_trail(_trail_layer, _trails[i])
+
+
+func _draw_new_trail() -> void:
+	if not _trails.is_empty():
+		_draw_trail(_new_trail, _trails[-1])
+
+
+func _draw_trail(canvas: Node2D, trail: Dictionary) -> void:
+	var points: PackedVector2Array = trail["points"]
+	var color: int = trail["color"]
+	canvas.draw_polyline(points, Color(Palette.glow(color, 1.3), TRAIL_ALPHA), TRAIL_WIDTH, true)
+
+
+func _settle_trails() -> void:
+	_static_count = _trails.size()
+	_new_trail.visible = false
+	_trail_layer.queue_redraw()
+
+
+func static_trail_count() -> int:
+	return _static_count
+
+
+## Alpha of the trail fading in, or -1 when none is fading.
+func fading_trail_alpha() -> float:
+	return _new_trail.modulate.a if _new_trail.visible else -1.0
 
 
 func loop_outline() -> PackedVector2Array:
 	return _points
+
+
+## Overlapping trails add up instead of mixing (decision 015).
+static func additive_material() -> CanvasItemMaterial:
+	var material := CanvasItemMaterial.new()
+	material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	return material

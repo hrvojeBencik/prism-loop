@@ -13,6 +13,7 @@ var _outline := PackedVector2Array()
 
 func _init() -> void:
 	custom_minimum_size = Vector2(560, 440)
+	material = BeltView.additive_material()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 

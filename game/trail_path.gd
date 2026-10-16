@@ -4,6 +4,12 @@ extends RefCounted
 
 const STEP_PX := 8.0
 const MAX_POINTS := 600
+## Lanes: each colour has its own inset and each extra lap moves inwards, so every level
+## draws a different picture (decision 015).
+const BASE_INSET := 28.0
+const COLOR_STEP := 16.0
+const LAP_STEP := 6.0
+const MAX_INSET := 120.0
 
 
 ## Forward distance in slots from `from_pos` to `to_pos`, plus whole `laps`.
@@ -25,3 +31,7 @@ static func points(curve: Curve2D, slot_count: int, from_pos: float, span_slots:
 		var p := curve.sample_baked(fposmod(start + distance * i / (count - 1), length))
 		result.append(p + (center - p).normalized() * inset)
 	return result
+
+
+static func lane_inset(color: int, laps: int) -> float:
+	return minf(BASE_INSET + color * COLOR_STEP + laps * LAP_STEP, MAX_INSET)
