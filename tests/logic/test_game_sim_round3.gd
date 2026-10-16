@@ -5,7 +5,8 @@ extends GdUnitTestSuite
 func _crowded_sim() -> GameSim:
 	var sim := GameSim.new(TestLevels.make([0, 1], 4, 6, [0], 100.0, 1.0, 0.0, 2.0))
 	sim.feeder.take()
-	sim.belt.offset = 0.9375
+	# Just short of a slot boundary; the danger brake slows this crowded belt, so leave margin.
+	sim.belt.offset = 0.95
 	for slot in [0, 2, 3]:
 		sim.belt.set_item(slot, ItemState.new(1))
 	return sim
@@ -23,8 +24,8 @@ func test_near_miss_waits_for_the_cooldown() -> void:
 	var sim := _crowded_sim()
 	var count := [0]
 	sim.near_miss.connect(func() -> void: count[0] += 1)
-	# Passes at t=0.06 (fires), t=1.06 (cooldown), t=3.06 (fires again).
-	TestLevels.run(sim, 3.125)
+	# Braked belt: passes near t=0.05 (fires), t=1.7 (cooldown), t=5.1 (fires again).
+	TestLevels.run(sim, 6.0)
 	assert_int(count[0]).is_equal(2)
 
 
@@ -52,3 +53,16 @@ func test_laps_count_passes() -> void:
 	var sim := GameSim.new(TestLevels.make([0, 1], 8, 6, [1], 100.0))
 	TestLevels.run(sim, 13.0)
 	assert_int(sim.belt.get_item(3).laps).is_equal(2)
+
+
+func test_brake_eases_in_over_a_second() -> void:
+	var sim := GameSim.new(TestLevels.make([0, 1], 8, 6, [0], 100.0, 1.0, 0.0, 4.0))
+	sim.feeder.take()
+	for slot in 7:
+		sim.belt.set_item(slot, ItemState.new(1))
+	# 1 slot free: the target brake is 0.6, reached at 0.4 per second.
+	TestLevels.run(sim, 0.5)
+	assert_float(sim.brake).is_equal_approx(0.8, 0.01)
+	TestLevels.run(sim, 1.0)
+	assert_float(sim.brake).is_equal_approx(0.6, 0.0001)
+	assert_float(sim.current_belt_speed()).is_equal_approx(0.6, 0.0001)

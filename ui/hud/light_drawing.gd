@@ -5,14 +5,17 @@ extends Control
 const MARGIN := 24.0
 const LINE := 4.0
 const ALPHA := 0.55
+## The drawing paints itself in sort order over this many seconds.
+const REVEAL_S := 1.2
 
 var _trails: Array = []
 var _bounds := Rect2()
 var _outline := PackedVector2Array()
+var _elapsed := 0.0
 
 
 func _init() -> void:
-	custom_minimum_size = Vector2(560, 440)
+	custom_minimum_size = Vector2(560, 380)
 	material = BeltView.additive_material()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -22,6 +25,8 @@ func set_drawing(trails: Array, bounds: Rect2, outline := PackedVector2Array()) 
 	_trails = trails
 	_bounds = bounds
 	_outline = outline
+	_elapsed = 0.0
+	set_process(true)
 	queue_redraw()
 
 
@@ -42,8 +47,22 @@ func _draw() -> void:
 	var s := xf.get_scale().x
 	if _outline.size() >= 2:
 		draw_polyline(_outline, Palette.BELT, LINE * 4.0 / s, true)
-	for trail: Dictionary in _trails:
+	for i in visible_count(_elapsed, _trails.size()):
+		var trail: Dictionary = _trails[i]
 		var points: PackedVector2Array = trail["points"]
 		var color: int = trail["color"]
 		if points.size() >= 2:
 			draw_polyline(points, Color(Palette.item_color(color), ALPHA), LINE / s, true)
+
+
+static func visible_count(elapsed: float, total: int) -> int:
+	if total <= 0:
+		return 0
+	return clampi(roundi(total * clampf(elapsed / REVEAL_S, 0.0, 1.0)), 0, total)
+
+
+func _process(delta: float) -> void:
+	_elapsed += delta
+	queue_redraw()
+	if _elapsed >= REVEAL_S:
+		set_process(false)

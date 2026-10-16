@@ -21,6 +21,8 @@ const MAX_STEP := 0.1
 const MAX_COMBO_STEP := 8
 const CONTINUE_CLEARS := 3
 const NEAR_MISS_FREE := 1
+## The brake changes by at most this much per second, so the belt never jerks.
+const BRAKE_RATE := 0.4
 const NEAR_MISS_COOLDOWN := 2.0
 const SPEED_STEPS := [1.1, 1.2, 1.3, 1.4]
 
@@ -43,6 +45,8 @@ var min_free: int
 var continue_used := false
 ## True freezes the belt, the feeder and the clock (tutorial step 1). Taps still rotate.
 var hold := false
+## Current danger brake, eased toward Danger.brake() for the free slots.
+var brake := 1.0
 
 var _last_near_miss := -INF
 var _speed_steps_passed := 0
@@ -84,7 +88,7 @@ func total_items() -> int:
 
 
 func current_belt_speed() -> float:
-	return data.belt_speed * speed_multiplier
+	return data.belt_speed * speed_multiplier * brake
 
 
 func current_feed_interval() -> float:
@@ -117,6 +121,7 @@ func step(delta: float) -> void:
 		return
 	var dt := minf(delta, MAX_STEP)
 	elapsed += dt
+	brake = move_toward(brake, Danger.brake(free_slots(), belt.slot_count), BRAKE_RATE * dt)
 	feeder.tick(dt)
 	var from := belt.offset
 	var to := from + current_belt_speed() * dt

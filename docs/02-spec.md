@@ -74,6 +74,8 @@ Status: approved, 2026-10-16
 - At 50% free or more the counter shows at 38% opacity.
 - Below 50% free the counter shows at full white.
 - At 2 free slots or fewer the counter throbs every 1000 ms, the belt edge glows white and the heartbeat haptic plays every 1000 ms.
+- Danger brake: below half free the belt slows linearly, down to 0.6 times its speed at 2 free slots or fewer.
+- The brake changes by at most 0.4 per second, so the belt never jerks. See decision 016.
 
 ### Near miss
 - A near miss is an item passing the prism while 1 slot or fewer is free.
@@ -87,10 +89,11 @@ Status: approved, 2026-10-16
 - When the speed multiple first passes 1.1, 1.2, 1.3 and 1.4, a "FASTER" hairline streak runs once along the belt.
 
 ### Light drawing
-- Each sorted item draws the path it travelled, from the feeder to the prism, as a thin glowing line in its colour.
-- Lines sit on a lane inside the belt and stay until the level ends.
+- Each sorted item records the path it travelled, from the feeder to the prism.
+- Each colour has its own lane inside the belt, and each extra lap moves the line further in.
+- Nothing draws during play, so the board stays clean.
+- The win screen paints the drawing in sort order over 1200 ms, captioned "EVERY SORT DRAWS A LINE".
 - Overlapping lines add up, so colours sorted often glow brighter.
-- The win screen shows the level's light drawing as its main image.
 
 ### Stars
 | Peak belt pressure during the level | Stars |

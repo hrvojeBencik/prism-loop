@@ -96,11 +96,12 @@ func test_tap_spam_counts_every_tap() -> void:
 
 
 func test_sort_before_insert_in_same_frame() -> void:
-	# 4 slots, prism at 0, feeder at 2. Stepping from offset 0.9375 to 1.0
+	# 4 slots, prism at 0, feeder at 2. Stepping from offset 0.95 past 1.0
 	# brings slot 3 to the prism and slot 1 to the feeder in the same frame.
+	# (The danger brake slows this crowded belt slightly, hence the margin.)
 	var sim := GameSim.new(TestLevels.make([0, 1], 4, 6, [0], 100.0, 1.0, 0.0, 2.0))
 	_record(sim)
-	sim.belt.offset = 0.9375
+	sim.belt.offset = 0.95
 	sim.belt.set_item(0, ItemState.new(1))
 	sim.belt.set_item(2, ItemState.new(1))
 	sim.belt.set_item(3, ItemState.new(0))

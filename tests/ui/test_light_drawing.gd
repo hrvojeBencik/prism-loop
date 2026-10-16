@@ -12,3 +12,11 @@ func test_fit_scales_bounds_into_size_and_centres() -> void:
 
 func test_fit_with_empty_bounds_is_identity() -> void:
 	assert_bool(LightDrawing.fit(Rect2(), Vector2(500, 500), 20.0) == Transform2D.IDENTITY).is_true()
+
+
+func test_drawing_paints_in_over_the_reveal() -> void:
+	assert_int(LightDrawing.visible_count(0.0, 10)).is_equal(0)
+	assert_int(LightDrawing.visible_count(LightDrawing.REVEAL_S / 2.0, 10)).is_equal(5)
+	assert_int(LightDrawing.visible_count(LightDrawing.REVEAL_S, 10)).is_equal(10)
+	assert_int(LightDrawing.visible_count(9.0, 10)).is_equal(10)
+	assert_int(LightDrawing.visible_count(1.0, 0)).is_equal(0)
