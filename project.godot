@@ -10,6 +10,7 @@ run/max_fps=0
 [autoload]
 
 Haptics="*res://autoload/haptics.gd"
+Audio="*res://autoload/audio.gd"
 
 [display]
 
