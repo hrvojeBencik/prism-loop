@@ -159,10 +159,10 @@ func _process(delta: float) -> void:
 			_overlay.set_spotlight((item_pos + prism_pos) / 2.0, item_pos.distance_to(prism_pos) / 2.0 + 140.0)
 	if _autoplay:
 		_bot_cooldown -= delta
-		var needs_tap := _sim.hold or AutoplayBot.wants_tap(_sim)
-		if _bot_cooldown <= 0.0 and needs_tap:
+		var bot_direction := AutoplayBot.tap_direction(_sim)
+		if _bot_cooldown <= 0.0 and (_sim.hold or bot_direction != 0):
 			_bot_cooldown = BOT_TAP_INTERVAL
-			_on_tap()
+			_on_tap(bot_direction if bot_direction != 0 else 1)
 	if _sim.state == GameSim.State.PLAYING and _danger == Danger.Level.DANGER:
 		_heartbeat += delta
 		if _heartbeat >= HEARTBEAT_S:
@@ -178,7 +178,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if touch == null or not touch.pressed:
 		return
 	if InputZone.is_play_area(touch.position, _hud.top_inset):
-		_on_tap()
+		_on_tap(InputZone.direction_for(touch.position.x, get_viewport_rect().size.x))
 
 
 func _notification(what: int) -> void:
@@ -191,16 +191,16 @@ func _notification(what: int) -> void:
 		_paused = false
 
 
-func _on_tap() -> void:
+func _on_tap(direction := 1) -> void:
 	if _sim.state != GameSim.State.PLAYING:
 		return
-	_sim.tap()
+	_sim.tap(direction)
 	Haptics.play(&"tap")
 	Audio.play_click()
 
 
 func _on_prism_rotated(index: int) -> void:
-	_prism_view.set_active(index)
+	_prism_view.set_active(index, _sim.last_turn)
 	_update_chute()
 
 
@@ -366,7 +366,8 @@ func _on_tutorial_step(step: int) -> void:
 		1:
 			_overlay.set_spotlight(prism_pos, 220.0)
 			# Text sits above the free counter and the ripple beside it, so neither covers the number.
-			_overlay.set_ripple(_to_screen(_belt_view.loop_center() + TUTORIAL_RIPPLE_OFFSET))
+			var left := TUTORIAL_RIPPLE_OFFSET * Vector2(-1.0, 1.0)
+			_overlay.set_ripples([_to_screen(_belt_view.loop_center() + left), _to_screen(_belt_view.loop_center() + TUTORIAL_RIPPLE_OFFSET)])
 			_overlay.set_text_y(_to_screen(_belt_view.loop_center()).y - TUTORIAL_TEXT_ABOVE)
 		2:
 			_overlay.set_text_y(_to_screen(_belt_view.loop_center()).y - TUTORIAL_TEXT_ABOVE)

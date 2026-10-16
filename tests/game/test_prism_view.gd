@@ -50,3 +50,10 @@ func test_no_jump_after_the_spin_when_an_exit_closes() -> void:
 	# Headless frames are short, so a smooth spin and re-share move a little per frame; a snap does not.
 	assert_float(worst).is_less(deg_to_rad(8.0))
 	assert_float(wrapf(view.rotation - view.desired_rotation(), -PI, PI)).is_equal_approx(0.0, 0.001)
+
+
+func test_counter_clockwise_tap_spins_backwards() -> void:
+	var view := _view([0, 1, 2, 3])
+	view.set_active(3, -1)
+	await await_millis(200)
+	assert_float(view.rotation).is_equal_approx(-TAU / 4.0, 0.0001)

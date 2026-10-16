@@ -10,6 +10,8 @@ const HESITATE_S := 0.3
 var reaction_s: float
 var mistap_chance: float
 var hesitate_chance: float
+## Direction of the planned taps: 1 clockwise, -1 counter-clockwise.
+var direction := 1
 
 var _rng := RandomNumberGenerator.new()
 var _planned: Array[float] = []
@@ -33,9 +35,11 @@ func update(sim: GameSim, now: float) -> int:
 	var slot := sim.next_item_slot()
 	if slot < 0:
 		return 0
-	var needed := sim.prism.taps_to(sim.belt.get_item(slot).color)
-	if needed <= 0:
+	var steps := sim.prism.steps_to(sim.belt.get_item(slot).color)
+	if steps == 0:
 		return 0
+	direction = signi(steps)
+	var needed := absi(steps)
 	if _rng.randf() < mistap_chance:
 		needed += 1
 	var start := now + maxf(0.0, reaction_s + _rng.randf_range(-REACTION_JITTER_S, REACTION_JITTER_S) * signf(reaction_s))

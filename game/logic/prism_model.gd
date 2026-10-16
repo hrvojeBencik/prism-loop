@@ -17,10 +17,10 @@ func active_color() -> int:
 	return exits[active_index]
 
 
-## Moves one exit clockwise, skipping exits whose bin is full.
-func rotate() -> void:
+## Moves one exit in `direction` (1 clockwise, -1 counter-clockwise), skipping exits whose bin is full.
+func rotate(direction := 1) -> void:
 	for i in exits.size():
-		active_index = (active_index + 1) % exits.size()
+		active_index = posmod(active_index + direction, exits.size())
 		if not _full.has(exits[active_index]):
 			return
 
@@ -56,6 +56,26 @@ func taps_to(color: int) -> int:
 	var taps := 0
 	while exits[probe] != color:
 		probe = (probe + 1) % exits.size()
+		if not _full.has(exits[probe]):
+			taps += 1
+	return taps
+
+
+## Signed taps to make `color` active: positive clockwise, negative counter-clockwise.
+## 0 when it is already active or cannot be reached. Ties go clockwise.
+func steps_to(color: int) -> int:
+	var clockwise := taps_to(color)
+	if clockwise <= 0:
+		return 0
+	var counter := _taps_back_to(color)
+	return -counter if counter < clockwise else clockwise
+
+
+func _taps_back_to(color: int) -> int:
+	var probe := active_index
+	var taps := 0
+	while exits[probe] != color:
+		probe = posmod(probe - 1, exits.size())
 		if not _full.has(exits[probe]):
 			taps += 1
 	return taps

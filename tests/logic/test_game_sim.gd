@@ -148,3 +148,13 @@ func test_hold_freezes_belt_feeder_and_clock() -> void:
 	assert_int(sim.belt.occupied_count()).is_equal(0)
 	sim.tap()
 	assert_int(sim.prism.active_index).is_equal(1)
+
+
+func test_tap_turns_in_the_given_direction_and_remembers_it() -> void:
+	var sim := GameSim.new(TestLevels.make([0, 1, 2, 3], 8, 6, [0], 100.0))
+	sim.tap(-1)
+	assert_int(sim.prism.active_color()).is_equal(3)
+	assert_int(sim.last_turn).is_equal(-1)
+	sim.tap(1)
+	assert_int(sim.prism.active_color()).is_equal(0)
+	assert_int(sim.last_turn).is_equal(1)

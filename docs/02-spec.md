@@ -20,8 +20,9 @@ Status: approved, 2026-10-16
 - The prism has one exit per colour in the level, plus a trash exit when the level has bombs.
 - One exit is active at a time.
 - The active exit is drawn solid. Inactive exits are drawn as faint arcs with their colour's shape inside.
-- A tick marks the exit the next tap makes active.
-- A tap rotates the prism one exit clockwise.
+- Two ticks mark the exits a right tap and a left tap make active.
+- A tap on the right half of the screen rotates the prism one exit clockwise.
+- A tap on the left half rotates it one exit counter-clockwise. See decision 017.
 - When an item reaches the prism and the active exit matches its colour, the item leaves the belt into that bin.
 - When the active exit does not match, the item passes the prism and continues around the belt.
 - A passing item causes no penalty.
@@ -145,7 +146,7 @@ Status: approved, 2026-10-16
 
 | Step | Trigger | Shows | Ends when |
 |---|---|---|---|
-| 1 | Level start; the belt waits | Dim overlay with a spotlight on the prism, a tap ripple and "Tap anywhere to turn the prism" | The player taps |
+| 1 | Level start; the belt waits | Dim overlay with a spotlight on the prism, a tap ripple on each side and "Tap left or right to turn the prism" | The player taps |
 | 2 | The first item is 1.5 slots from the prism; time scale 0.4 | Spotlight on the item and the active exit, "Match the bottom colour to the ball" | That item is sorted |
 | 3 | The first sort lands | Arrow to the bins, "Fill every bin to win" | 2 seconds pass |
 | 4 | The third sort lands | Arrow to the free counter, "Don't let the belt fill up" | 2 seconds pass |
@@ -328,4 +329,5 @@ Status: approved, 2026-10-16
 
 ## Open questions
 - What is the exact text of the reminder notification? Owner: Hrvoje. Decide by: 2026-11-30.
+- How do two-prism levels (36 to 45) take input, now that the screen halves turn one prism both ways? Owner: Claude. Decide by: 2026-11-30.
 - Which 4 prism skins are the streak rewards? Owner: Claude. Decide by: 2026-11-15.

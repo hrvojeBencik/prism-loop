@@ -22,7 +22,8 @@ func test_bot_taps_the_needed_number_of_times() -> void:
 	for t in [0.0, 0.2, 0.4]:
 		var now: float = t
 		for i in bot.update(sim, now):
-			sim.tap()
+			sim.tap(bot.direction)
 			taps += 1
-	assert_int(taps).is_equal(2)
+	# Colour 2 is one counter-clockwise tap away on a 3-exit prism.
+	assert_int(taps).is_equal(1)
 	assert_int(sim.prism.active_color()).is_equal(2)

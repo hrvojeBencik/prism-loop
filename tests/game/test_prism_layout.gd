@@ -40,3 +40,15 @@ func test_next_open_skips_closed_exits() -> void:
 
 func test_next_open_with_one_open_exit_is_none() -> void:
 	assert_int(PrismLayout.next_open(1, [true, false, true])).is_equal(-1)
+
+
+func test_backward_target_always_turns_counter_clockwise() -> void:
+	assert_float(PrismLayout.backward_target(1.0, 0.5)).is_equal_approx(0.5, 0.0001)
+	assert_float(PrismLayout.backward_target(0.0, 1.0)).is_equal_approx(1.0 - TAU, 0.0001)
+	assert_float(PrismLayout.backward_target(2.0, 2.0)).is_equal_approx(2.0 - TAU, 0.0001)
+
+
+func test_prev_open_skips_closed_exits() -> void:
+	assert_int(PrismLayout.prev_open(0, [false, false, true, false])).is_equal(3)
+	assert_int(PrismLayout.prev_open(0, [false, false, false, true])).is_equal(2)
+	assert_int(PrismLayout.prev_open(1, [true, false, true])).is_equal(-1)

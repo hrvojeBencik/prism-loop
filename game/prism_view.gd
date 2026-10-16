@@ -50,17 +50,19 @@ func desired_rotation() -> float:
 	return PI / 2.0 - PrismLayout.centers(_final_weights())[active_index]
 
 
-## Spins clockwise to `index`: 60 ms out to the overshoot, 30 ms back.
-func set_active(index: int) -> void:
+## Spins to `index` in `direction` (1 clockwise, -1 counter-clockwise): 60 ms out to the overshoot, 30 ms back.
+func set_active(index: int, direction := 1) -> void:
 	active_index = index
 	_kill(_rotation_tween)
 	var visual := rotation
-	_base = PrismLayout.forward_target(visual, _layout_rotation(_weights))
+	var layout := _layout_rotation(_weights)
+	_base = PrismLayout.forward_target(visual, layout) if direction >= 0 else PrismLayout.backward_target(visual, layout)
 	_spin = visual - _base
+	var overshoot := OVERSHOOT * signf(direction)
 	_rotation_tween = create_tween()
-	_rotation_tween.tween_method(_set_spin, _spin, OVERSHOOT, 0.06) \
+	_rotation_tween.tween_method(_set_spin, _spin, overshoot, 0.06) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_rotation_tween.tween_method(_set_spin, OVERSHOOT, 0.0, 0.03) \
+	_rotation_tween.tween_method(_set_spin, overshoot, 0.0, 0.03) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	queue_redraw()
 
@@ -133,9 +135,15 @@ func _draw() -> void:
 		for p in Palette.shape_points(Palette.shape_for(exits[i]), SHAPE_RADIUS):
 			shape.append(p.rotated(-rotation) + at)
 		draw_colored_polygon(shape, Color(base, 0.6))
+	# Ticks on the exits a right tap and a left tap would bring to the bottom.
 	var next := PrismLayout.next_open(active_index, closed)
-	if next >= 0:
-		var dir := Vector2(cos(centers[next]), sin(centers[next]))
+	var prev := PrismLayout.prev_open(active_index, closed)
+	var targets: Array[int] = []
+	for index: int in [next, prev]:
+		if index >= 0 and not targets.has(index):
+			targets.append(index)
+	for index in targets:
+		var dir := Vector2(cos(centers[index]), sin(centers[index]))
 		var tip := dir * (RIM + 6.0)
 		var side := Vector2(-dir.y, dir.x) * TICK * 0.5
 		draw_colored_polygon(PackedVector2Array([tip, tip + dir * TICK + side, tip + dir * TICK - side]), Color(Palette.TEXT, 0.7))

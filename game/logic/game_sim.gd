@@ -45,6 +45,8 @@ var min_free: int
 var continue_used := false
 ## True freezes the belt, the feeder and the clock (tutorial step 1). Taps still rotate.
 var hold := false
+## Direction of the last prism turn: 1 clockwise, -1 counter-clockwise.
+var last_turn := 1
 ## Current danger brake, eased toward Danger.brake() for the free slots.
 var brake := 1.0
 
@@ -68,10 +70,11 @@ func _init(p_data: LevelData) -> void:
 		bin_counts[color] = 0
 
 
-func tap() -> void:
+func tap(direction := 1) -> void:
 	if state != State.PLAYING:
 		return
-	prism.rotate()
+	last_turn = direction
+	prism.rotate(direction)
 	prism_rotated.emit(prism.active_index)
 
 
@@ -175,6 +178,7 @@ func _on_slot_at_prism(slot: int) -> void:
 		prism.mark_full(item.color)
 		bin_filled.emit(item.color)
 		if prism.active_index != active_before:
+			last_turn = 1
 			prism_rotated.emit(prism.active_index)
 		if _all_bins_full():
 			state = State.WON

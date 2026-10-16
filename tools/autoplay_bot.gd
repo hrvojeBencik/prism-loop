@@ -3,8 +3,13 @@ extends RefCounted
 ## Plays perfectly enough for soak tests and screenshots.
 
 
-static func wants_tap(sim: GameSim) -> bool:
+## Direction to tap for the next item (1 clockwise, -1 counter-clockwise), or 0 to wait.
+static func tap_direction(sim: GameSim) -> int:
 	var slot := sim.next_item_slot()
 	if slot < 0:
-		return false
-	return sim.belt.get_item(slot).color != sim.prism.active_color()
+		return 0
+	return signi(sim.prism.steps_to(sim.belt.get_item(slot).color))
+
+
+static func wants_tap(sim: GameSim) -> bool:
+	return tap_direction(sim) != 0

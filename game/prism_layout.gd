@@ -54,3 +54,21 @@ static func next_open(active: int, closed: Array[bool]) -> int:
 		if not closed[index]:
 			return index
 	return -1
+
+
+## Next rotation that reaches `desired` turning counter-clockwise. A full turn when already there.
+static func backward_target(current: float, desired: float) -> float:
+	var diff := fposmod(current - desired, TAU)
+	if diff < 0.0001:
+		diff = TAU
+	return current - diff
+
+
+## The exit a counter-clockwise tap makes active, or -1 when no other exit is open.
+static func prev_open(active: int, closed: Array[bool]) -> int:
+	var count := closed.size()
+	for step in range(1, count):
+		var index := posmod(active - step, count)
+		if not closed[index]:
+			return index
+	return -1

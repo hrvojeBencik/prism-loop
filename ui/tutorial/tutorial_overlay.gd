@@ -4,14 +4,15 @@ extends CanvasLayer
 
 ## 0.94 in linear light reads as about 72% dim on screen (HDR 2D blends linearly).
 const DIM := 0.94
-const DOTS_FROM_BOTTOM := 60.0
+## Step dots sit just under the instruction text, clear of the bins.
+const DOTS_BELOW_TEXT := 250.0
 const FADE_S := 0.25
 const TEXT_SIZE := 80
 const RIPPLE_S := 0.9
 const DOT_RADIUS := 10.0
 const DOT_GAP := 40.0
 const TEXTS := {
-	1: "Tap anywhere\nto turn the prism",
+	1: "Tap left or right\nto turn the prism",
 	2: "Match the bottom colour\nto the ball",
 	3: "Fill every bin to win",
 	4: "Don't let the belt fill up",
@@ -23,7 +24,7 @@ var _material: ShaderMaterial
 var _text: Label
 var _marks: Node2D
 var _step := 0
-var _ripple_at := Vector2.ZERO
+var _ripples: Array[Vector2] = []
 var _arrow_from := Vector2.ZERO
 var _arrow_to := Vector2.ZERO
 
@@ -84,8 +85,8 @@ func set_arrow(from: Vector2, to: Vector2) -> void:
 	_arrow_to = to
 
 
-func set_ripple(at: Vector2) -> void:
-	_ripple_at = at
+func set_ripples(points: Array[Vector2]) -> void:
+	_ripples = points
 
 
 func _process(_delta: float) -> void:
@@ -96,9 +97,10 @@ func _process(_delta: float) -> void:
 func _draw_marks() -> void:
 	if _step == 1:
 		var phase := fmod(Time.get_ticks_msec() / 1000.0 / RIPPLE_S, 1.0)
-		for k in 3:
-			var t := fmod(phase + k / 3.0, 1.0)
-			_marks.draw_arc(_ripple_at, 40.0 + 100.0 * t, 0.0, TAU, 48, Color(Palette.TEXT, 0.9 * (1.0 - t)), InkTheme.LINE, true)
+		for at in _ripples:
+			for k in 3:
+				var t := fmod(phase + k / 3.0, 1.0)
+				_marks.draw_arc(at, 40.0 + 100.0 * t, 0.0, TAU, 48, Color(Palette.TEXT, 0.9 * (1.0 - t)), InkTheme.LINE, true)
 	if _step == 3 or _step == 4:
 		_marks.draw_line(_arrow_from, _arrow_to, Palette.TEXT, InkTheme.LINE, true)
 		var direction := (_arrow_to - _arrow_from).normalized()
@@ -112,4 +114,4 @@ func _draw_marks() -> void:
 	var left := size.x / 2.0 - DOT_GAP * 1.5
 	for i in 4:
 		var color := Palette.TEXT if i + 1 == _step else Palette.LINE
-		_marks.draw_circle(Vector2(left + i * DOT_GAP, size.y - DOTS_FROM_BOTTOM), DOT_RADIUS, color)
+		_marks.draw_circle(Vector2(left + i * DOT_GAP, _text.position.y + DOTS_BELOW_TEXT), DOT_RADIUS, color)

@@ -11,7 +11,7 @@ static func play_once(data: LevelData, bot: HumanBot) -> Dictionary:
 	var now := 0.0
 	while sim.state == GameSim.State.PLAYING and now < MAX_S:
 		for i in bot.update(sim, now):
-			sim.tap()
+			sim.tap(bot.direction)
 		sim.step(DT)
 		now += DT
 	var won := sim.state == GameSim.State.WON
