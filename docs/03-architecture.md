@@ -37,18 +37,22 @@ prism-loop/
     prism.gd/.tscn       Rotation, tap queue, sort-or-pass decision
     bin.gd/.tscn         Fill count, wobble, full burst
     juice.gd             Screen shake, slow motion, particles
+    logic/               Pure rules: BeltModel, PrismModel, FeederModel, GameSim (with pressure ramp)
   ui/                    Screens and popups
     level_map/           Level map screen
     hud/                 In-game HUD and pressure meter
     screens/             Pause, Win, Lose, Settings
     popups/              Streak popup
+    tutorial/            Tutorial controller, spotlight overlay, banner
+    theme/               Minimal Ink palette, Inter font resources, shared theme
   data/
     levels/              level_001.tres to level_060.tres (LevelData)
     skins/               Prism skin resources
     daily_generator.gd   Builds LevelData from a date seed
   shaders/               Glow, bin liquid, belt pulse, prism trail
   audio/                 Sound effects and the music loop
-  tools/                 Level editor scene for play-and-tune
+  tools/                 Level editor scene, autoplay bot, difficulty simulator
+  assets/fonts/          Inter font files
   tests/                 gdUnit4 test suites
 ```
 
@@ -104,6 +108,9 @@ A Router autoload performs scene changes with a 200 ms fade.
 | Prism sort-or-pass decision | gdUnit4 unit tests | Core rule of the game |
 | Modifiers | gdUnit4 unit tests | Each modifier changes the core rule |
 | Daily generator | gdUnit4 unit tests | The same date must give the same level |
+| Pressure ramp and free counter states | gdUnit4 unit tests | They decide when the player loses |
+| Tutorial step transitions | gdUnit4 unit tests with a scripted GameSim | Each step must end on its action |
+| Level difficulty | Difficulty simulator: a human-like bot plays each level 200 times headless | Level numbers come from measured win rates, not guesses |
 | Save round-trip and corrupt save fallback | gdUnit4 unit tests | Data loss ends a streak |
 | Ad pacing rules | gdUnit4 unit tests | Wrong pacing hurts retention |
 | Level scene | Run through godot-mcp, logs checked | Confirms levels load and finish without errors |

@@ -24,6 +24,9 @@ They want one more satisfying level and a reason to come back tomorrow.
 - 60 hand-tuned levels in 4 worlds.
 - Level modifiers: locked items, bombs, two prisms, mystery items and timed bins.
 - Star rating per level.
+- Pressure ramp and a visible free-space counter.
+- Action-gated tutorial on level 1.
+- Minimal Ink visual style.
 - Level map.
 - Daily streak with streak freezes and prism skin rewards.
 - Daily challenge level generated from the date.

@@ -7,7 +7,7 @@ Status: approved, 2026-10-16
 ### Belt
 - The belt is a closed track with a fixed number of slots.
 - Each slot is empty or holds one item.
-- The belt moves at a constant speed defined per level.
+- The belt starts at the base speed defined per level and speeds up through the pressure ramp.
 - Items move with the belt and never leave it except through the prism.
 
 ### Item
@@ -19,7 +19,10 @@ Status: approved, 2026-10-16
 - The prism sits at one fixed point on the belt.
 - The prism has one exit per colour in the level, plus a trash exit when the level has bombs.
 - One exit is active at a time.
-- A tap rotates the prism one exit clockwise.
+- The active exit is drawn solid. Inactive exits are drawn as faint arcs with their colour's shape inside.
+- Two ticks mark the exits a right tap and a left tap make active.
+- A tap on the right half of the screen rotates the prism one exit clockwise.
+- A tap on the left half rotates it one exit counter-clockwise. See decision 017.
 - When an item reaches the prism and the active exit matches its colour, the item leaves the belt into that bin.
 - When the active exit does not match, the item passes the prism and continues around the belt.
 - A passing item causes no penalty.
@@ -34,13 +37,22 @@ Status: approved, 2026-10-16
 - Each colour has one bin.
 - Each bin has a target count defined per level, with a default of 6.
 - A bin that reaches its target is full and accepts no more items.
-- A full bin's exit is skipped when the prism rotates.
+- A full bin's exit is removed from the prism. The remaining exits share the ring evenly.
+- Bins sit in an arc under the prism. Each bin shows its count as "n/target".
+- A chute line joins the active exit to its bin.
+- The active exit after a removal is the next open exit clockwise.
 
 ### Feeder
 - The feeder inserts items into empty slots at a fixed point on the belt.
 - The feeder follows the level's item sequence, or a seeded random sequence.
 - The feeder inserts one item every feed interval, defined per level.
 - The feeder stops when it has inserted every item the bins need.
+
+### Pressure ramp
+- Each correct sort multiplies the belt speed by `ramp_per_sort` (1.02 by default).
+- The feed interval is the base feed interval divided by the same speed multiple.
+- The ramp stops at `ramp_max` (1.4 by default) times the base belt speed, which puts the feed interval at 0.71 times its base.
+- Levels from 2 onward hold 2 to 3 times as many items as the belt has slots.
 
 ### Modifiers
 | Modifier | Rule |
@@ -56,6 +68,34 @@ Status: approved, 2026-10-16
 - The player loses when a timed bin closes before it is full.
 - Belt pressure is the number of occupied slots divided by total slots.
 
+### Danger readout
+- Every empty slot shows a small socket dot on the belt.
+- A counter in the centre of the loop shows the number of free slots, labelled "FREE SPACES" ("FREE SPACE" at 1).
+- Danger never uses red or orange, because those are ball colours. See decision 014.
+- At 50% free or more the counter shows at 38% opacity.
+- Below 50% free the counter shows at full white.
+- At 2 free slots or fewer the counter throbs every 1000 ms, the belt edge glows white and the heartbeat haptic plays every 1000 ms.
+- Danger brake: below 60% free the belt slows linearly, down to 0.45 times its speed at 2 free slots or fewer.
+- The brake changes by at most 0.4 per second, so the belt never jerks. See decision 016.
+
+### Near miss
+- A near miss is an item passing the prism while 1 slot or fewer is free.
+- A near miss plays slow motion at 0.5x for 300 ms, shows "SO CLOSE" under the counter for 1000 ms and plays the heartbeat haptic.
+- Near misses do not repeat within 2000 ms.
+
+### Goal bar
+- The top bar shows sorted items out of total items as a thin bar and the text "sorted/total".
+
+### Faster marker
+- When the speed multiple first passes 1.1, 1.2, 1.3 and 1.4, a "FASTER" hairline streak runs once along the belt.
+
+### Light drawing
+- Each sorted item records the path it travelled, from the feeder to the prism.
+- Each colour has its own lane inside the belt, and each extra lap moves the line further in.
+- Nothing draws during play, so the board stays clean.
+- The win screen paints the drawing in sort order over 1200 ms, captioned "EVERY SORT DRAWS A LINE".
+- Overlapping lines add up, so colours sorted often glow brighter.
+
 ### Stars
 | Peak belt pressure during the level | Stars |
 |---|---|
@@ -63,14 +103,20 @@ Status: approved, 2026-10-16
 | 50% to below 80% | 2 |
 | 80% or above | 1 |
 
+- The Win screen shows the best combo as its main stat, with the level time beside it.
+- The Lose screen title is "So close" when 75% or more of the items were sorted, otherwise "Belt full".
+- The Lose screen shows "n sorts from clear" and a small bar per bin.
+
 ### Continue
 - After a loss, the player can watch a rewarded ad once per level attempt.
 - The continue removes the 3 items nearest to the feeder from the belt and resumes play.
+- Removed items go back to the end of the feeder queue, so every bin can still fill.
 
 ### Combo
 - Each consecutive correct sort increases the combo counter by 1.
 - An item that passes the prism resets the combo counter to 0.
 - The combo counter raises the pitch of the sort sound and the strength of the sort haptic, up to step 8.
+- From combo 2, "×n" pops above the prism in the colour of the sorted item.
 
 ### Level progression
 - The game has 60 levels in 4 worlds of 15 levels.
@@ -80,12 +126,43 @@ Status: approved, 2026-10-16
 
 | Levels | Content introduced |
 |---|---|
-| 1 to 5 | 2 colours, slow belt, tutorial prompts |
+| 1 | 2 colours, 3 items per bin, fewer items than slots, tutorial |
+| 2 to 5 | 2 colours, pressure ramp active |
 | 6 to 15 | 3 colours, shorter feed interval |
 | 16 to 25 | Locked items |
 | 26 to 35 | 4 colours and bombs |
 | 36 to 45 | Two prisms |
 | 46 to 60 | Mystery items, timed bins and combinations |
+
+### Level 1
+- Level 1 has 2 colours and 3 items per bin.
+- Level 1 holds fewer items than belt slots, so it cannot be lost.
+- The first item reaches the prism within 2 seconds of the tutorial's first tap.
+- A typical player finishes level 1 in 20 seconds.
+
+### Tutorial
+- The tutorial runs on the first play of level 1.
+- Each step ends when the player performs the step's action. No step has a button.
+
+| Step | Trigger | Shows | Ends when |
+|---|---|---|---|
+| 1 | Level start; the belt waits | Dim overlay with a spotlight on the prism, a tap ripple on each side and "Tap left or right to turn the prism" | The player taps |
+| 2 | The first item is 1.5 slots from the prism; time scale 0.4 | Spotlight on the item and the active exit, "Match the bottom colour to the ball" | That item is sorted |
+| 3 | The first sort lands | Arrow to the bins, "Fill every bin to win" | 2 seconds pass |
+| 4 | The third sort lands | Arrow to the free counter, "Don't let the belt fill up" | 2 seconds pass |
+
+- A missed item in step 2 repeats step 2 when it next approaches the prism.
+- The tutorial is not shown again after it completes.
+
+### New element banner
+- A one-line banner appears at the top of the play area the first time a level introduces a new colour or modifier.
+- The banner shows for 2500 ms and never blocks input.
+- Each banner shows once.
+
+### Pause
+- The pause button sits in the top-right corner.
+- The pause sheet holds Resume, Restart and Level map.
+- In the prototype, the pause sheet holds Resume, Restart, Previous level and Next level.
 
 ### Daily streak
 - The streak counts consecutive local calendar days on which the player won at least one level or the daily challenge.
@@ -177,6 +254,8 @@ Status: approved, 2026-10-16
 | settings | Settings | yes | Player settings |
 | unlocked_skins | Array[String] | yes | Skin ids the player owns |
 | ads_removed | bool | yes | True after the Remove ads purchase |
+| tutorial_done | bool | yes | True after the level 1 tutorial completes |
+| seen_banners | Array[String] | yes | Ids of new element banners already shown |
 | levels_since_interstitial | int | yes | Won levels since the last interstitial |
 | last_interstitial_unix | int | yes | Time of the last interstitial |
 
@@ -210,8 +289,11 @@ Status: approved, 2026-10-16
 | colors | Array[int] | yes | Colour ids used in the level |
 | bin_target | int | yes | Items needed per bin |
 | prisms | Array[PrismData] | yes | One or two prisms with position and exits |
-| sequence | Array[ItemSpec] | no | Fixed item order |
-| seed | int | no | Random seed when no sequence is given |
+| feeder_position | float | yes | Feeder position along the belt in slot units |
+| sequence | Array[int] | no | Fixed colour order; empty means a seeded random order |
+| rng_seed | int | yes | Random seed used when sequence is empty |
+| ramp_per_sort | float | yes | Speed multiplier per correct sort, default 1.02 |
+| ramp_max | float | yes | Maximum belt speed multiple, default 1.4 |
 | modifiers | Dictionary | no | Modifier rates and timed bin durations |
 
 ## Screens
@@ -219,9 +301,9 @@ Status: approved, 2026-10-16
 |---|---|---|---|
 | Level map | Choose a level, see streak and daily challenge | App launch, Win, Lose, Pause | Game, Settings, Streak popup |
 | Game | Play a level | Level map, Win "Next", First launch | Pause, Win, Lose |
-| Pause | Pause play | Game | Game, Level map, Settings |
-| Win | Show stars and continue | Game | Game (next level), Level map, Streak popup |
-| Lose | Offer continue or retry | Game | Game, Level map |
+| Pause | Pause play; prototype level switcher | Game | Game, Level map, Settings |
+| Win | Show the light drawing, stars, best combo and time | Game | Game (next level), Level map, Streak popup |
+| Lose | Show sorts left to clear and bin progress, offer retry or continue | Game | Game, Level map |
 | Settings | Change settings and skin | Level map, Pause | Previous screen |
 | Streak popup | Show streak gain or milestone | Win, Level map | Previous screen |
 
@@ -247,4 +329,5 @@ Status: approved, 2026-10-16
 
 ## Open questions
 - What is the exact text of the reminder notification? Owner: Hrvoje. Decide by: 2026-11-30.
+- How do two-prism levels (36 to 45) take input, now that the screen halves turn one prism both ways? Owner: Claude. Decide by: 2026-11-30.
 - Which 4 prism skins are the streak rewards? Owner: Claude. Decide by: 2026-11-15.

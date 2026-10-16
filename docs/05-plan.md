@@ -2,22 +2,49 @@
 
 Generated from tasks.yaml on 2026-10-16. Do not edit; edit tasks.yaml.
 
-Overall: 0/12 tasks done (0%).
+Overall: 27/27 tasks done (100%).
 
-## M1: Validate game feel with a playable prototype on iPhone and Android (active)
-Progress: 0/12 tasks (0%). Target: 2026-10-23.
+## M1: Validate game feel with a playable prototype on iPhone and Android (done)
+Progress: 12/12 tasks (100%). Target: 2026-10-23. Done: 2026-10-16.
 
 | Id | Task | Status | Est. h | Due | Done |
 |---|---|---|---|---|---|
-| T001 | Set up Godot project skeleton and gdUnit4 test runner | todo | 1 |  |  |
-| T002 | Add level data, stadium track and prototype levels | todo | 1 |  |  |
-| T003 | Build belt model with slot crossings | todo | 1 |  |  |
-| T004 | Build prism and feeder models | todo | 1 |  |  |
-| T005 | Build GameSim level rules | todo | 2 |  |  |
-| T006 | Add Haptics service with design-doc patterns | todo | 1 |  |  |
-| T007 | Add generated sound effects and Audio service | todo | 1 |  |  |
-| T008 | Build belt, prism, bin and item views wired to GameSim | todo | 3 |  |  |
-| T009 | Add prototype HUD with pressure bar, fps meter and result overlay | todo | 2 |  |  |
-| T010 | Add juice with sparks, shake and slow motion | todo | 1 |  |  |
-| T011 | Build debug apps for Android and iOS | todo | 2 |  |  |
-| T012 | Playtest on devices and record the go/no-go decision | todo | 2 |  |  |
+| T001 | Set up Godot project skeleton and gdUnit4 test runner | done | 1 |  | 2026-10-16 |
+| T002 | Add level data, stadium track and prototype levels | done | 1 |  | 2026-10-16 |
+| T003 | Build belt model with slot crossings | done | 1 |  | 2026-10-16 |
+| T004 | Build prism and feeder models | done | 1 |  | 2026-10-16 |
+| T005 | Build GameSim level rules | done | 2 |  | 2026-10-16 |
+| T006 | Add Haptics service with design-doc patterns | done | 1 |  | 2026-10-16 |
+| T007 | Add generated sound effects and Audio service | done | 1 |  | 2026-10-16 |
+| T008 | Build belt, prism, bin and item views wired to GameSim | done | 3 |  | 2026-10-16 |
+| T009 | Add prototype HUD with pressure bar, fps meter and result overlay | done | 2 |  | 2026-10-16 |
+| T010 | Add juice with sparks, shake and slow motion | done | 1 |  | 2026-10-16 |
+| T011 | Build debug apps for Android and iOS | done | 2 |  | 2026-10-16 |
+| T012 | Playtest on devices and record the go/no-go decision | done | 2 |  | 2026-10-16 |
+
+## M2: Make the prototype losable, learnable and premium for playtest round 2 (done)
+Progress: 9/9 tasks (100%). Target: 2026-10-26. Done: 2026-10-16.
+
+| Id | Task | Status | Est. h | Due | Done |
+|---|---|---|---|---|---|
+| T013 | Add pressure ramp, level stats and danger level | done | 2 |  | 2026-10-16 |
+| T014 | Remove full exits from the prism and add ring layout math | done | 2 |  | 2026-10-16 |
+| T015 | Add Minimal Ink palette, Inter font and theme | done | 2 |  | 2026-10-16 |
+| T016 | Restyle world views in Minimal Ink and add the free counter | done | 4 |  | 2026-10-16 |
+| T017 | Build HUD, pause sheet, result screens and continue | done | 4 |  | 2026-10-16 |
+| T018 | Build level 1 tutorial, progress store and banners | done | 4 |  | 2026-10-16 |
+| T019 | Build human-like bot and difficulty simulator | done | 2 |  | 2026-10-16 |
+| T020 | Shorten level 1 and tune levels 2 and 3 by simulation | done | 2 |  | 2026-10-16 |
+| T021 | Build for devices and run playtest round 2 | done | 2 |  | 2026-10-16 |
+
+## M3: Ship the round 3 UI and run playtest round 3 (done)
+Progress: 6/6 tasks (100%). Target: 2026-10-22. Done: 2026-10-16.
+
+| Id | Task | Status | Est. h | Due | Done |
+|---|---|---|---|---|---|
+| T022 | Add near miss, speed steps, ball laps and lose text | done | 2 |  | 2026-10-16 |
+| T023 | Add bin arc, trail path, next exit, star fill and drawing fit helpers | done | 2 |  | 2026-10-16 |
+| T024 | Restyle balls, belt, prism and bins for round 3 | done | 3 |  | 2026-10-16 |
+| T025 | Add calm counter, near miss, faster streak, combo pop, chute and trails | done | 3 |  | 2026-10-16 |
+| T026 | Add goal bar and round 3 result screens | done | 3 |  | 2026-10-16 |
+| T027 | Build for devices and run playtest round 3 | done | 1 |  | 2026-10-16 |

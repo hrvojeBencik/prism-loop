@@ -4,66 +4,184 @@
 milestones:
   - id: M1
     title: Validate game feel with a playable prototype on iPhone and Android
-    status: active
+    status: done
+    done: 2026-10-16
     target: 2026-10-23
+  - id: M2
+    title: Make the prototype losable, learnable and premium for playtest round 2
+    status: done
+    done: 2026-10-16
+    target: 2026-10-26
+  - id: M3
+    title: Ship the round 3 UI and run playtest round 3
+    status: done
+    done: 2026-10-16
+    target: 2026-10-22
 tasks:
   - id: T001
     milestone: M1
     title: Set up Godot project skeleton and gdUnit4 test runner
-    status: todo
+    status: done
     estimate_h: 1
+    done: 2026-10-16
   - id: T002
     milestone: M1
     title: Add level data, stadium track and prototype levels
-    status: todo
+    status: done
     estimate_h: 1
+    done: 2026-10-16
   - id: T003
     milestone: M1
     title: Build belt model with slot crossings
-    status: todo
+    status: done
     estimate_h: 1
+    done: 2026-10-16
   - id: T004
     milestone: M1
     title: Build prism and feeder models
-    status: todo
+    status: done
     estimate_h: 1
+    done: 2026-10-16
   - id: T005
     milestone: M1
     title: Build GameSim level rules
-    status: todo
+    status: done
     estimate_h: 2
+    done: 2026-10-16
   - id: T006
     milestone: M1
     title: Add Haptics service with design-doc patterns
-    status: todo
+    status: done
     estimate_h: 1
+    done: 2026-10-16
   - id: T007
     milestone: M1
     title: Add generated sound effects and Audio service
-    status: todo
+    status: done
     estimate_h: 1
+    done: 2026-10-16
   - id: T008
     milestone: M1
     title: Build belt, prism, bin and item views wired to GameSim
-    status: todo
+    status: done
     estimate_h: 3
+    done: 2026-10-16
   - id: T009
     milestone: M1
     title: Add prototype HUD with pressure bar, fps meter and result overlay
-    status: todo
+    status: done
     estimate_h: 2
+    done: 2026-10-16
   - id: T010
     milestone: M1
     title: Add juice with sparks, shake and slow motion
-    status: todo
+    status: done
     estimate_h: 1
+    done: 2026-10-16
   - id: T011
     milestone: M1
     title: Build debug apps for Android and iOS
-    status: todo
+    status: done
     estimate_h: 2
+    done: 2026-10-16
+    note: Android APK installed on Galaxy S25+; iOS Xcode project exports; iPhone
+      run moved to T021
   - id: T012
     milestone: M1
     title: Playtest on devices and record the go/no-go decision
-    status: todo
+    status: done
     estimate_h: 2
+    done: 2026-10-16
+    note: Go with changes (decision 009); Android only
+  - id: T013
+    milestone: M2
+    title: Add pressure ramp, level stats and danger level
+    status: done
+    estimate_h: 2
+    done: 2026-10-16
+  - id: T014
+    milestone: M2
+    title: Remove full exits from the prism and add ring layout math
+    status: done
+    estimate_h: 2
+    done: 2026-10-16
+  - id: T015
+    milestone: M2
+    title: Add Minimal Ink palette, Inter font and theme
+    status: done
+    estimate_h: 2
+    done: 2026-10-16
+  - id: T016
+    milestone: M2
+    title: Restyle world views in Minimal Ink and add the free counter
+    status: done
+    estimate_h: 4
+    done: 2026-10-16
+  - id: T017
+    milestone: M2
+    title: Build HUD, pause sheet, result screens and continue
+    status: done
+    estimate_h: 4
+    done: 2026-10-16
+  - id: T018
+    milestone: M2
+    title: Build level 1 tutorial, progress store and banners
+    status: done
+    estimate_h: 4
+    done: 2026-10-16
+  - id: T019
+    milestone: M2
+    title: Build human-like bot and difficulty simulator
+    status: done
+    estimate_h: 2
+    done: 2026-10-16
+  - id: T020
+    milestone: M2
+    title: Shorten level 1 and tune levels 2 and 3 by simulation
+    status: done
+    estimate_h: 2
+    done: 2026-10-16
+  - id: T021
+    milestone: M2
+    title: Build for devices and run playtest round 2
+    status: done
+    estimate_h: 2
+    done: 2026-10-16
+  - id: T022
+    milestone: M3
+    title: Add near miss, speed steps, ball laps and lose text
+    status: done
+    estimate_h: 2
+    done: 2026-10-16
+  - id: T023
+    milestone: M3
+    title: Add bin arc, trail path, next exit, star fill and drawing fit helpers
+    status: done
+    estimate_h: 2
+    done: 2026-10-16
+  - id: T024
+    milestone: M3
+    title: Restyle balls, belt, prism and bins for round 3
+    status: done
+    estimate_h: 3
+    done: 2026-10-16
+  - id: T025
+    milestone: M3
+    title: Add calm counter, near miss, faster streak, combo pop, chute and trails
+    status: done
+    estimate_h: 3
+    done: 2026-10-16
+  - id: T026
+    milestone: M3
+    title: Add goal bar and round 3 result screens
+    status: done
+    estimate_h: 3
+    done: 2026-10-16
+  - id: T027
+    milestone: M3
+    title: Build for devices and run playtest round 3
+    status: done
+    estimate_h: 1
+    done: 2026-10-16
+    note: Round 3 plus brake, win-only drawing and left/right taps approved on
+      Galaxy S25+
