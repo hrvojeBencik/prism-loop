@@ -9,16 +9,18 @@ var _content: Control
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Palette.BACKGROUND)
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# A scene's root Control needs its offsets reset too, or it keeps a zero size.
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = InkTheme.build()
+	Screenshot.from_args(self)
 	if not Save.store.tutorial_done:
 		Router.go_to_level.call_deferred(0)
 		return
 	var top_inset := SafeArea.top_inset(DisplayServer.get_display_safe_area(), DisplayServer.window_get_size(), get_viewport().get_visible_rect().size)
 	_scroll = ScrollContainer.new()
-	_scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(_scroll)
+	_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_content = Control.new()
 	var width := get_viewport().get_visible_rect().size.x
 	_content.custom_minimum_size = Vector2(width, MapLayout.content_height(LevelCatalog.COUNT))
@@ -38,7 +40,8 @@ func _ready() -> void:
 			header.position = Vector2(0.0, MapLayout.node_position(n, LevelCatalog.COUNT, width).y + LevelNode.RADIUS + 110.0)
 			_content.add_child(header)
 	var bar := ColorRect.new()
-	bar.color = Color(Palette.BACKGROUND, 0.92)
+	# Fully opaque: HDR 2D blends in linear light, so partial alpha lets nodes show through.
+	bar.color = Palette.BACKGROUND
 	bar.position = Vector2.ZERO
 	bar.size = Vector2(width, 200.0 + top_inset)
 	add_child(bar)
@@ -54,7 +57,7 @@ func _ready() -> void:
 		var unlock := Button.new()
 		unlock.text = "Unlock all"
 		unlock.theme_type_variation = &"TextButton"
-		unlock.position = Vector2(width - 360.0, 60.0 + top_inset)
+		unlock.position = Vector2(width - 380.0, get_viewport().get_visible_rect().size.y - 160.0)
 		unlock.pressed.connect(func() -> void:
 			Save.store.unlock_all(LevelCatalog.COUNT)
 			Router.go_to_map())

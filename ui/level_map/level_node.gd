@@ -35,6 +35,8 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	var c := Vector2(size.x / 2.0, RADIUS + 10.0)
 	var text_color := Palette.TEXT
+	# A solid disc keeps the path line from showing through the node.
+	draw_circle(c, RADIUS, Palette.BACKGROUND)
 	if current:
 		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * TAU * 0.8)
 		draw_circle(c, RADIUS + 10.0 + 8.0 * pulse, Color(Palette.TEXT, 0.15 * (1.0 - pulse)))

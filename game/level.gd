@@ -80,7 +80,8 @@ func _ready() -> void:
 		load_level(0))
 	_hud.restart_pressed.connect(func() -> void: load_level(_index))
 	_hud.prev_pressed.connect(func() -> void: load_level(_index - 1))
-	_hud.next_pressed.connect(func() -> void: load_level(_index + 1))
+	_hud.next_pressed.connect(func() -> void: load_level(LevelLoader.next_index(_index)))
+	_hud.map_pressed.connect(func() -> void: Router.go_to_map())
 	_hud.continue_pressed.connect(_on_continue_pressed)
 	_hud.paused_changed.connect(func(paused: bool) -> void: get_tree().paused = paused)
 	_hud.star_landed.connect(func(_i: int) -> void:
@@ -88,9 +89,11 @@ func _ready() -> void:
 		Haptics.play(&"star"))
 	get_viewport().size_changed.connect(_center_vertically)
 	_center_vertically()
-	_levels = PrototypeLevels.all()
+	_levels = LevelLoader.all()
+	_index = Router.level_index
 	_read_user_args()
-	load_level(0)
+	Screenshot.from_args(self)
+	load_level(_index)
 
 
 func load_level(index: int) -> void:
@@ -101,7 +104,7 @@ func load_level(index: int) -> void:
 	_juice.reset()
 	for pop in _combo_pops:
 		pop.visible = false
-	_index = posmod(index, _levels.size())
+	_index = clampi(index, 0, _levels.size() - 1)
 	_sim = GameSim.new(_levels[_index])
 	_sim.item_sorted.connect(_on_item_sorted)
 	_sim.prism_rotated.connect(_on_prism_rotated)
@@ -298,6 +301,7 @@ func _on_item_landed(view: ItemView, bin: BinView, generation: int, combo_step: 
 
 func _on_level_won(stars: int) -> void:
 	_tutorial.finish_now()
+	Save.store.record_win(_sim.data.number, stars)
 	var generation := _generation
 	Haptics.play(&"win")
 	Audio.play_win()
@@ -343,37 +347,16 @@ func _setup_glow() -> void:
 
 
 func _read_user_args() -> void:
-	var screenshot_path := ""
-	var screenshot_at := 6.0
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--autoplay":
 			_autoplay = true
-		elif arg.begins_with("--screenshot="):
-			screenshot_path = arg.trim_prefix("--screenshot=")
-		elif arg.begins_with("--screenshot-at="):
-			screenshot_at = float(arg.trim_prefix("--screenshot-at="))
 		elif arg == "--sampler":
 			_levels = [ModifierSampler.level()]
+			_index = 0
 		elif arg == "--reset-progress":
 			Save.store.reset()
 		elif arg.begins_with("--quit-after="):
 			_quit_later(float(arg.trim_prefix("--quit-after=")))
-	if screenshot_path != "":
-		_take_screenshot_later(screenshot_path, screenshot_at)
-
-
-func _take_screenshot_later(path: String, seconds: float) -> void:
-	await get_tree().create_timer(seconds, true, false, true).timeout
-	await RenderingServer.frame_post_draw
-	var image := get_viewport().get_texture().get_image()
-	# With HDR 2D the viewport holds linear colour; the screen gets an sRGB conversion, so match it.
-	if get_viewport().use_hdr_2d:
-		for y in image.get_height():
-			for x in image.get_width():
-				image.set_pixel(x, y, image.get_pixel(x, y).linear_to_srgb())
-	image.save_png(path)
-	print("screenshot saved %s" % path)
-	get_tree().quit()
 
 
 func _quit_later(seconds: float) -> void:
