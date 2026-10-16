@@ -36,6 +36,9 @@ func _ready() -> void:
 	_box.offset_top = -800.0
 	_box.offset_bottom = 800.0
 	_root.add_child(_box)
+	Iap.finished.connect(func(_message: String) -> void:
+		if _root.visible:
+			_rebuild())
 
 
 func open() -> void:
@@ -101,9 +104,38 @@ func _rebuild() -> void:
 		button.focus_mode = Control.FOCUS_NONE
 		button.pressed.connect(select_skin.bind(id))
 		_box.add_child(button)
+	_box.add_child(InkTheme.caps_label("Ads", Palette.TEXT_DIM))
+	if not store.ads_removed:
+		_box.add_child(_row("Remove ads   %s" % Iap.PRICE_TEXT, &"remove_ads"))
+	_box.add_child(_row("Restore purchases", &"restore"))
 	var done := Button.new()
 	done.text = "Done"
 	done.custom_minimum_size = ROW_SIZE
 	done.focus_mode = Control.FOCUS_NONE
 	done.pressed.connect(close)
 	_box.add_child(done)
+
+
+func press(action: StringName) -> void:
+	match action:
+		&"remove_ads":
+			Iap.buy_remove_ads()
+		&"restore":
+			Iap.restore()
+
+
+func has_row(text: String) -> bool:
+	for child in _box.get_children():
+		if child is Button and not child.is_queued_for_deletion() and (child as Button).text == text:
+			return true
+	return false
+
+
+func _row(text: String, action: StringName) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.theme_type_variation = &"TextButton"
+	button.custom_minimum_size = Vector2(ROW_SIZE.x, 96)
+	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(press.bind(action))
+	return button

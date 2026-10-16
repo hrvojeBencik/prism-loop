@@ -133,3 +133,9 @@ func test_settings_and_daily_persist() -> void:
 	assert_bool(again.daily_unlocked()).is_false()
 	again.record_win(5, 1)
 	assert_bool(again.daily_unlocked()).is_true()
+
+
+func test_ads_removed_persists() -> void:
+	var store := _store()
+	store.set_ads_removed(true)
+	assert_bool(_store().ads_removed).is_true()

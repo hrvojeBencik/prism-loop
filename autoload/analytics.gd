@@ -4,3 +4,7 @@ extends Node
 
 func ad_event(kind: StringName, placement: StringName) -> void:
 	print("analytics: ad %s %s" % [kind, placement])
+
+
+func purchase(id: String) -> void:
+	print("analytics: purchase %s" % id)

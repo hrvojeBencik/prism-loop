@@ -93,6 +93,11 @@ func set_setting(key: String, value: Variant) -> void:
 	write()
 
 
+func set_ads_removed(value: bool) -> void:
+	ads_removed = value
+	write()
+
+
 func daily_unlocked() -> bool:
 	return best_stars(5) > 0
 
@@ -111,6 +116,7 @@ func reset() -> void:
 	settings = DEFAULT_SETTINGS.duplicate()
 	unlocked_skins.assign(["ink"])
 	daily_done_date = ""
+	ads_removed = false
 	write()
 
 
@@ -128,6 +134,7 @@ func write() -> void:
 		"settings": settings,
 		"unlocked_skins": unlocked_skins,
 		"daily_done_date": daily_done_date,
+		"ads_removed": ads_removed,
 	})
 	var tmp := path + ".tmp"
 	var file := FileAccess.open(tmp, FileAccess.WRITE)
@@ -194,6 +201,8 @@ func _read(file_path: String) -> bool:
 			if not unlocked_skins.has(str(id)):
 				unlocked_skins.append(str(id))
 	daily_done_date = str(data.get("daily_done_date", ""))
+	var removed: Variant = data.get("ads_removed", false)
+	ads_removed = removed if removed is bool else false
 	return true
 
 

@@ -24,6 +24,7 @@ Notifications="*res://autoload/notifications.gd"
 Save="*res://autoload/save.gd"
 Analytics="*res://autoload/analytics.gd"
 Ads="*res://autoload/ads.gd"
+Iap="*res://autoload/iap.gd"
 Router="*res://autoload/router.gd"
 
 [display]
