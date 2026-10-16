@@ -40,15 +40,21 @@ func test_no_jump_after_the_spin_when_an_exit_closes() -> void:
 	var view := _view([0, 1, 2])
 	view.close_exit(0)
 	view.set_active(1)
+	# The fastest legitimate motion is the spin: 128 degrees in 60 ms. A frame may move that fast
+	# for its real duration plus the overshoot; a snap on a short frame moves much more.
+	var max_speed := deg_to_rad(128.0) / 0.06
 	var start := Time.get_ticks_msec()
 	var previous := view.rotation
-	var worst := 0.0
+	var last_usec := Time.get_ticks_usec()
+	var worst_excess := 0.0
 	while Time.get_ticks_msec() - start < 400:
 		await get_tree().process_frame
-		worst = maxf(worst, absf(wrapf(view.rotation - previous, -PI, PI)))
+		var now := Time.get_ticks_usec()
+		var allowed := max_speed * (now - last_usec) / 1000000.0 + deg_to_rad(8.0)
+		worst_excess = maxf(worst_excess, absf(wrapf(view.rotation - previous, -PI, PI)) - allowed)
 		previous = view.rotation
-	# Headless frames are short, so a smooth spin and re-share move a little per frame; a snap does not.
-	assert_float(worst).is_less(deg_to_rad(8.0))
+		last_usec = now
+	assert_float(worst_excess).is_less_equal(0.0)
 	assert_float(wrapf(view.rotation - view.desired_rotation(), -PI, PI)).is_equal_approx(0.0, 0.001)
 
 

@@ -99,10 +99,10 @@ func show_win(stars: int, stats: Dictionary) -> void:
 		star_landed.emit(i)
 
 
-func show_lose(sorted: int, total: int, can_continue: bool, bins: Array) -> void:
+func show_lose(sorted: int, total: int, can_continue: bool, bins: Array, reason := &"belt_full") -> void:
 	_open_result()
 	_result_box.add_child(InkTheme.caps_label("Level %s" % _level_label.text, Palette.TEXT_DIM))
-	_result_box.add_child(InkTheme.title(ResultFormat.lose_title(sorted, total)))
+	_result_box.add_child(InkTheme.title(ResultFormat.lose_title(sorted, total, reason)))
 	_result_box.add_child(InkTheme.body(ResultFormat.sorts_left(maxi(total - sorted, 0)), Palette.TEXT))
 	_result_box.add_child(_spacer(24))
 	var mini := MiniBins.new()

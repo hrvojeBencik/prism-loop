@@ -110,6 +110,9 @@ func load_level(index: int) -> void:
 	_sim.level_lost.connect(_on_level_lost)
 	_sim.near_miss.connect(_on_near_miss)
 	_sim.speed_step.connect(_on_speed_step)
+	_sim.item_unlocked.connect(func(_s: int, _i: ItemState) -> void:
+		Audio.play_unlock()
+		Haptics.play(&"unlock"))
 	_hud.show_level(_sim.data.number)
 	_belt_view.bind(_sim)
 	_free_counter.setup(_sim.data.slot_count)
@@ -119,12 +122,14 @@ func load_level(index: int) -> void:
 	for child in _bins_root.get_children():
 		child.queue_free()
 	_bins.clear()
-	var colors := _sim.data.colors
+	var colors: Array[int] = _sim.data.colors.duplicate()
+	if _sim.data.bomb_count > 0:
+		colors.append(ItemState.TRASH)
 	var spots := BinLayout.positions(colors.size(), BASE_SIZE.x / 2.0, BIN_Y, BIN_SPACING, BIN_SAG)
 	for i in colors.size():
 		var bin := BinView.new()
 		_bins_root.add_child(bin)
-		bin.setup(colors[i], _sim.data.bin_target)
+		bin.setup(colors[i], 0 if colors[i] == ItemState.TRASH else _sim.data.bin_target)
 		bin.position = spots[i]
 		_bins[colors[i]] = bin
 	_heartbeat = 0.0
@@ -153,6 +158,12 @@ func _process(delta: float) -> void:
 	if _paused:
 		return
 	_sim.step(delta)
+	for key in _sim.data.timed_bins:
+		var timed_color: int = key
+		var total: float = _sim.data.timed_bins[key]
+		if _bins.has(timed_color):
+			var timed_bin: BinView = _bins[timed_color]
+			timed_bin.set_time(_sim.time_left(timed_color), total)
 	if _tutorial.active:
 		_tutorial.update(delta / maxf(Engine.time_scale, 0.01))
 		if _tutorial.step == 2 and _tutorial.watched_slot >= 0:
@@ -247,8 +258,9 @@ func _on_item_sorted(slot: int, item: ItemState) -> void:
 	var bin: BinView = _bins[item.color]
 	var generation := _generation
 	var combo_step := _sim.combo_step()
-	_belt_view.add_trail(item.color, item.laps)
-	_hud.set_progress(_sim.sorted_count, _sim.total_items())
+	if item.color >= 0:
+		_belt_view.add_trail(item.color, item.laps)
+		_hud.set_progress(_sim.sorted_count, _sim.total_items())
 	if _sim.combo >= 2:
 		_combo_pops[_next_pop].pop("×%d" % _sim.combo, item.color, _prism_view.position - Vector2(0.0, PrismView.RIM + 40.0))
 		_next_pop = (_next_pop + 1) % _combo_pops.size()
@@ -265,6 +277,11 @@ func _on_item_landed(view: ItemView, bin: BinView, generation: int, combo_step: 
 	_belt_view.release(view)
 	bin.add_one()
 	_tutorial.on_sort_landed()
+	if bin.color_id == ItemState.TRASH:
+		Audio.play_bomb()
+		Haptics.play(&"bomb")
+		_juice.shake(4.0, 0.15)
+		return
 	_juice.sparks(bin.position + Vector2(0.0, -40.0), bin.color_id)
 	Audio.play_sort(bin.color_id, combo_step)
 	Haptics.play(&"sort", combo_step)
@@ -299,7 +316,8 @@ func _on_level_lost(reason: StringName) -> void:
 		var bins: Array = []
 		for color in _sim.data.colors:
 			bins.append({"color": color, "count": _sim.bin_counts[color], "target": _sim.data.bin_target})
-		_hud.show_lose(_sim.sorted_count, _sim.total_items(), not _sim.continue_used, bins)
+		var can_continue := not _sim.continue_used and reason == &"belt_full"
+		_hud.show_lose(_sim.sorted_count, _sim.total_items(), can_continue, bins, reason)
 
 
 func _center_vertically() -> void:
@@ -329,6 +347,8 @@ func _read_user_args() -> void:
 			screenshot_path = arg.trim_prefix("--screenshot=")
 		elif arg.begins_with("--screenshot-at="):
 			screenshot_at = float(arg.trim_prefix("--screenshot-at="))
+		elif arg == "--sampler":
+			_levels = [ModifierSampler.level()]
 		elif arg == "--reset-progress":
 			_progress.reset()
 		elif arg.begins_with("--quit-after="):
