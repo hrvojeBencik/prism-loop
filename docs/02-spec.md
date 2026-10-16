@@ -19,6 +19,8 @@ Status: approved, 2026-10-16
 - The prism sits at one fixed point on the belt.
 - The prism has one exit per colour in the level, plus a trash exit when the level has bombs.
 - One exit is active at a time.
+- The active exit is drawn solid. Inactive exits are drawn as faint arcs with their colour's shape inside.
+- A tick marks the exit the next tap makes active.
 - A tap rotates the prism one exit clockwise.
 - When an item reaches the prism and the active exit matches its colour, the item leaves the belt into that bin.
 - When the active exit does not match, the item passes the prism and continues around the belt.
@@ -35,6 +37,8 @@ Status: approved, 2026-10-16
 - Each bin has a target count defined per level, with a default of 6.
 - A bin that reaches its target is full and accepts no more items.
 - A full bin's exit is removed from the prism. The remaining exits share the ring evenly.
+- Bins sit in an arc under the prism. Each bin shows its count as "n/target".
+- A chute line joins the active exit to its bin.
 - The active exit after a removal is the next open exit clockwise.
 
 ### Feeder
@@ -64,11 +68,29 @@ Status: approved, 2026-10-16
 - Belt pressure is the number of occupied slots divided by total slots.
 
 ### Danger readout
-- Every empty slot shows a socket on the belt.
-- A counter in the centre of the loop shows the number of free slots, labelled "FREE SPACES".
-- A segmented bar under the counter shows one segment per slot, filled for free slots.
-- The counter and bar are white at 50% free or more, orange below 50% free and red at 2 free slots or fewer.
-- The heartbeat haptic plays every 1000 ms at 2 free slots or fewer.
+- Every empty slot shows a small socket dot on the belt.
+- A counter in the centre of the loop shows the number of free slots, labelled "FREE SPACES" ("FREE SPACE" at 1).
+- Danger never uses red or orange, because those are ball colours. See decision 014.
+- At 50% free or more the counter shows at 38% opacity.
+- Below 50% free the counter shows at full white.
+- At 2 free slots or fewer the counter throbs every 1000 ms, the belt edge glows white and the heartbeat haptic plays every 1000 ms.
+
+### Near miss
+- A near miss is an item passing the prism while 1 slot or fewer is free.
+- A near miss plays slow motion at 0.5x for 300 ms, shows "SO CLOSE" under the counter for 1000 ms and plays the heartbeat haptic.
+- Near misses do not repeat within 2000 ms.
+
+### Goal bar
+- The top bar shows sorted items out of total items as a thin bar and the text "sorted/total".
+
+### Faster marker
+- When the speed multiple first passes 1.1, 1.2, 1.3 and 1.4, a "FASTER" hairline streak runs once along the belt.
+
+### Light drawing
+- Each sorted item draws the path it travelled, from the feeder to the prism, as a thin glowing line in its colour.
+- Lines sit on a lane inside the belt and stay until the level ends.
+- Overlapping lines add up, so colours sorted often glow brighter.
+- The win screen shows the level's light drawing as its main image.
 
 ### Stars
 | Peak belt pressure during the level | Stars |
@@ -77,7 +99,9 @@ Status: approved, 2026-10-16
 | 50% to below 80% | 2 |
 | 80% or above | 1 |
 
-- The Win screen shows the closest call as the fewest free slots during the level.
+- The Win screen shows the best combo as its main stat, with the level time beside it.
+- The Lose screen title is "So close" when 75% or more of the items were sorted, otherwise "Belt full".
+- The Lose screen shows "n sorts from clear" and a small bar per bin.
 
 ### Continue
 - After a loss, the player can watch a rewarded ad once per level attempt.
@@ -88,6 +112,7 @@ Status: approved, 2026-10-16
 - Each consecutive correct sort increases the combo counter by 1.
 - An item that passes the prism resets the combo counter to 0.
 - The combo counter raises the pitch of the sort sound and the strength of the sort haptic, up to step 8.
+- From combo 2, "×n" pops above the prism in the colour of the sorted item.
 
 ### Level progression
 - The game has 60 levels in 4 worlds of 15 levels.
@@ -273,8 +298,8 @@ Status: approved, 2026-10-16
 | Level map | Choose a level, see streak and daily challenge | App launch, Win, Lose, Pause | Game, Settings, Streak popup |
 | Game | Play a level | Level map, Win "Next", First launch | Pause, Win, Lose |
 | Pause | Pause play; prototype level switcher | Game | Game, Level map, Settings |
-| Win | Show stars, closest call, best combo and time | Game | Game (next level), Level map, Streak popup |
-| Lose | Show sorted progress, offer retry or continue | Game | Game, Level map |
+| Win | Show the light drawing, stars, best combo and time | Game | Game (next level), Level map, Streak popup |
+| Lose | Show sorts left to clear and bin progress, offer retry or continue | Game | Game, Level map |
 | Settings | Change settings and skin | Level map, Pause | Previous screen |
 | Streak popup | Show streak gain or milestone | Win, Level map | Previous screen |
 
