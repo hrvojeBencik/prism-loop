@@ -35,7 +35,6 @@ var _heartbeat := 0.0
 var _paused := false
 var _autoplay := false
 var _bot_cooldown := 0.0
-var _progress := ProgressStore.new()
 var _tutorial := TutorialController.new()
 var _overlay: TutorialOverlay
 var _banner: Banner
@@ -77,7 +76,7 @@ func _ready() -> void:
 	_banner = Banner.new()
 	add_child(_banner)
 	_hud.replay_tutorial_pressed.connect(func() -> void:
-		_progress.reset()
+		Save.store.reset()
 		load_level(0))
 	_hud.restart_pressed.connect(func() -> void: load_level(_index))
 	_hud.prev_pressed.connect(func() -> void: load_level(_index - 1))
@@ -143,20 +142,20 @@ func load_level(index: int) -> void:
 	_hud.set_progress(0, _sim.total_items())
 	_update_chute()
 	_overlay.show_step(0)
-	if _index == 0 and not _progress.tutorial_done:
+	if _index == 0 and not Save.store.tutorial_done:
 		_tutorial = TutorialController.new()
 		_tutorial.step_changed.connect(_on_tutorial_step)
 		_tutorial.time_scale_requested.connect(func(s: float) -> void: Engine.time_scale = s)
 		_tutorial.finished.connect(func() -> void:
-			_progress.mark_tutorial_done()
+			Save.store.mark_tutorial_done()
 			_overlay.show_step(0))
 		_tutorial.start(_sim)
 	for banner in Banners.for_level(_levels, _index):
 		var id: String = banner["id"]
-		if not _progress.has_seen(id):
+		if not Save.store.has_seen(id):
 			var text: String = banner["text"]
 			_banner.show_text(text, InputZone.TOP_HUD + _hud.top_inset + 40.0)
-			_progress.mark_seen(id)
+			Save.store.mark_seen(id)
 			break
 
 
@@ -356,7 +355,7 @@ func _read_user_args() -> void:
 		elif arg == "--sampler":
 			_levels = [ModifierSampler.level()]
 		elif arg == "--reset-progress":
-			_progress.reset()
+			Save.store.reset()
 		elif arg.begins_with("--quit-after="):
 			_quit_later(float(arg.trim_prefix("--quit-after=")))
 	if screenshot_path != "":

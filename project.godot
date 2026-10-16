@@ -19,6 +19,7 @@ config/icon="res://icon.png"
 
 Haptics="*res://autoload/haptics.gd"
 Audio="*res://autoload/audio.gd"
+Save="*res://autoload/save.gd"
 
 [display]
 
