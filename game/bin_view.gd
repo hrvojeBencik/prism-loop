@@ -3,15 +3,16 @@ extends Node2D
 ## A colour bin in Minimal Ink: hairline outline, wobbling liquid, shape marker below.
 ## Redraws only while the liquid is moving.
 
-const SIZE := Vector2(160, 248)
+const SIZE := Vector2(200, 300)
 const INSET := 16.0
 const RADIUS := 24
 const LINE := 4
 const WAVE_SEGMENTS := 16
 const WAVE_PX := 9.0
 const MIN_LIQUID_PX := 2.0
-const MARKER_RADIUS := 14.0
-const MARKER_GAP := 48.0
+const SHAPE_RADIUS := 18.0
+const SHAPE_TOP := 40.0
+const COUNT_GAP := 56.0
 
 var color_id := 0
 var target := 6
@@ -49,6 +50,7 @@ func is_full() -> bool:
 ## Fill rises over 250 ms; the surface wobbles for 400 ms.
 func add_one() -> void:
 	count = mini(count + 1, target)
+	queue_redraw()
 	_wobble = 1.0
 	if _fill_tween and _fill_tween.is_valid():
 		_fill_tween.kill()
@@ -100,7 +102,9 @@ func _draw() -> void:
 	if not liquid.is_empty():
 		var color := Palette.glow(color_id, 1.25) if is_full() else Palette.item_color(color_id)
 		draw_colored_polygon(liquid, color)
-	var marker := PackedVector2Array()
-	for p in Palette.shape_points(Palette.shape_for(color_id), MARKER_RADIUS):
-		marker.append(p + Vector2(0.0, SIZE.y / 2.0 + MARKER_GAP))
-	draw_colored_polygon(marker, Palette.item_color(color_id))
+	var shape := PackedVector2Array()
+	for p in Palette.shape_points(Palette.shape_for(color_id), SHAPE_RADIUS):
+		shape.append(p + Vector2(0.0, -SIZE.y / 2.0 + SHAPE_TOP))
+	draw_colored_polygon(shape, Color(Palette.item_color(color_id), 0.35))
+	draw_string(InkTheme.SEMIBOLD, Vector2(-SIZE.x / 2.0, SIZE.y / 2.0 + COUNT_GAP), "%d/%d" % [count, target],
+		HORIZONTAL_ALIGNMENT_CENTER, SIZE.x, InkTheme.SIZE_LABEL, Palette.TEXT_DIM)

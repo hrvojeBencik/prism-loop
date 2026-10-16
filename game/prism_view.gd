@@ -11,6 +11,8 @@ const LINE := 4.0
 ## 8 degrees in radians.
 const OVERSHOOT := 0.13962634
 const CLOSE_S := 0.2
+const SHAPE_RADIUS := 12.0
+const TICK := 18.0
 
 var exits: Array[int] = []
 var active_index := 0
@@ -110,19 +112,33 @@ func _draw() -> void:
 		return
 	draw_arc(Vector2.ZERO, RIM, 0.0, TAU, 96, Palette.LINE, LINE, true)
 	var centers := PrismLayout.centers(_weights)
+	var closed: Array[bool] = []
+	for i in exits.size():
+		closed.append(_closed.has(i))
 	for i in exits.size():
 		var half := PrismLayout.half_span(_weights, i)
 		var from_angle := centers[i] - half + GAP
 		var to_angle := centers[i] + half - GAP
 		if to_angle <= from_angle:
 			continue
-		var points := _ring_segment(from_angle, to_angle)
+		var base := Palette.item_color(exits[i])
 		if i == active_index:
-			draw_colored_polygon(points, Palette.glow(exits[i], 1.6))
-		else:
-			var outline := points.duplicate()
-			outline.append(points[0])
-			draw_polyline(outline, Color(Palette.item_color(exits[i]), 0.6), LINE, true)
+			draw_colored_polygon(_ring_segment(from_angle, to_angle), Palette.glow(exits[i], 1.6))
+			continue
+		# Inactive exits: one faint arc plus the colour's shape, so the active one reads at a glance.
+		var mid := (OUTER + INNER) / 2.0
+		draw_arc(Vector2.ZERO, mid, from_angle, to_angle, 24, Color(base, 0.4), LINE, true)
+		var at := Vector2(cos(centers[i]), sin(centers[i])) * mid
+		var shape := PackedVector2Array()
+		for p in Palette.shape_points(Palette.shape_for(exits[i]), SHAPE_RADIUS):
+			shape.append(p.rotated(-rotation) + at)
+		draw_colored_polygon(shape, Color(base, 0.6))
+	var next := PrismLayout.next_open(active_index, closed)
+	if next >= 0:
+		var dir := Vector2(cos(centers[next]), sin(centers[next]))
+		var tip := dir * (RIM + 6.0)
+		var side := Vector2(-dir.y, dir.x) * TICK * 0.5
+		draw_colored_polygon(PackedVector2Array([tip, tip + dir * TICK + side, tip + dir * TICK - side]), Color(Palette.TEXT, 0.7))
 	if _combo > 1:
 		draw_arc(Vector2.ZERO, RIM + 16.0, 0.0, TAU, 96, Color(1, 1, 1, 0.05 * _combo), 6.0, true)
 

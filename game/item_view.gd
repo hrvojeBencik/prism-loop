@@ -2,7 +2,7 @@ class_name ItemView
 extends Node2D
 ## One item's visuals. Pooled by BeltView.
 
-const RADIUS := 34.0
+const RADIUS := 40.0
 
 var color_id := 0
 
@@ -43,8 +43,5 @@ func wobble() -> void:
 
 
 func _draw() -> void:
-	var base := Palette.item_color(color_id)
-	for i in 2:
-		draw_circle(Vector2.ZERO, RADIUS * (1.6 - i * 0.25), Color(base, 0.08))
-	var points := Palette.shape_points(Palette.shape_for(color_id), RADIUS)
-	draw_colored_polygon(points, Palette.glow(color_id, 1.3))
+	# Glow comes from the HDR colour alone; no filled halo.
+	draw_colored_polygon(Palette.shape_points(Palette.shape_for(color_id), RADIUS), Palette.glow(color_id, 1.3))

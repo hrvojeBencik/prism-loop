@@ -4,7 +4,8 @@ extends Node2D
 ## --quit-after=<seconds>.
 
 const BASE_SIZE := Vector2(1080, 1920)
-const BIN_Y := 1650.0
+const BIN_Y := 1640.0
+const BIN_SAG := 40.0
 const BIN_SPACING := 236.0
 const FLIGHT_S := 0.18
 const BOT_TAP_INTERVAL := 0.12
@@ -104,12 +105,12 @@ func load_level(index: int) -> void:
 		child.queue_free()
 	_bins.clear()
 	var colors := _sim.data.colors
-	var start_x := BASE_SIZE.x / 2.0 - BIN_SPACING * (colors.size() - 1) / 2.0
+	var spots := BinLayout.positions(colors.size(), BASE_SIZE.x / 2.0, BIN_Y, BIN_SPACING, BIN_SAG)
 	for i in colors.size():
 		var bin := BinView.new()
 		_bins_root.add_child(bin)
 		bin.setup(colors[i], _sim.data.bin_target)
-		bin.position = Vector2(start_x + BIN_SPACING * i, BIN_Y)
+		bin.position = spots[i]
 		_bins[colors[i]] = bin
 	_heartbeat = 0.0
 	_on_pressure_changed(0.0)
