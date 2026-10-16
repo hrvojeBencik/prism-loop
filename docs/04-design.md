@@ -16,14 +16,14 @@ See decision 010.
 | Empty socket and inactive segment | #2C2C30 |
 | Text secondary | #8E8E93 |
 | Text primary and primary button | #F5F5F7 |
-| Warning (below 50% free) | #FF9F0A |
-| Danger (2 free slots or fewer) | #FF375F |
+| Danger glow (2 free slots or fewer) | #F5F5F7 at 35% |
 | Item colour 0, circle | #FF375F |
 | Item colour 1, triangle | #FFD60A |
 | Item colour 2, square | #30D158 |
 | Item colour 3, hexagon | #0A84FF |
 
-Glow uses HDR copies of the item colours. Nothing else glows.
+Glow uses HDR copies of the item colours, and white for danger. Nothing else glows.
+Red and orange never signal danger, because they are ball colours (decision 014).
 
 ### Typography
 - Family: Inter, bundled in the build.
@@ -51,11 +51,18 @@ Glow uses HDR copies of the item colours. Nothing else glows.
 | Component | Variants | Used on |
 |---|---|---|
 | BeltItem | 4 colours | Game |
-| Socket | Empty | Game |
+| Socket | Small dot, 10 px | Game |
 | Prism | 1 to 4 open exits | Game |
-| Bin | 4 colours, filling, full | Game |
-| FreeCounter | Normal, warning, danger | Game |
-| SegmentBar | One segment per slot | Game |
+| Bin | 4 colours, filling, full; 30% larger, in an arc, with "n/target" | Game |
+| FreeCounter | Calm (38% opacity), warning (white), danger (white, throbbing) | Game |
+| GoalBar | Sorted out of total | Game |
+| ComboPop | ×2 and up, in the sorted colour | Game |
+| Chute | Active exit colour | Game |
+| NextTick | One per prism | Game |
+| LightTrail | 4 colours | Game, Win |
+| FasterStreak | 4 thresholds | Game |
+| NearMissLabel | "SO CLOSE" | Game |
+| MiniBins | One bar per bin | Lose |
 | PillButton | Primary filled, secondary outline, text | Win, Lose, Pause sheet |
 | StarRow | 0 to 3 earned | Win |
 | StatRow | Label and value | Win |
@@ -79,7 +86,13 @@ Glow uses HDR copies of the item colours. Nothing else glows.
 | Item pass | Gentle wobble | 150 ms |
 | Socket appears or disappears | Fade | 120 ms |
 | Free counter change | Number scales from 1.15 to 1.0 | 160 ms |
-| Danger state | Belt pulse and heartbeat | 1000 ms loop |
+| Danger throb | Counter scales 1.0 → 1.08 → 1.0 with the heartbeat | 1000 ms loop |
+| Combo pop | Rises 40 px, scales 0.6 → 1.0, fades | 600 ms |
+| Faster streak | A short white segment runs once around the belt | 600 ms |
+| Near miss | Slow motion at 0.5x, "SO CLOSE" fades | 300 ms, label 1000 ms |
+| Light trail | New trail fades in | 200 ms |
+| Star fill | Outline fills with a colour sweep | 250 ms each |
+| Danger state | White belt glow pulse and heartbeat | 1000 ms loop |
 | Level win | Slow motion at 0.3x on the last sort | 600 ms |
 | Win stars | Each star lands with a glow and a screen shake of 6 px | 250 ms each |
 | Result screen | Fade in, content rises 24 px | 300 ms |
