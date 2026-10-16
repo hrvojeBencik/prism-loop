@@ -5,7 +5,8 @@ extends RefCounted
 
 const PATH := "user://save.json"
 const LEGACY_PATH := "user://progress.cfg"
-const VERSION := 1
+const VERSION := 2
+const DEFAULT_SETTINGS := {"haptics": true, "sound": true, "reminder": true, "skin_id": "ink"}
 
 var path: String
 var legacy_path: String
@@ -14,6 +15,10 @@ var highest_unlocked := 1
 var stars := {}
 var tutorial_done := false
 var seen_banners: Array[String] = []
+var streak := StreakModel.new()
+var settings := DEFAULT_SETTINGS.duplicate()
+var unlocked_skins: Array[String] = ["ink"]
+var daily_done_date := ""
 
 
 func _init(p_path := PATH, p_legacy_path := LEGACY_PATH) -> void:
@@ -68,11 +73,43 @@ func mark_seen(id: String) -> void:
 		write()
 
 
+## Records a streak win for `today`; on a milestone the result gains `skin` (the unlocked skin id).
+func record_streak_win(today: String) -> Dictionary:
+	var result := streak.record_win(today)
+	result["skin"] = ""
+	var milestone: int = result["milestone"]
+	if milestone > 0:
+		var skin := Skins.for_milestone(milestone)
+		if skin != "" and not unlocked_skins.has(skin):
+			unlocked_skins.append(skin)
+			result["skin"] = skin
+	write()
+	return result
+
+
+func set_setting(key: String, value: Variant) -> void:
+	settings[key] = value
+	write()
+
+
+func daily_unlocked() -> bool:
+	return best_stars(5) > 0
+
+
+func mark_daily_done(today: String) -> void:
+	daily_done_date = today
+	write()
+
+
 func reset() -> void:
 	highest_unlocked = 1
 	stars = {}
 	tutorial_done = false
 	seen_banners.clear()
+	streak = StreakModel.new()
+	settings = DEFAULT_SETTINGS.duplicate()
+	unlocked_skins.assign(["ink"])
+	daily_done_date = ""
 	write()
 
 
@@ -86,6 +123,10 @@ func write() -> void:
 		"stars": stars_out,
 		"tutorial_done": tutorial_done,
 		"seen_banners": seen_banners,
+		"streak": streak.to_dict(),
+		"settings": settings,
+		"unlocked_skins": unlocked_skins,
+		"daily_done_date": daily_done_date,
 	})
 	var tmp := path + ".tmp"
 	var file := FileAccess.open(tmp, FileAccess.WRITE)
@@ -133,6 +174,25 @@ func _read(file_path: String) -> bool:
 	var seen_list: Array = seen
 	for id in seen_list:
 		seen_banners.append(str(id))
+	var streak_in: Variant = data.get("streak", {})
+	streak = StreakModel.new()
+	if streak_in is Dictionary:
+		streak.from_dict(streak_in)
+	settings = DEFAULT_SETTINGS.duplicate()
+	var settings_in: Variant = data.get("settings", {})
+	if settings_in is Dictionary:
+		var given: Dictionary = settings_in
+		for key: String in DEFAULT_SETTINGS:
+			if given.has(key) and typeof(given[key]) == typeof(DEFAULT_SETTINGS[key]):
+				settings[key] = given[key]
+	unlocked_skins.assign(["ink"])
+	var skins_in: Variant = data.get("unlocked_skins", [])
+	if skins_in is Array:
+		var skins_list: Array = skins_in
+		for id in skins_list:
+			if not unlocked_skins.has(str(id)):
+				unlocked_skins.append(str(id))
+	daily_done_date = str(data.get("daily_done_date", ""))
 	return true
 
 

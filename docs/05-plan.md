@@ -2,7 +2,7 @@
 
 Generated from tasks.yaml on 2026-10-16. Do not edit; edit tasks.yaml.
 
-Overall: 34/39 tasks done (87%).
+Overall: 38/44 tasks done (86%).
 
 ## M1: Validate game feel with a playable prototype on iPhone and Android (done)
 Progress: 12/12 tasks (100%). Target: 2026-10-23. Done: 2026-10-16.
@@ -63,12 +63,23 @@ Progress: 7/8 tasks (88%). Target: 2026-10-19.
 | T034 | Play the catalog levels, save wins and navigate from the map | done | 2 |  | 2026-10-16 |
 | T035 | Install M4 on devices and playtest the 60 levels | todo | 2 |  |  |
 
-## M5: Bring players back daily with a streak, daily challenge and skins (planned)
-Progress: 0/4 tasks (0%). Target: 2026-10-22.
+## M5: Bring players back daily with a streak, daily challenge and skins (active)
+Progress: 4/4 tasks (100%). Target: 2026-10-22.
 
 | Id | Task | Status | Est. h | Due | Done |
 |---|---|---|---|---|---|
-| T036 | Add the daily streak rules with freezes and milestones | todo | 2 |  |  |
-| T037 | Save streak and settings; add the daily challenge, reminder rule and skins | todo | 3 |  |  |
-| T038 | Add the Settings sheet and apply skins and settings | todo | 3 |  |  |
-| T039 | Show the streak on the win screen and map; play the daily challenge | todo | 3 |  |  |
+| T036 | Add the daily streak rules with freezes and milestones | done | 2 |  | 2026-10-16 |
+| T037 | Save streak and settings; add the daily challenge, reminder rule and skins | done | 3 |  | 2026-10-16 |
+| T038 | Add the Settings sheet and apply skins and settings | done | 3 |  | 2026-10-16 |
+| T039 | Show the streak on the win screen and map; play the daily challenge | done | 3 |  | 2026-10-16 |
+
+## M6: Earn from ads and the Remove ads purchase, and measure play (planned)
+Progress: 0/5 tasks (0%). Target: 2026-10-27.
+
+| Id | Task | Status | Est. h | Due | Done |
+|---|---|---|---|---|---|
+| T040 | Add interstitial rules and an Ads facade with a fake backend | todo | 2 |  |  |
+| T041 | Add the Remove ads purchase and Restore purchases | todo | 2 |  |  |
+| T042 | Send analytics events for levels, ads, purchases and the streak | todo | 1 |  |  |
+| T043 | Show interstitials, the rewarded continue and the rewarded streak freeze | todo | 3 |  |  |
+| T044 | Add AdMob on Android with Google test ad ids | todo | 4 |  |  |

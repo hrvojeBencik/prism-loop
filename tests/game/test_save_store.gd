@@ -98,3 +98,38 @@ func test_bad_values_are_skipped_without_partial_state() -> void:
 	assert_int(store.total_stars()).is_equal(2)
 	assert_int(store.best_stars(2)).is_equal(2)
 	assert_bool(store.tutorial_done).is_true()
+
+
+func test_version_one_save_upgrades() -> void:
+	var file := FileAccess.open(PATH, FileAccess.WRITE)
+	file.store_string(JSON.stringify({"version": 1, "highest_unlocked": 4, "stars": {"1": 3}, "tutorial_done": true, "seen_banners": []}))
+	file.close()
+	var store := _store()
+	assert_int(store.highest_unlocked).is_equal(4)
+	assert_int(store.streak.count).is_equal(0)
+	assert_bool(store.settings["haptics"]).is_true()
+	assert_str(store.settings["skin_id"]).is_equal("ink")
+	assert_array(store.unlocked_skins).contains_exactly(["ink"])
+
+
+func test_streak_milestone_unlocks_a_skin_and_persists() -> void:
+	var store := _store()
+	store.record_streak_win("2026-10-13")
+	store.record_streak_win("2026-10-14")
+	var r := store.record_streak_win("2026-10-15")
+	assert_str(r["skin"]).is_equal("ember")
+	var again := _store()
+	assert_int(again.streak.count).is_equal(3)
+	assert_bool(again.unlocked_skins.has("ember")).is_true()
+
+
+func test_settings_and_daily_persist() -> void:
+	var store := _store()
+	store.set_setting("sound", false)
+	store.mark_daily_done("2026-10-16")
+	var again := _store()
+	assert_bool(again.settings["sound"]).is_false()
+	assert_str(again.daily_done_date).is_equal("2026-10-16")
+	assert_bool(again.daily_unlocked()).is_false()
+	again.record_win(5, 1)
+	assert_bool(again.daily_unlocked()).is_true()

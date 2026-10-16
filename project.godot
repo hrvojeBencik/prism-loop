@@ -19,6 +19,8 @@ config/icon="res://icon.png"
 
 Haptics="*res://autoload/haptics.gd"
 Audio="*res://autoload/audio.gd"
+Clock="*res://autoload/clock.gd"
+Notifications="*res://autoload/notifications.gd"
 Save="*res://autoload/save.gd"
 Router="*res://autoload/router.gd"
 

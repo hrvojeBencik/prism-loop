@@ -8,9 +8,9 @@ Status: approved, 2026-10-16
 | Engine | Godot, Mobile renderer, 2D | 4.7.2 |
 | Language | GDScript with static types | 4.7.2 |
 | Tests | gdUnit4, run through headless Godot | Latest release compatible with 4.7 |
-| Analytics | GameAnalytics Godot SDK | Chosen by 2026-11-15, see Open questions |
-| Ads | AdMob through a Godot plugin | Chosen by 2026-11-15, see Open questions |
-| Purchases | Google Play Billing and StoreKit through Godot plugins | Chosen by 2026-11-15, see Open questions |
+| Analytics | GameAnalytics Godot SDK 3.0.1 | Decision 024 |
+| Ads | AdMob through Poing Studios godot-admob-plugin v5 | Decision 024 |
+| Purchases | Google Play Billing and StoreKit through OpenIAP godot-iap | Decision 024 |
 | Notifications | Local notifications through a Godot plugin | Chosen by 2026-11-15, see Open questions |
 | Editor tooling | godot-mcp server, gdscript-toolkit plugin | Installed 2026-10-16 |
 
@@ -120,8 +120,5 @@ Tests run with headless Godot through the gdUnit4 command-line script.
 The gdunit4-test-runner binary is not used because it does not support macOS.
 
 ## Open questions
-- Which GameAnalytics Godot SDK version supports Godot 4.7? Owner: Claude. Decide by: 2026-11-15.
-- Which Godot AdMob plugin and version is used? Owner: Claude. Decide by: 2026-11-15.
-- Which Godot billing plugins are used for iOS and Android? Owner: Claude. Decide by: 2026-11-15.
 - Which Godot local notification plugin is used? Owner: Claude. Decide by: 2026-11-15.
 - Does Input.vibrate_handheld feel crisp enough on iPhone, or is a native Core Haptics plugin needed? Owner: Hrvoje. Decide by: 2026-10-23.

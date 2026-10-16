@@ -74,3 +74,27 @@ func test_last_level_win_offers_the_map_instead_of_next() -> void:
 				button.pressed.emit()
 	assert_bool(texts.has("Next level")).is_false()
 	assert_int(maps[0]).is_equal(1)
+
+
+func test_win_shows_the_streak_and_a_new_skin() -> void:
+	var hud := _hud()
+	hud.show_win(3, {"best_combo": 9, "time_s": 72.0, "trails": [], "bounds": Rect2(),
+		"streak": {"count": 3, "increased": true, "skin": "ember"}})
+	var texts: Array[String] = []
+	for label: Label in hud.find_children("*", "Label", true, false):
+		texts.append(label.text.to_upper())
+	assert_bool(texts.has("3-DAY STREAK · NEW PRISM: EMBER")).is_true()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_float(hud.result_content_height()).is_less_equal(Hud.RESULT_HEIGHT)
+
+
+func test_daily_challenge_is_named_on_the_win_screen() -> void:
+	var hud := _hud()
+	hud.show_level(0)
+	hud.show_win(2, {"best_combo": 9, "time_s": 72.0, "trails": [], "bounds": Rect2()})
+	var texts: Array[String] = []
+	for label: Label in hud.find_children("*", "Label", true, false):
+		texts.append(label.text.to_upper())
+	assert_bool(texts.has("DAILY CHALLENGE")).is_true()
+	assert_bool(texts.has("LEVEL 00")).is_false()

@@ -9,6 +9,7 @@ signal next_pressed
 signal continue_pressed
 signal replay_tutorial_pressed
 signal map_pressed
+signal settings_pressed
 signal paused_changed(paused: bool)
 signal star_landed(index: int)
 
@@ -60,7 +61,8 @@ func _ready() -> void:
 
 
 func show_level(number: int) -> void:
-	_level_label.text = "%02d" % number
+	# Level 0 is the daily challenge.
+	_level_label.text = "Daily" if number == 0 else "%02d" % number
 	hide_overlay()
 
 
@@ -70,7 +72,7 @@ func show_win(stars: int, stats: Dictionary) -> void:
 	var seconds: float = stats["time_s"]
 	var trails: Array = stats["trails"]
 	var bounds: Rect2 = stats["bounds"]
-	_result_box.add_child(InkTheme.caps_label("Level %s" % _level_label.text, Palette.TEXT_DIM))
+	_result_box.add_child(InkTheme.caps_label(_result_heading(), Palette.TEXT_DIM))
 	_result_box.add_child(InkTheme.title("Cleared"))
 	var drawing := LightDrawing.new()
 	drawing.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -87,7 +89,18 @@ func show_win(stars: int, stats: Dictionary) -> void:
 	var caption := InkTheme.caps_label("Best combo · %s" % ResultFormat.time(seconds), Palette.TEXT_DIM)
 	caption.add_theme_font_override("font", InkTheme.spaced(InkTheme.SEMIBOLD, STAT_SPACING))
 	_result_box.add_child(caption)
-	_result_box.add_child(_spacer(32))
+	var streak: Dictionary = stats.get("streak", {})
+	if not streak.is_empty():
+		var count: int = streak["count"]
+		var increased: bool = streak["increased"]
+		var skin: String = streak["skin"]
+		if skin == "":
+			_result_box.add_child(InkTheme.caps_label("%d-day streak" % count, Palette.TEXT if increased else Palette.TEXT_DIM))
+		else:
+			# Plain text, not spaced capitals, so the longer line fits the screen width.
+			var skin_name: String = Skins.get_skin(skin)["name"]
+			_result_box.add_child(InkTheme.body("%d-day streak · New prism: %s" % [count, skin_name], Palette.item_color(1)))
+	_result_box.add_child(_spacer(24))
 	if bool(stats.get("last", false)):
 		_result_box.add_child(_button("Level map", &"", map_pressed))
 	else:
@@ -105,7 +118,7 @@ func show_win(stars: int, stats: Dictionary) -> void:
 
 func show_lose(sorted: int, total: int, can_continue: bool, bins: Array, reason := &"belt_full") -> void:
 	_open_result()
-	_result_box.add_child(InkTheme.caps_label("Level %s" % _level_label.text, Palette.TEXT_DIM))
+	_result_box.add_child(InkTheme.caps_label(_result_heading(), Palette.TEXT_DIM))
 	_result_box.add_child(InkTheme.title(ResultFormat.lose_title(sorted, total, reason)))
 	_result_box.add_child(InkTheme.body(ResultFormat.sorts_left(maxi(total - sorted, 0)), Palette.TEXT))
 	_result_box.add_child(_spacer(24))
@@ -156,6 +169,8 @@ func sheet_action(action: StringName) -> void:
 			replay_tutorial_pressed.emit()
 		&"map":
 			map_pressed.emit()
+		&"settings":
+			settings_pressed.emit()
 
 
 func _process(delta: float) -> void:
@@ -221,6 +236,7 @@ func _build_sheet() -> void:
 	box.add_child(_sheet_button("Resume", &"", &"resume"))
 	box.add_child(_sheet_button("Restart", &"OutlineButton", &"restart"))
 	box.add_child(_sheet_button("Level map", &"TextButton", &"map"))
+	box.add_child(_sheet_button("Settings", &"TextButton", &"settings"))
 	if OS.is_debug_build():
 		box.add_child(_sheet_button("Previous level", &"TextButton", &"prev"))
 		box.add_child(_sheet_button("Next level", &"TextButton", &"next"))
@@ -314,3 +330,7 @@ static func _anchor(control: Control, anchor: Vector2, rect: Rect2) -> void:
 
 func result_content_height() -> float:
 	return _result_box.get_combined_minimum_size().y
+
+
+func _result_heading() -> String:
+	return "Daily challenge" if _level_label.text == "Daily" else "Level %s" % _level_label.text

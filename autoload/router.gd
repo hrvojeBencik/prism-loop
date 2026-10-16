@@ -32,6 +32,11 @@ func go_to_level(index: int) -> void:
 	_change(LEVEL)
 
 
+## The level scene plays today's daily challenge when level_index is -1.
+func go_to_daily() -> void:
+	go_to_level(-1)
+
+
 func go_to_map() -> void:
 	if _busy:
 		return

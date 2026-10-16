@@ -29,3 +29,8 @@ func test_no_current_level_once_every_level_is_won() -> void:
 	assert_int(MapLayout.current_level(5, 60)).is_equal(5)
 	assert_int(MapLayout.current_level(60, 60)).is_equal(60)
 	assert_int(MapLayout.current_level(61, 60)).is_equal(0)
+
+
+func test_top_level_clears_the_header_bar() -> void:
+	var top := MapLayout.node_position(60, 60, 1080.0).y - LevelNode.RADIUS
+	assert_float(top).is_greater_equal(MapLayout.BAR_HEIGHT + 20.0)
