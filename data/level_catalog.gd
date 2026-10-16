@@ -17,6 +17,8 @@ const SPEED_BANDS := [
 	[46, 60, 1.8, 2.6],
 ]
 const TUTORIAL_SPEED := 1.6
+## Four-colour levels run at this share of their band speed: more exits mean more taps per ball.
+const FOUR_COLOR_SPEED := 0.85
 
 
 static func world_of(number: int) -> int:
@@ -95,6 +97,14 @@ static func make(number: int, belt_speed: float, feed_interval: float) -> LevelD
 
 ## Designed belt speed in slots per second for `number`.
 static func belt_speed(number: int) -> float:
+	var speed := band_speed(number)
+	if number > 1 and int(entry(number)["colors"]) >= 4:
+		speed *= FOUR_COLOR_SPEED
+	return speed
+
+
+## Speed from the saw-tooth band alone, before the four-colour slow-down.
+static func band_speed(number: int) -> float:
 	for band: Array in SPEED_BANDS:
 		var first: int = band[0]
 		var last: int = band[1]

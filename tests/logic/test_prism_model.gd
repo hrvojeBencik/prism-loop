@@ -82,3 +82,13 @@ func test_steps_to_takes_the_short_way() -> void:
 	# Clockwise 0 → 1 → 2 is 2 taps; counter-clockwise skips full 3, so 2 is 1 tap away.
 	assert_int(prism.steps_to(2)).is_equal(-1)
 	assert_int(prism.steps_to(3)).is_equal(0)
+
+
+func test_select_makes_an_open_colour_active() -> void:
+	var prism := PrismModel.new([0, 1, 2, 3])
+	assert_bool(prism.select(2)).is_true()
+	assert_int(prism.active_color()).is_equal(2)
+	prism.mark_full(3)
+	assert_bool(prism.select(3)).is_false()
+	assert_bool(prism.select(7)).is_false()
+	assert_int(prism.active_color()).is_equal(2)

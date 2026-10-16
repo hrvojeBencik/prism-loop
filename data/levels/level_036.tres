@@ -24,5 +24,5 @@ prisms = Array[ExtResource("1_7iq4q")]([SubResource("Resource_r1g74")])
 rng_seed = 1036
 mystery_share = 0.2
 target_stars = 2.6
-measured_stars = 2.0
+measured_stars = 2.5
 measured_win_rate = 1.0

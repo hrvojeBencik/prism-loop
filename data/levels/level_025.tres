@@ -24,5 +24,5 @@ prisms = Array[ExtResource("1_cxejf")]([SubResource("Resource_flxhp")])
 rng_seed = 1025
 locked_share = 0.28500000000000003
 target_stars = 1.9300000000000002
-measured_stars = 1.925
+measured_stars = 2.25
 measured_win_rate = 1.0

@@ -22,5 +22,5 @@ feed_interval = 0.4
 prisms = Array[ExtResource("1_bmlsk")]([SubResource("Resource_alnun")])
 rng_seed = 1008
 target_stars = 2.2399999999999998
-measured_stars = 2.0
+measured_stars = 2.575
 measured_win_rate = 1.0

@@ -28,6 +28,8 @@ const BRAKE_RATE := 0.4
 const NEAR_MISS_COOLDOWN := 2.0
 const SPEED_STEPS := [1.1, 1.2, 1.3, 1.4]
 const MYSTERY_REVEAL_SHARE := 0.25
+## Taps are ignored this long after a bin fills, while its exit leaves the ring (decision 026).
+const FILL_TAP_GUARD_S := 0.2
 
 var data: LevelData
 var belt: BeltModel
@@ -36,6 +38,8 @@ var feeder: FeederModel
 var state := State.PLAYING
 var bin_counts := {}
 var peak_pressure := 0.0
+## Balls that reached the prism and went past it. Locked first passes and debris do not count.
+var misses := 0
 var combo := 0
 var prism_point: float
 ## Pressure ramp: belt speed multiple, raised by every correct sort.
@@ -54,6 +58,7 @@ var last_turn := 1
 var brake := 1.0
 
 var _last_near_miss := -INF
+var _last_fill := -INF
 var _speed_steps_passed := 0
 
 var _feeder_point: float
@@ -78,7 +83,7 @@ func _init(p_data: LevelData) -> void:
 
 
 func tap(direction := 1) -> void:
-	if state != State.PLAYING:
+	if state != State.PLAYING or elapsed - _last_fill < FILL_TAP_GUARD_S:
 		return
 	last_turn = direction
 	prism.rotate(direction)
@@ -153,10 +158,11 @@ func step(delta: float) -> void:
 		belt.offset -= data.slot_count
 
 
-static func stars_for_peak(peak: float) -> int:
-	if peak < 0.5:
+## Stars from misses (decision 025): at most 1 miss is 3 stars, up to a quarter of the balls is 2.
+static func stars_for_misses(miss_count: int, items: int) -> int:
+	if miss_count <= 1:
 		return 3
-	if peak < 0.8:
+	if miss_count <= items / 4:
 		return 2
 	return 1
 
@@ -176,6 +182,7 @@ func _on_slot_at_prism(slot: int) -> void:
 			combo = 0
 			combo_changed.emit(0)
 		item.laps += 1
+		misses += 1
 		item_passed.emit(slot, item)
 		if free_slots() <= NEAR_MISS_FREE and elapsed - _last_near_miss >= NEAR_MISS_COOLDOWN:
 			_last_near_miss = elapsed
@@ -201,13 +208,27 @@ func _on_slot_at_prism(slot: int) -> void:
 	if bin_counts[item.color] >= data.bin_target:
 		var active_before := prism.active_index
 		prism.mark_full(item.color)
+		_last_fill = elapsed
+		_turn_to_next_ball()
 		bin_filled.emit(item.color)
 		if prism.active_index != active_before:
-			last_turn = 1
 			prism_rotated.emit(prism.active_index)
 		if _all_bins_full():
 			state = State.WON
-			level_won.emit(stars_for_peak(peak_pressure))
+			level_won.emit(stars_for_misses(misses, total_items()))
+
+
+## After a bin fills, the prism turns to the next ball's colour, so no tap is needed (decision 026).
+## Without a ball the player can act on, mark_full's clockwise hand-over stands.
+func _turn_to_next_ball() -> void:
+	last_turn = 1
+	var slot := next_actionable_slot()
+	if slot < 0:
+		return
+	var color := belt.get_item(slot).color
+	var steps := prism.steps_to(color)
+	if prism.select(color) and steps != 0:
+		last_turn = signi(steps)
 
 
 func _on_slot_at_feeder(slot: int) -> void:

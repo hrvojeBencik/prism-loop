@@ -55,7 +55,7 @@ func test_full_bin_emits_and_wins_when_all_full() -> void:
 	_record(sim)
 	TestLevels.run(sim, 5.0)
 	assert_array(_named("bin_filled")).contains_exactly([["bin_filled", 0]])
-	# Peak pressure was 1 of 8 slots, below 50%.
+	# No misses.
 	assert_array(_named("won")).contains_exactly([["won", 3]])
 	assert_int(sim.state).is_equal(GameSim.State.WON)
 
@@ -117,13 +117,52 @@ func test_combo_step_caps_at_eight() -> void:
 	assert_int(sim.combo_step()).is_equal(8)
 
 
-func test_stars_for_peak() -> void:
-	assert_int(GameSim.stars_for_peak(0.0)).is_equal(3)
-	assert_int(GameSim.stars_for_peak(0.49)).is_equal(3)
-	assert_int(GameSim.stars_for_peak(0.5)).is_equal(2)
-	assert_int(GameSim.stars_for_peak(0.79)).is_equal(2)
-	assert_int(GameSim.stars_for_peak(0.8)).is_equal(1)
-	assert_int(GameSim.stars_for_peak(1.0)).is_equal(1)
+func test_stars_for_misses() -> void:
+	assert_int(GameSim.stars_for_misses(0, 24)).is_equal(3)
+	assert_int(GameSim.stars_for_misses(1, 24)).is_equal(3)
+	assert_int(GameSim.stars_for_misses(2, 24)).is_equal(2)
+	assert_int(GameSim.stars_for_misses(6, 24)).is_equal(2)
+	assert_int(GameSim.stars_for_misses(7, 24)).is_equal(1)
+
+
+func test_perfect_run_on_a_crowded_belt_earns_three_stars() -> void:
+	# Fast feed: the belt is more than half full, but every ball is sorted on its first pass.
+	var sim := GameSim.new(TestLevels.make([0], 8, 6, [0, 0, 0, 0, 0, 0], 0.1))
+	_record(sim)
+	TestLevels.run(sim, 20.0)
+	assert_float(sim.peak_pressure).is_greater_equal(0.5)
+	assert_int(sim.misses).is_equal(0)
+	assert_array(_named("won")).contains_exactly([["won", 3]])
+
+
+func test_every_pass_counts_as_a_miss() -> void:
+	var sim := GameSim.new(TestLevels.make([0, 1], 8, 6, [1], 100.0))
+	TestLevels.run(sim, 5.0)
+	assert_int(sim.misses).is_equal(1)
+
+
+func test_filling_the_active_bin_turns_to_the_next_balls_colour() -> void:
+	# Ball 0 fills its bin; ball 2 is already on the belt, so the prism skips exit 1 and turns to 2.
+	var sim := GameSim.new(TestLevels.make([0, 1, 2], 8, 1, [0, 2], 1.0))
+	var rotations: Array[int] = []
+	sim.prism_rotated.connect(func(index: int) -> void: rotations.append(index))
+	TestLevels.run(sim, 5.0)
+	assert_int(sim.bin_counts[0]).is_equal(1)
+	assert_array(rotations).contains_exactly([2])
+	assert_int(sim.prism.active_color()).is_equal(2)
+
+
+func test_taps_right_after_a_bin_fills_are_ignored() -> void:
+	var sim := GameSim.new(TestLevels.make([0, 1, 2], 8, 1, [0, 2], 1.0))
+	var filled_at := [-1.0]
+	sim.bin_filled.connect(func(_c: int) -> void: filled_at[0] = sim.elapsed)
+	while filled_at[0] < 0.0:
+		sim.step(TestLevels.STEP)
+	sim.tap()
+	assert_int(sim.prism.active_color()).is_equal(2)
+	TestLevels.run(sim, GameSim.FILL_TAP_GUARD_S + TestLevels.STEP)
+	sim.tap()
+	assert_int(sim.prism.active_color()).is_equal(1)
 
 
 func test_filling_the_active_bin_rotates_to_next_open_exit() -> void:

@@ -36,9 +36,19 @@ func test_level_one_is_the_tutorial_level() -> void:
 
 
 func test_speed_rises_within_each_band_and_drops_at_each_new_mechanic() -> void:
-	var band_starts := [2, 6, 16, 26, 36, 46]
+	# 41 adds a fourth colour inside its band, and four colours run slower (bug 2, playtest 2).
+	var drops := [2, 6, 16, 26, 36, 41, 46]
 	for n in range(3, LevelCatalog.COUNT + 1):
-		if band_starts.has(n):
+		if drops.has(n):
 			assert_float(LevelCatalog.belt_speed(n)).is_less(LevelCatalog.belt_speed(n - 1))
 		else:
 			assert_float(LevelCatalog.belt_speed(n)).is_greater_equal(LevelCatalog.belt_speed(n - 1))
+
+
+func test_four_colour_levels_run_slower_than_their_band() -> void:
+	for n in range(2, LevelCatalog.COUNT + 1):
+		var raw := LevelCatalog.band_speed(n)
+		if int(LevelCatalog.entry(n)["colors"]) >= 4:
+			assert_float(LevelCatalog.belt_speed(n)).is_equal_approx(raw * LevelCatalog.FOUR_COLOR_SPEED, 0.0001)
+		else:
+			assert_float(LevelCatalog.belt_speed(n)).is_equal_approx(raw, 0.0001)

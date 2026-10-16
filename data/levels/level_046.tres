@@ -18,7 +18,7 @@ script = ExtResource("2_hkran")
 number = 46
 track = SubResource("Curve2D_cv5yh")
 slot_count = 16
-belt_speed = 1.8
+belt_speed = 1.53
 feed_interval = 0.4
 colors = Array[int]([0, 1, 2, 3])
 bin_target = 8
@@ -27,8 +27,8 @@ feeder_position = 8.0
 rng_seed = 1046
 locked_share = 0.15
 timed_bins = {
-2: 38.0
+2: 43.0
 }
 target_stars = 2.8499999999999996
-measured_stars = 1.975
+measured_stars = 2.275
 measured_win_rate = 1.0

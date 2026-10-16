@@ -32,6 +32,14 @@ func mark_full(color: int) -> void:
 		rotate()
 
 
+## Makes `color` the active exit. False when it is full or not on this prism.
+func select(color: int) -> bool:
+	if _full.has(color) or not exits.has(color):
+		return false
+	active_index = exits.find(color)
+	return true
+
+
 func is_full(color: int) -> bool:
 	return _full.has(color)
 

@@ -17,7 +17,7 @@ static func play_once(data: LevelData, bot: HumanBot) -> Dictionary:
 	var won := sim.state == GameSim.State.WON
 	return {
 		"won": won,
-		"stars": GameSim.stars_for_peak(sim.peak_pressure) if won else 0,
+		"stars": GameSim.stars_for_misses(sim.misses, sim.total_items()) if won else 0,
 		"min_free": sim.min_free,
 		"time_s": now,
 	}

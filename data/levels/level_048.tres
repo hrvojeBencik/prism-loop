@@ -18,7 +18,7 @@ script = ExtResource("2_0p47m")
 number = 48
 track = SubResource("Curve2D_3aw2r")
 slot_count = 16
-belt_speed = 1.9142857142857144
+belt_speed = 1.6271428571428572
 feed_interval = 0.4
 colors = Array[int]([0, 1, 2, 3])
 bin_target = 8
@@ -27,8 +27,8 @@ feeder_position = 8.0
 rng_seed = 1048
 locked_share = 0.15
 timed_bins = {
-0: 39.0
+0: 43.0
 }
 target_stars = 2.1899999999999995
-measured_stars = 1.9
+measured_stars = 2.525
 measured_win_rate = 1.0

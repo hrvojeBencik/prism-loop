@@ -24,5 +24,5 @@ prisms = Array[ExtResource("1_mvyxg")]([SubResource("Resource_mc847")])
 feeder_position = 6.0
 rng_seed = 1002
 target_stars = 2.7199999999999998
-measured_stars = 2.0
+measured_stars = 2.875
 measured_win_rate = 1.0
