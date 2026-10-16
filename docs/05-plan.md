@@ -2,7 +2,7 @@
 
 Generated from tasks.yaml on 2026-10-16. Do not edit; edit tasks.yaml.
 
-Overall: 38/44 tasks done (86%).
+Overall: 44/46 tasks done (96%).
 
 ## M1: Validate game feel with a playable prototype on iPhone and Android (done)
 Progress: 12/12 tasks (100%). Target: 2026-10-23. Done: 2026-10-16.
@@ -73,13 +73,21 @@ Progress: 4/4 tasks (100%). Target: 2026-10-22.
 | T038 | Add the Settings sheet and apply skins and settings | done | 3 |  | 2026-10-16 |
 | T039 | Show the streak on the win screen and map; play the daily challenge | done | 3 |  | 2026-10-16 |
 
-## M6: Earn from ads and the Remove ads purchase, and measure play (planned)
-Progress: 0/5 tasks (0%). Target: 2026-10-27.
+## M6: Earn from ads and the Remove ads purchase, and measure play (active)
+Progress: 5/6 tasks (83%). Target: 2026-10-27.
 
 | Id | Task | Status | Est. h | Due | Done |
 |---|---|---|---|---|---|
-| T040 | Add interstitial rules and an Ads facade with a fake backend | todo | 2 |  |  |
-| T041 | Add the Remove ads purchase and Restore purchases | todo | 2 |  |  |
-| T042 | Send analytics events for levels, ads, purchases and the streak | todo | 1 |  |  |
-| T043 | Show interstitials, the rewarded continue and the rewarded streak freeze | todo | 3 |  |  |
-| T044 | Add AdMob on Android with Google test ad ids | todo | 4 |  |  |
+| T040 | Add interstitial rules and an Ads facade with a fake backend | done | 2 |  | 2026-10-16 |
+| T041 | Add the Remove ads purchase and Restore purchases | done | 2 |  | 2026-10-16 |
+| T042 | Send analytics events for levels, ads, purchases and the streak | done | 1 |  | 2026-10-16 |
+| T043 | Show interstitials, the rewarded continue and the rewarded streak freeze | done | 3 |  | 2026-10-16 |
+| T044 | Add AdMob on Android with Google test ad ids | done | 4 |  | 2026-10-16 |
+| T045 | Wire store billing (godot-iap) and GameAnalytics once accounts and keys exist | todo | 4 |  |  |
+
+## M7: Prepare the launch with store art, listing and internal testing (active)
+Progress: 1/1 tasks (100%). Target: 2026-10-28.
+
+| Id | Task | Status | Est. h | Due | Done |
+|---|---|---|---|---|---|
+| T046 | Draft the app icon with the game's own renderer | done | 1 |  | 2026-10-16 |

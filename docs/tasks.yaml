@@ -30,8 +30,9 @@ milestones:
     status: active
     target: 2026-10-27
   - id: M7
-    title: Prepare the launch: store art, listing and internal testing
+    title: Prepare the launch with store art, listing and internal testing
     status: active
+    target: 2026-10-28
 tasks:
   - id: T001
     milestone: M1
@@ -304,7 +305,8 @@ tasks:
     estimate_h: 4
   - id: T045
     milestone: M6
-    title: Wire store billing (godot-iap) and GameAnalytics once accounts and keys exist
+    title: Wire store billing (godot-iap) and GameAnalytics once accounts and keys
+      exist
     status: todo
     estimate_h: 4
     note: Needs Hrvoje's Play Console, App Store Connect and GameAnalytics accounts
