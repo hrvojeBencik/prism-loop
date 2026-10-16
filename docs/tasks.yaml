@@ -10,58 +10,69 @@ tasks:
   - id: T001
     milestone: M1
     title: Set up Godot project skeleton and gdUnit4 test runner
-    status: todo
+    status: done
     estimate_h: 1
+    done: 2026-10-16
   - id: T002
     milestone: M1
     title: Add level data, stadium track and prototype levels
-    status: todo
+    status: done
     estimate_h: 1
+    done: 2026-10-16
   - id: T003
     milestone: M1
     title: Build belt model with slot crossings
-    status: todo
+    status: done
     estimate_h: 1
+    done: 2026-10-16
   - id: T004
     milestone: M1
     title: Build prism and feeder models
-    status: todo
+    status: done
     estimate_h: 1
+    done: 2026-10-16
   - id: T005
     milestone: M1
     title: Build GameSim level rules
-    status: todo
+    status: done
     estimate_h: 2
+    done: 2026-10-16
   - id: T006
     milestone: M1
     title: Add Haptics service with design-doc patterns
-    status: todo
+    status: done
     estimate_h: 1
+    done: 2026-10-16
   - id: T007
     milestone: M1
     title: Add generated sound effects and Audio service
-    status: todo
+    status: done
     estimate_h: 1
+    done: 2026-10-16
   - id: T008
     milestone: M1
     title: Build belt, prism, bin and item views wired to GameSim
-    status: todo
+    status: done
     estimate_h: 3
+    done: 2026-10-16
   - id: T009
     milestone: M1
     title: Add prototype HUD with pressure bar, fps meter and result overlay
-    status: todo
+    status: done
     estimate_h: 2
+    done: 2026-10-16
   - id: T010
     milestone: M1
     title: Add juice with sparks, shake and slow motion
-    status: todo
+    status: done
     estimate_h: 1
+    done: 2026-10-16
   - id: T011
     milestone: M1
     title: Build debug apps for Android and iOS
-    status: todo
+    status: in_progress
     estimate_h: 2
+    note: Android APK built; waiting on Apple Team ID and connected phones
   - id: T012
     milestone: M1
     title: Playtest on devices and record the go/no-go decision

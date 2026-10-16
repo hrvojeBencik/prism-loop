@@ -22,7 +22,8 @@ notion:
     T010: 3fb70f7d-8410-817b-bbd1-dcd76a805ffc
     T011: 3fb70f7d-8410-81ad-9ca7-ead9ae58f8b6
     T012: 3fb70f7d-8410-8116-aaf1-c8fc5234b07e
-  sessions: {}
+  sessions:
+    2026-10-16-1018.md: 3fb70f7d-8410-8129-9714-ce08da1fae11
   documents:
     01-idea.md: 3fb70f7d-8410-81b1-bee3-df1a34c37d94
     02-spec.md: 3fb70f7d-8410-81b8-91d5-cc298fb2b6a1
@@ -31,11 +32,11 @@ notion:
     05-plan.md: 3fb70f7d-8410-81c9-80ef-ccd278d8259e
     decisions: 3fb70f7d-8410-81ec-bcbe-f96919feceac
   hashes:
-    tasks.yaml: 245fb005bcc589abd302d79dc53ea561edbc53d68e25462b844eb234585fdabd
+    tasks.yaml: be19c77565ad235c548aed72daa5a7564f8f377784851737bbe6a133533c60a1
     01-idea.md: 046704df09562d28ee4d27fb02d22bdef3d5fc186a9ad15c08bd5b0ed80bd021
-    02-spec.md: c9cdee8f390628db119ce9db4a5986b8a7670c3de3187ca40b15cbdf577face2
+    02-spec.md: 16a6f688e6f460072e91cbc7d634dbbe6afdd3715fe52ace6b7c8ef0728fbda2
     03-architecture.md: ab9cad578dd57fce62ee2bfe356b26c53e197173337dc9f999509da786dd68dd
     04-design.md: 38ad5f42d1f5dc44e63225f9a08c137f9d72c3ba99019ccd2f1e129f4db41044
-    05-plan.md: 7db6c446f79249230ca412d3beef621f5ee0843470132959caae52440914308a
+    05-plan.md: a712d57620e934c312d83e82b70a804790f354c32a1c27908eb26ec493bc4f2c
     decisions: ea49b6114ebf51531e97f997153795e0bc4fe298becbcbb1fc4369f4b100ad4a
-    _row: 23e94d7607dd32e95ce9b8813ba167af60bb42991fbbb00811f43757a8678bde
+    _row: 42a593c2b1f8fed7b9f07a89aad2c51851a7f6bf88a08913d07bc21b1ac01b95
