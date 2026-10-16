@@ -28,10 +28,7 @@ Status: approved, 2026-10-16
 - A passing item causes no penalty.
 
 ### Two-prism levels
-- Some levels have two prisms on one belt.
-- A tap on the left half of the screen rotates the left prism.
-- A tap on the right half of the screen rotates the right prism.
-- Each prism has its own bins.
+Not applicable: dropped from version 1, because left and right taps now turn the single prism both ways. See decision 018.
 
 ### Bin
 - Each colour has one bin.
@@ -57,10 +54,17 @@ Status: approved, 2026-10-16
 ### Modifiers
 | Modifier | Rule |
 |---|---|
-| Locked | A chain covers the item. The item passes the prism once without sorting, which breaks the chain. |
-| Bomb | A bomb sorts only into the trash exit. A bomb that passes the prism occupies 2 slots until it is sorted. |
-| Mystery | The item shows grey until it is 25% of the belt length before the prism. Then its colour appears. |
-| Timed bin | The bin closes after a set number of seconds from level start. A closed bin counts as failed. |
+| Locked | A chain covers the item. Its first arrival at the prism passes without sorting and breaks the chain. That pass does not reset the combo. |
+| Bomb | A grey ball with a cross. It sorts only into the trash exit. When a bomb passes the prism, the empty slot behind it fills with debris until the bomb is sorted. |
+| Mystery | The item shows grey until it is 25% of the belt length before the prism. Then its colour appears with a 200 ms flip. |
+| Timed bin | The bin closes after a set number of seconds of play. A bin that closes before it is full loses the level with "Time's up". |
+
+- A level with bombs adds a trash exit to the prism and a trash bin. The trash bin has no target.
+- Debris counts as an occupied slot, never sorts and never resets the combo when it passes.
+- A sorted bomb counts toward the combo but toward no bin.
+- A timed bin shows a hairline ring that empties as its time runs out; below 5 seconds the ring pulses white.
+- The timer pauses whenever the belt is held or the game is paused.
+- See decision 019.
 
 ### Win and lose
 - The player wins when every bin is full.
@@ -128,11 +132,22 @@ Status: approved, 2026-10-16
 |---|---|
 | 1 | 2 colours, 3 items per bin, fewer items than slots, tutorial |
 | 2 to 5 | 2 colours, pressure ramp active |
-| 6 to 15 | 3 colours, shorter feed interval |
+| 6 to 15 | 3 colours |
 | 16 to 25 | Locked items |
 | 26 to 35 | 4 colours and bombs |
-| 36 to 45 | Two prisms |
-| 46 to 60 | Mystery items, timed bins and combinations |
+| 36 to 45 | Mystery items |
+| 46 to 60 | Timed bins and combinations of every modifier |
+
+- Levels are grouped in 4 worlds of 15: levels 1 to 15, 16 to 30, 31 to 45 and 46 to 60.
+- The level that introduces a modifier is easier than the level before it, so difficulty rises in a saw-tooth.
+- Level numbers are tuned with the difficulty simulator; see decision 020.
+
+### Level map
+- The level map is a vertical path of 60 nodes, bottom to top, with a header at the start of each world.
+- Each node shows its number and its best stars. Locked nodes are dim; the next level to play pulses.
+- Tapping an unlocked node starts that level.
+- The map scrolls to the next level to play when it opens.
+
 
 ### Level 1
 - Level 1 has 2 colours and 3 items per bin.
@@ -162,7 +177,7 @@ Status: approved, 2026-10-16
 ### Pause
 - The pause button sits in the top-right corner.
 - The pause sheet holds Resume, Restart and Level map.
-- In the prototype, the pause sheet holds Resume, Restart, Previous level and Next level.
+- Debug builds also hold Replay tutorial.
 
 ### Daily streak
 - The streak counts consecutive local calendar days on which the player won at least one level or the daily challenge.
@@ -294,7 +309,10 @@ Status: approved, 2026-10-16
 | rng_seed | int | yes | Random seed used when sequence is empty |
 | ramp_per_sort | float | yes | Speed multiplier per correct sort, default 1.02 |
 | ramp_max | float | yes | Maximum belt speed multiple, default 1.4 |
-| modifiers | Dictionary | no | Modifier rates and timed bin durations |
+| locked_share | float | yes | Share of items that start locked, 0 to 1 |
+| mystery_share | float | yes | Share of items that start as mystery items, 0 to 1 |
+| bomb_count | int | yes | Bombs mixed into the item sequence |
+| timed_bins | Dictionary | yes | Colour to seconds of play before that bin closes |
 
 ## Screens
 | Screen | Purpose | Entry from | Leads to |
