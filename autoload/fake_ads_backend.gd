@@ -8,6 +8,14 @@ var visible_curtain := false
 var calls: Array[String] = []
 
 
+func privacy_options_required() -> bool:
+	return false
+
+
+func show_privacy_options() -> void:
+	calls.append("privacy")
+
+
 func show_interstitial(done: Callable) -> void:
 	calls.append("interstitial")
 	print("ads: interstitial (fake)")

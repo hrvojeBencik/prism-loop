@@ -20,3 +20,6 @@ These are free and MIT-licensed, and each is the maintained option for its job. 
 
 ## Consequences
 Android builds move to the Gradle build template for AdMob. Google test ad ids are used until real ids exist. Billing and GameAnalytics are wired when their accounts and keys exist; until then the fakes log events. Release builds without a store plugin report "Purchase failed" instead of granting Remove ads for free.
+
+## Revision, 2026-10-17
+GameAnalytics uses SDK 3.1.2 instead of 3.0.1: 3.1.2 builds the Android library with 16 KB page alignment, which Google Play requires. Debug builds always load Google's test ad units; release builds load the real units. The iOS libraries (101 MB) stay out of git and come from `tools/install_gameanalytics.sh`.

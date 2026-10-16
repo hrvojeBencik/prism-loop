@@ -68,6 +68,15 @@ func show_rewarded(placement: StringName, done: Callable) -> void:
 		done.call(true))
 
 
+## The privacy options entry in Settings, required for players in the EEA and UK.
+func privacy_options_required() -> bool:
+	return backend.privacy_options_required()
+
+
+func show_privacy_options() -> void:
+	backend.show_privacy_options()
+
+
 func is_rewarded_open() -> bool:
 	return _rewarded_open
 

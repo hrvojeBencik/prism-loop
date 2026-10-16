@@ -1,10 +1,23 @@
 extends Node
-## Analytics events (architecture "External services"). Game code calls only this. Until the
-## GameAnalytics keys exist, events are logged and kept in memory. Autoload name: Analytics.
+## Analytics events (architecture "External services"). Game code calls only this. Events are
+## logged, kept in memory and, on Android and iOS, sent to GameAnalytics. Autoload name: Analytics.
 
 const MAX_EVENTS := 200
 
 var events: Array[Dictionary] = []
+## Receives each GameAnalytics call as (method, args). Empty on desktop and in tests.
+var sink := Callable()
+
+
+func _ready() -> void:
+	var keys := GaEvents.keys_for(OS.get_name())
+	if keys.is_empty() or not Engine.has_singleton("GameAnalytics"):
+		return
+	var ga := Engine.get_singleton("GameAnalytics")
+	ga.setEnabledInfoLog(OS.is_debug_build())
+	ga.configureBuild(str(ProjectSettings.get_setting("application/config/version", "0.1.0")))
+	ga.init(keys[0], keys[1])
+	sink = func(method: String, args: Array) -> void: ga.callv(method, args)
 
 
 func level_start(number: int) -> void:
@@ -36,3 +49,6 @@ func _send(event: Dictionary) -> void:
 	if events.size() > MAX_EVENTS:
 		events.pop_front()
 	print("analytics: %s" % JSON.stringify(event))
+	if sink.is_valid():
+		for call: Array in GaEvents.calls_for(event):
+			sink.call(call[0], call[1])

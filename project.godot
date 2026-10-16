@@ -8,9 +8,15 @@
 
 config_version=5
 
+[admob]
+
+general/android/app_id="ca-app-pub-7471321356104495~5430555452"
+general/ios/app_id="ca-app-pub-7471321356104495~7705365006"
+
 [application]
 
 config/name="Prism Loop"
+config/version="0.1.0"
 run/main_scene="res://ui/level_map/level_map.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.png"
@@ -39,7 +45,7 @@ window/handheld/orientation=1
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/admob/plugin.cfg", "res://addons/gdUnit4/plugin.cfg")
+enabled=PackedStringArray("res://addons/GameAnalytics/plugin.cfg", "res://addons/admob/plugin.cfg", "res://addons/gdUnit4/plugin.cfg")
 
 [input_devices]
 
