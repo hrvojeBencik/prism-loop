@@ -18,6 +18,7 @@ var _belt_view: BeltView
 var _prism_view: PrismView
 var _bins := {}
 var _bins_root: Node2D
+var _hud: Hud
 var _heartbeat := 0.0
 var _paused := false
 var _autoplay := false
@@ -33,6 +34,11 @@ func _ready() -> void:
 	add_child(_prism_view)
 	_bins_root = Node2D.new()
 	add_child(_bins_root)
+	_hud = Hud.new()
+	add_child(_hud)
+	_hud.restart_pressed.connect(func() -> void: load_level(_index))
+	_hud.prev_pressed.connect(func() -> void: load_level(_index - 1))
+	_hud.next_pressed.connect(func() -> void: load_level(_index + 1))
 	get_viewport().size_changed.connect(_center_vertically)
 	_center_vertically()
 	_levels = PrototypeLevels.all()
@@ -50,6 +56,8 @@ func load_level(index: int) -> void:
 	_sim.combo_changed.connect(_prism_view.set_combo)
 	_sim.level_won.connect(_on_level_won)
 	_sim.level_lost.connect(_on_level_lost)
+	_sim.belt_pressure_changed.connect(_hud.set_pressure)
+	_hud.show_level(_sim.data.number)
 	_belt_view.bind(_sim)
 	_prism_view.setup(_sim.prism.exits)
 	_prism_view.position = _belt_view.point_at(_sim.prism_point)
@@ -141,15 +149,23 @@ func _on_item_landed(view: ItemView, bin: BinView, generation: int, combo_step: 
 
 
 func _on_level_won(stars: int) -> void:
+	var generation := _generation
 	Haptics.play(&"win")
 	Audio.play_win()
 	print("level_won stars=%d t=%.1f" % [stars, Time.get_ticks_msec() / 1000.0])
+	await get_tree().create_timer(0.6, true, false, true).timeout
+	if generation == _generation:
+		_hud.show_win(stars)
 
 
 func _on_level_lost(reason: StringName) -> void:
+	var generation := _generation
 	Haptics.play(&"lose")
 	Audio.play_lose()
 	print("level_lost reason=%s t=%.1f" % [reason, Time.get_ticks_msec() / 1000.0])
+	await get_tree().create_timer(0.4, true, false, true).timeout
+	if generation == _generation:
+		_hud.show_lose()
 
 
 func _center_vertically() -> void:
