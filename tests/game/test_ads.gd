@@ -48,3 +48,10 @@ func test_rewarded_ignores_a_second_request_while_open() -> void:
 	await await_millis(100)
 	assert_array(got).contains_exactly([true])
 	assert_bool(ads.is_rewarded_open()).is_false()
+
+
+func test_desktop_without_the_native_plugin_uses_the_fake() -> void:
+	var ads: Node = auto_free(AdsScript.new())
+	add_child(ads)
+	assert_bool(AdMobBackend.available()).is_false()
+	assert_bool(ads.backend is FakeAdsBackend).is_true()

@@ -11,6 +11,10 @@ var _rewarded_open := false
 
 
 func _ready() -> void:
+	if backend == null and AdMobBackend.available():
+		var admob := AdMobBackend.new()
+		admob.start()
+		backend = admob
 	if backend == null:
 		var fake := FakeAdsBackend.new()
 		fake.visible_curtain = OS.is_debug_build() and not OS.get_cmdline_user_args().has("--autoplay")
