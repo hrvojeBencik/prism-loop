@@ -12,7 +12,9 @@ static func combo(best: int) -> String:
 	return "×%d" % best
 
 
-static func lose_title(sorted: int, total: int) -> String:
+static func lose_title(sorted: int, total: int, reason := &"belt_full") -> String:
+	if reason == &"timed_bin":
+		return "Time's up"
 	return "So close" if sorted * 4 >= total * 3 else "Belt full"
 
 

@@ -20,3 +20,23 @@ func test_liquid_stays_inside_the_bin() -> void:
 	var points := BinView.liquid_polygon(INNER, 0.05, 1.0, 0.2)
 	for p in points:
 		assert_float(p.y).is_less_equal(INNER.end.y)
+
+
+func test_trash_bin_has_no_count() -> void:
+	var bin: BinView = auto_free(BinView.new())
+	add_child(bin)
+	bin.setup(ItemState.TRASH, 0)
+	assert_str(bin.count_text()).is_equal("")
+	bin.setup(1, 6)
+	assert_str(bin.count_text()).is_equal("0/6")
+
+
+func test_timer_fraction() -> void:
+	var bin: BinView = auto_free(BinView.new())
+	add_child(bin)
+	bin.setup(1, 6)
+	assert_float(bin.time_fraction()).is_equal(-1.0)
+	bin.set_time(15.0, 60.0)
+	assert_float(bin.time_fraction()).is_equal_approx(0.25, 0.0001)
+	bin.set_time(-1.0, 60.0)
+	assert_float(bin.time_fraction()).is_equal(-1.0)

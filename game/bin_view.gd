@@ -13,10 +13,14 @@ const MIN_LIQUID_PX := 2.0
 const SHAPE_RADIUS := 18.0
 const SHAPE_TOP := 40.0
 const COUNT_GAP := 56.0
+const RING_RADIUS := 32.0
+const PULSE_BELOW_S := 5.0
 
 var color_id := 0
 var target := 6
 var count := 0
+var _time_left := -1.0
+var _time_total := 0.0
 
 var _fill := 0.0
 var _wobble := 0.0
@@ -40,6 +44,8 @@ func setup(p_color: int, p_target: int) -> void:
 	_style.border_color = Color(Palette.item_color(color_id), 0.6)
 	_style.set_border_width_all(LINE)
 	_style.set_corner_radius_all(RADIUS)
+	_time_left = -1.0
+	_time_total = 0.0
 	queue_redraw()
 
 
@@ -49,6 +55,9 @@ func is_full() -> bool:
 
 ## Fill rises over 250 ms; the surface wobbles for 400 ms.
 func add_one() -> void:
+	if color_id == ItemState.TRASH:
+		burst()
+		return
 	count = mini(count + 1, target)
 	queue_redraw()
 	_wobble = 1.0
@@ -102,9 +111,40 @@ func _draw() -> void:
 	if not liquid.is_empty():
 		var color := Palette.glow(color_id, 1.25) if is_full() else Palette.item_color(color_id)
 		draw_colored_polygon(liquid, color)
+	var icon_at := Vector2(0.0, -SIZE.y / 2.0 + SHAPE_TOP)
+	var radius := SHAPE_RADIUS * (2.0 if color_id == ItemState.TRASH else 1.0)
+	if color_id == ItemState.TRASH:
+		icon_at = Vector2.ZERO
 	var shape := PackedVector2Array()
-	for p in Palette.shape_points(Palette.shape_for(color_id), SHAPE_RADIUS):
-		shape.append(p + Vector2(0.0, -SIZE.y / 2.0 + SHAPE_TOP))
+	for p in Palette.shape_points(Palette.shape_for(color_id), radius):
+		shape.append(p + icon_at)
 	draw_colored_polygon(shape, Color(Palette.item_color(color_id), 0.35))
-	draw_string(InkTheme.SEMIBOLD, Vector2(-SIZE.x / 2.0, SIZE.y / 2.0 + COUNT_GAP), "%d/%d" % [count, target],
-		HORIZONTAL_ALIGNMENT_CENTER, SIZE.x, InkTheme.SIZE_LABEL, Palette.TEXT_DIM)
+	var fraction := time_fraction()
+	if fraction >= 0.0:
+		var alpha := 0.8
+		if _time_left < PULSE_BELOW_S:
+			alpha = 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * TAU * 2.0)
+		draw_arc(icon_at, RING_RADIUS, -PI / 2.0, -PI / 2.0 + TAU * fraction, 48, Color(Palette.TEXT, alpha), LINE, true)
+	var text := count_text()
+	if text != "":
+		draw_string(InkTheme.SEMIBOLD, Vector2(-SIZE.x / 2.0, SIZE.y / 2.0 + COUNT_GAP), text,
+			HORIZONTAL_ALIGNMENT_CENTER, SIZE.x, InkTheme.SIZE_LABEL, Palette.TEXT_DIM)
+
+
+func count_text() -> String:
+	return "" if color_id == ItemState.TRASH else "%d/%d" % [count, target]
+
+
+## Seconds left before a timed bin closes; -1 hides the ring.
+func set_time(left: float, total: float) -> void:
+	if is_equal_approx(left, _time_left) and is_equal_approx(total, _time_total):
+		return
+	_time_left = left
+	_time_total = total
+	queue_redraw()
+
+
+func time_fraction() -> float:
+	if _time_left < 0.0 or _time_total <= 0.0:
+		return -1.0
+	return clampf(_time_left / _time_total, 0.0, 1.0)

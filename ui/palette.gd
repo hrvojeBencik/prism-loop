@@ -2,7 +2,7 @@ class_name Palette
 extends RefCounted
 ## Colours and shapes from docs/04-design.md.
 
-enum Shape { CIRCLE, TRIANGLE, SQUARE, HEXAGON }
+enum Shape { CIRCLE, TRIANGLE, SQUARE, HEXAGON, CROSS, SHARD }
 
 const BACKGROUND := Color("#0B0B0D")
 const BELT := Color("#1D1D21")
@@ -18,21 +18,38 @@ const ITEM_SHAPES := [Shape.CIRCLE, Shape.TRIANGLE, Shape.SQUARE, Shape.HEXAGON]
 
 
 static func item_color(id: int) -> Color:
+	if id == ItemState.TRASH:
+		return TEXT_DIM
+	if id == ItemState.DEBRIS:
+		return LINE
 	return ITEM_COLORS[id]
 
 
-## HDR colour above 1.0, picked up by 2D glow.
+## HDR colour above 1.0 for ball colours, picked up by 2D glow. Bombs and debris do not glow.
 static func glow(id: int, strength := 1.6) -> Color:
 	var c := item_color(id)
+	if id < 0:
+		return c
 	return Color(c.r * strength, c.g * strength, c.b * strength, 1.0)
 
 
 static func shape_for(id: int) -> Shape:
+	if id == ItemState.TRASH:
+		return Shape.CROSS
+	if id == ItemState.DEBRIS:
+		return Shape.SHARD
 	var shape: Shape = ITEM_SHAPES[id]
 	return shape
 
 
 static func shape_points(shape: Shape, radius: float) -> PackedVector2Array:
+	if shape == Shape.CROSS:
+		return _cross(radius)
+	if shape == Shape.SHARD:
+		var shard := PackedVector2Array()
+		for p: Vector2 in [Vector2(-0.7, -0.5), Vector2(0.6, -0.8), Vector2(0.8, 0.5), Vector2(-0.4, 0.7)]:
+			shard.append(p * radius)
+		return shard
 	var sides := 32
 	var start := 0.0
 	var r := radius
@@ -51,4 +68,15 @@ static func shape_points(shape: Shape, radius: float) -> PackedVector2Array:
 	for i in sides:
 		var angle := start + TAU * i / sides
 		points.append(Vector2(cos(angle), sin(angle)) * r)
+	return points
+
+
+## An X: a plus sign of arm half-width 0.3 r, turned 45 degrees.
+static func _cross(radius: float) -> PackedVector2Array:
+	var w := 0.3
+	var plus := [Vector2(w, 1), Vector2(w, w), Vector2(1, w), Vector2(1, -w), Vector2(w, -w), Vector2(w, -1),
+		Vector2(-w, -1), Vector2(-w, -w), Vector2(-1, -w), Vector2(-1, w), Vector2(-w, w), Vector2(-w, 1)]
+	var points := PackedVector2Array()
+	for p: Vector2 in plus:
+		points.append(p.rotated(PI / 4.0) * radius)
 	return points

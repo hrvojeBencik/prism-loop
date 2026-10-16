@@ -56,6 +56,12 @@ func bind(sim: GameSim) -> void:
 	sim.item_inserted.connect(_on_item_inserted)
 	sim.item_passed.connect(_on_item_passed)
 	sim.item_removed.connect(_on_item_removed)
+	sim.item_unlocked.connect(func(slot: int, _item: ItemState) -> void:
+		if _views.has(slot):
+			_views[slot].unlock())
+	sim.item_revealed.connect(func(slot: int, _item: ItemState) -> void:
+		if _views.has(slot):
+			_views[slot].reveal())
 	queue_redraw()
 	_danger_edge.queue_redraw()
 
@@ -160,7 +166,7 @@ func _draw_danger_edge() -> void:
 
 func _on_item_inserted(slot: int, item: ItemState) -> void:
 	var view := _acquire()
-	view.setup(item.color)
+	view.setup_item(item)
 	view.position = item_position(slot)
 	view.pop_in()
 	_views[slot] = view
