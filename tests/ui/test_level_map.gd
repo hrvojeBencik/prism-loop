@@ -28,3 +28,16 @@ func test_touch_on_a_level_node_reaches_the_scroll_container() -> void:
 		while at != scroll:
 			assert_int(at.mouse_filter).override_failure_message("%s stops touches" % at).is_not_equal(Control.MOUSE_FILTER_STOP)
 			at = at.get_parent()
+
+
+## Only the pulsing node redraws every frame; 60 redrawing nodes held the map near 30 fps.
+func test_only_the_current_level_node_processes_each_frame() -> void:
+	var map: Control = auto_free(load("res://ui/level_map/level_map.tscn").instantiate())
+	add_child(map)
+	await get_tree().process_frame
+	var scroll: ScrollContainer = map.get_child(0)
+	var processing: Array[int] = []
+	for child in scroll.get_child(0).get_children():
+		if child is LevelNode and child.is_processing():
+			processing.append(child.number)
+	assert_array(processing).contains_exactly([1])
