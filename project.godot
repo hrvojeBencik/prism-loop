@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Prism Loop"
-run/main_scene="res://game/level.tscn"
+run/main_scene="res://ui/level_map/level_map.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.png"
 
@@ -20,6 +20,7 @@ config/icon="res://icon.png"
 Haptics="*res://autoload/haptics.gd"
 Audio="*res://autoload/audio.gd"
 Save="*res://autoload/save.gd"
+Router="*res://autoload/router.gd"
 
 [display]
 
