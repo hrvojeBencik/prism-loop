@@ -13,6 +13,6 @@ func _init() -> void:
 
 func _draw() -> void:
 	var c := size / 2.0
-	draw_arc(c, RADIUS, 0.0, TAU, 64, Palette.LINE, InkTheme.LINE, true)
-	draw_rect(Rect2(c + Vector2(-14, -18), Vector2(9, 36)), Palette.TEXT_DIM)
-	draw_rect(Rect2(c + Vector2(5, -18), Vector2(9, 36)), Palette.TEXT_DIM)
+	draw_circle(c, RADIUS, Palette.SURFACE_PRESSED if get_draw_mode() == DRAW_PRESSED else Palette.SURFACE)
+	draw_arc(c, RADIUS, 0.0, TAU, 64, Palette.SURFACE_LINE, 2.0, true)
+	InkIcon.draw(self, &"pause", c, 40.0, Palette.TEXT)

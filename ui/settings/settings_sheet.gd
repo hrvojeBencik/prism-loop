@@ -1,12 +1,16 @@
 class_name SettingsSheet
 extends CanvasLayer
-## Settings: haptics, sound, reminder, prism skin. Music and Restore purchases arrive later.
+## Settings: sound, haptics and reminder switches, prism skins, purchases and privacy.
+## Grouped cards on the background, a close button in the header and Done within thumb reach.
 
 signal closed
 
 ## 48 dp at the 1080-unit-wide base resolution on a 412 dp phone (spec "Touch targets").
 const TOUCH_MIN := 126.0
+const CARD_WIDTH := 920.0
 const ROW_SIZE := Vector2(760, TOUCH_MIN)
+const HEADER := 220.0
+const FADE_S := 0.2
 
 ## The save to edit; defaults to the shared one.
 var store: SaveStore
@@ -15,7 +19,7 @@ var privacy_required := func() -> bool: return Ads.privacy_options_required()
 
 var _root: ColorRect
 var _box: VBoxContainer
-## The last purchase result ("Purchase failed", "Ads removed", ...), shown under the Ads rows.
+## The last purchase result ("Purchase failed", "Ads removed", ...), shown under Purchases.
 var _message := ""
 
 
@@ -24,26 +28,42 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if store == null:
 		store = Save.store
+	var inset := SafeArea.top_inset(DisplayServer.get_display_safe_area(), DisplayServer.window_get_size(), get_viewport().get_visible_rect().size)
 	_root = ColorRect.new()
 	_root.color = Palette.BACKGROUND
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.theme = InkTheme.build()
 	_root.visible = false
 	add_child(_root)
-	# The rows are taller than a short screen, so the sheet scrolls.
+	var title := InkTheme.title("Settings")
+	title.add_theme_font_size_override("font_size", 96)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	title.position = Vector2(80.0, 70.0 + inset)
+	_root.add_child(title)
+	var close_button := IconButton.make(&"close")
+	close_button.pressed.connect(close)
+	_root.add_child(close_button)
+	close_button.anchor_left = 1.0
+	close_button.anchor_right = 1.0
+	close_button.offset_left = -80.0 - IconButton.ROUND
+	close_button.offset_right = -80.0
+	close_button.offset_top = 74.0 + inset
+	close_button.offset_bottom = 74.0 + inset + IconButton.ROUND
+	# The cards are taller than a short screen, so they scroll between the header and Done.
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_root.add_child(scroll)
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	scroll.offset_top = 120.0
+	scroll.offset_top = HEADER + inset
 	scroll.offset_bottom = -(TOUCH_MIN + 120.0)
 	var center := CenterContainer.new()
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	center.mouse_filter = Control.MOUSE_FILTER_PASS
 	scroll.add_child(center)
 	_box = VBoxContainer.new()
-	_box.add_theme_constant_override("separation", 12)
+	_box.add_theme_constant_override("separation", 20)
+	_box.mouse_filter = Control.MOUSE_FILTER_PASS
 	center.add_child(_box)
-	# Done stays on screen below the scrolling rows.
 	var done := Button.new()
 	done.text = "Done"
 	done.custom_minimum_size = ROW_SIZE
@@ -68,6 +88,8 @@ func open() -> void:
 	_message = ""
 	_rebuild()
 	_root.visible = true
+	_root.modulate.a = 0.0
+	create_tween().tween_property(_root, "modulate:a", 1.0, FADE_S)
 
 
 func close() -> void:
@@ -80,7 +102,9 @@ func toggle(key: StringName) -> void:
 	var value: bool = store.settings[name]
 	store.set_setting(name, not value)
 	_apply()
-	_rebuild()
+	for row in _rows():
+		if row.get_meta("setting", &"") == key:
+			row.set_on(not value, true)
 
 
 func is_skin_selectable(id: String) -> bool:
@@ -103,39 +127,49 @@ func _apply() -> void:
 func _rebuild() -> void:
 	for child in _box.get_children():
 		child.queue_free()
-	_box.add_child(InkTheme.caps_label("Settings", Palette.TEXT_DIM))
-	for key: StringName in [&"haptics", &"sound", &"reminder"]:
-		var on: bool = store.settings[String(key)]
-		var button := Button.new()
-		button.text = "%s   %s" % [String(key).capitalize(), "On" if on else "Off"]
-		button.theme_type_variation = &"OutlineButton"
-		button.custom_minimum_size = ROW_SIZE
-		button.focus_mode = Control.FOCUS_NONE
-		button.pressed.connect(toggle.bind(key))
-		_box.add_child(button)
-	_box.add_child(InkTheme.caps_label("Prism", Palette.TEXT_DIM))
+	_section("Game")
+	var game: Array = []
+	for entry: Array in [[&"sound", &"sound", "Sound", ""], [&"haptics", &"haptics", "Haptics", ""],
+			[&"reminder", &"bell", "Daily reminder", "7 PM, if your streak is at risk"]]:
+		var row := InkRow.make(entry[1], entry[2], InkRow.Accessory.SWITCH, CARD_WIDTH)
+		row.subtitle = entry[3]
+		row.set_meta("setting", entry[0])
+		row.set_on(store.settings[String(entry[0])])
+		row.pressed.connect(toggle.bind(entry[0]))
+		game.append(row)
+	_box.add_child(InkRow.card(game))
+	_section("Prism")
+	var skins := PanelContainer.new()
+	skins.add_theme_stylebox_override("panel", InkTheme.card())
+	skins.custom_minimum_size = Vector2(CARD_WIDTH, 0.0)
+	var swatches := HBoxContainer.new()
+	swatches.alignment = BoxContainer.ALIGNMENT_CENTER
+	swatches.add_theme_constant_override("separation", 0)
+	skins.add_child(swatches)
 	for skin: Dictionary in Skins.ALL:
 		var id: String = skin["id"]
-		var button := Button.new()
-		var selected: bool = store.settings["skin_id"] == id
-		if is_skin_selectable(id):
-			button.text = ("● " if selected else "") + str(skin["name"])
-		else:
-			button.text = "%s   %d-day streak" % [skin["name"], int(skin["days"])]
-			button.disabled = true
-		button.theme_type_variation = &"TextButton"
-		button.custom_minimum_size = ROW_SIZE
-		button.focus_mode = Control.FOCUS_NONE
-		button.pressed.connect(select_skin.bind(id))
-		_box.add_child(button)
-	_box.add_child(InkTheme.caps_label("Ads", Palette.TEXT_DIM))
+		var swatch := SkinSwatch.make(skin, is_skin_selectable(id), store.settings["skin_id"] == id)
+		swatch.pressed.connect(select_skin.bind(id))
+		swatches.add_child(swatch)
+	_box.add_child(skins)
+	_box.add_child(_note("Win on more days in a row to unlock prisms"))
+	_section("Purchases")
+	var buy: Array = []
 	if not store.ads_removed:
-		_box.add_child(_row("Remove ads   %s" % Iap.PRICE_TEXT, &"remove_ads"))
-	_box.add_child(_row("Restore purchases", &"restore"))
+		var remove := InkRow.make(&"noads", "Remove ads", InkRow.Accessory.VALUE, CARD_WIDTH)
+		remove.value_text = Iap.PRICE_TEXT
+		remove.pressed.connect(press.bind(&"remove_ads"))
+		buy.append(remove)
+	var restore := InkRow.make(&"restart", "Restore purchases", InkRow.Accessory.CHEVRON, CARD_WIDTH)
+	restore.pressed.connect(press.bind(&"restore"))
+	buy.append(restore)
 	if privacy_required.call():
-		_box.add_child(_row("Privacy choices", &"privacy"))
+		var privacy := InkRow.make(&"shield", "Privacy choices", InkRow.Accessory.CHEVRON, CARD_WIDTH)
+		privacy.pressed.connect(press.bind(&"privacy"))
+		buy.append(privacy)
+	_box.add_child(InkRow.card(buy))
 	if _message != "":
-		_box.add_child(InkTheme.body(_message, Palette.TEXT_DIM))
+		_box.add_child(_note(_message))
 
 
 func press(action: StringName) -> void:
@@ -149,21 +183,34 @@ func press(action: StringName) -> void:
 
 
 func has_row(text: String) -> bool:
-	for child in _box.get_children():
-		if child is Button and not child.is_queued_for_deletion() and (child as Button).text == text:
+	for row in _rows():
+		if row.title == text:
 			return true
 	return false
 
 
-func _row(text: String, action: StringName) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.theme_type_variation = &"TextButton"
-	button.custom_minimum_size = ROW_SIZE
-	button.focus_mode = Control.FOCUS_NONE
-	button.pressed.connect(press.bind(action))
-	return button
-
-
 func message_text() -> String:
 	return _message
+
+
+func _rows() -> Array[InkRow]:
+	var rows: Array[InkRow] = []
+	for node in _box.find_children("*", "InkRow", true, false):
+		if not node.is_queued_for_deletion():
+			rows.append(node)
+	return rows
+
+
+func _section(text: String) -> void:
+	var label := InkTheme.caps_label(text, Palette.TEXT_DIM)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	label.custom_minimum_size = Vector2(CARD_WIDTH, 96.0)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_box.add_child(label)
+
+
+func _note(text: String) -> Label:
+	var label := InkTheme.body(text, Palette.TEXT_DIM)
+	label.add_theme_font_size_override("font_size", 36)
+	label.custom_minimum_size = Vector2(CARD_WIDTH, 0.0)
+	return label

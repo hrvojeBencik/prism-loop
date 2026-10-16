@@ -30,6 +30,11 @@ func setup(p_number: int, p_unlocked: bool, p_current: bool, p_stars: int) -> vo
 	queue_redraw()
 
 
+func _ready() -> void:
+	# Godot turns processing on at ready for any node with _process; only the pulsing node needs it.
+	set_process(current)
+
+
 func _process(_delta: float) -> void:
 	queue_redraw()
 

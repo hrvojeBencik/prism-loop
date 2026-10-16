@@ -11,6 +11,13 @@ const SOCKET := Color("#2C2C30")
 const TEXT_DIM := Color("#8E8E93")
 const TEXT := Color("#F5F5F7")
 const PRESSED := Color("#D1D1D6")
+## Raised surfaces (cards, sheets) and their hairline edge (decision 028).
+const SURFACE := Color("#151518")
+const SURFACE_PRESSED := Color("#1F1F23")
+const SURFACE_LINE := Color("#26262B")
+## The streak flame: orange outside, ball yellow inside.
+const FLAME := Color("#FF9F0A")
+const FROST := Color("#8FD3FF")
 const WARNING := Color("#FF9F0A")
 const DANGER := Color("#FF375F")
 const ITEM_COLORS := [Color("#FF375F"), Color("#FFD60A"), Color("#30D158"), Color("#0A84FF")]

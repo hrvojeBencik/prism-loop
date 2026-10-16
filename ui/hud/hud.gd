@@ -20,7 +20,9 @@ const RESULT_HEIGHT := 1700.0
 const BOX_SEPARATION := 24
 const RESULT_FADE_S := 0.3
 const RESULT_RISE := 24.0
-const BUTTON_SIZE := Vector2(760, 176)
+const PRIMARY_SIZE := Vector2(840, 156)
+const HALF_SIZE := Vector2(408, 136)
+const SHEET_RADIUS := 64
 const PROGRESS_WIDTH := 300.0
 const FRAME_WINDOW := 120
 ## HDR 2D blends in linear light, so a layer must be nearly opaque to hide the game.
@@ -37,6 +39,12 @@ var _progress_fill: ColorRect
 var _progress_label: Label
 var _fps_label: Label
 var _sheet: ColorRect
+var _sheet_heading: Label
+var _sheet_progress: Label
+var _sound_button: IconButton
+var _haptics_button: IconButton
+var _sorted := 0
+var _total := 0
 var _result: ColorRect
 var _result_box: VBoxContainer
 var _overlay_generation := 0
@@ -81,31 +89,27 @@ func show_win(stars: int, stats: Dictionary) -> void:
 	_result_box.add_child(drawing)
 	var explain := InkTheme.caps_label("Every sort draws a line", Palette.TEXT_DIM)
 	explain.add_theme_font_override("font", InkTheme.spaced(InkTheme.SEMIBOLD, STAT_SPACING))
+	explain.add_theme_font_size_override("font_size", 30)
 	_result_box.add_child(explain)
 	var star_row := StarRow.new()
 	_result_box.add_child(star_row)
-	var hero := InkTheme.title(ResultFormat.combo(best))
-	_result_box.add_child(hero)
-	var caption := InkTheme.caps_label("Best combo · %s" % ResultFormat.time(seconds), Palette.TEXT_DIM)
-	caption.add_theme_font_override("font", InkTheme.spaced(InkTheme.SEMIBOLD, STAT_SPACING))
-	_result_box.add_child(caption)
+	var cells := [[ResultFormat.combo(best), "Best combo"], [ResultFormat.time(seconds), "Time"]]
+	if stats.has("misses"):
+		cells.append([str(int(stats["misses"])), "Misses"])
+	_result_box.add_child(_stats_card(cells))
 	var streak: Dictionary = stats.get("streak", {})
 	if not streak.is_empty():
-		var count: int = streak["count"]
-		var increased: bool = streak["increased"]
-		var skin: String = streak["skin"]
-		if skin == "":
-			_result_box.add_child(InkTheme.caps_label("%d-day streak" % count, Palette.TEXT if increased else Palette.TEXT_DIM))
-		else:
-			# Plain text, not spaced capitals, so the longer line fits the screen width.
-			var skin_name: String = Skins.get_skin(skin)["name"]
-			_result_box.add_child(InkTheme.body("%d-day streak · New prism: %s" % [count, skin_name], Palette.item_color(1)))
-	_result_box.add_child(_spacer(24))
-	if bool(stats.get("last", false)):
-		_result_box.add_child(_button("Level map", &"", map_pressed))
+		_result_box.add_child(_streak_pill(streak))
+	_result_box.add_child(_spacer(16))
+	var last := bool(stats.get("last", false))
+	if last:
+		_result_box.add_child(_icon_button(&"map", "Level map", &"", PRIMARY_SIZE, map_pressed))
+		_result_box.add_child(_icon_button(&"restart", "Replay", &"OutlineButton", PRIMARY_SIZE, restart_pressed))
 	else:
-		_result_box.add_child(_button("Next level", &"", next_pressed))
-	_result_box.add_child(_button("Replay", &"TextButton", restart_pressed))
+		_result_box.add_child(_icon_button(&"next", "Next level", &"", PRIMARY_SIZE, next_pressed))
+		var row := _pair(_icon_button(&"restart", "Replay", &"OutlineButton", HALF_SIZE, restart_pressed),
+			_icon_button(&"map", "Level map", &"OutlineButton", HALF_SIZE, map_pressed))
+		_result_box.add_child(row)
 	await get_tree().process_frame
 	for i in stars:
 		if generation != _overlay_generation:
@@ -120,18 +124,32 @@ func show_lose(sorted: int, total: int, can_continue: bool, bins: Array, reason 
 	_open_result()
 	_result_box.add_child(InkTheme.caps_label(_result_heading(), Palette.TEXT_DIM))
 	_result_box.add_child(InkTheme.title(ResultFormat.lose_title(sorted, total, reason)))
-	_result_box.add_child(InkTheme.body(ResultFormat.sorts_left(maxi(total - sorted, 0)), Palette.TEXT))
-	_result_box.add_child(_spacer(24))
+	_result_box.add_child(InkTheme.body(ResultFormat.sorts_left(maxi(total - sorted, 0)), Palette.TEXT_DIM))
+	_result_box.add_child(_spacer(16))
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", _padded_card(48))
+	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var mini := MiniBins.new()
 	mini.set_bins(bins)
-	_result_box.add_child(mini)
-	_result_box.add_child(_spacer(96))
-	_result_box.add_child(_button("Try again", &"", restart_pressed))
+	card.add_child(mini)
+	_result_box.add_child(card)
+	_result_box.add_child(_spacer(48))
 	if can_continue:
-		_result_box.add_child(_button("▶  Clear 3 spaces", &"OutlineButton", continue_pressed))
+		_result_box.add_child(_icon_button(&"play", "Clear 3 spaces", &"", PRIMARY_SIZE, continue_pressed))
+		var note := InkTheme.body("Watch a short ad and keep this run", Palette.TEXT_DIM)
+		note.add_theme_font_size_override("font_size", 34)
+		_result_box.add_child(note)
+		_result_box.add_child(_spacer(8))
+		_result_box.add_child(_pair(_icon_button(&"restart", "Try again", &"OutlineButton", HALF_SIZE, restart_pressed),
+			_icon_button(&"map", "Level map", &"OutlineButton", HALF_SIZE, map_pressed)))
+	else:
+		_result_box.add_child(_icon_button(&"restart", "Try again", &"", PRIMARY_SIZE, restart_pressed))
+		_result_box.add_child(_icon_button(&"map", "Level map", &"OutlineButton", PRIMARY_SIZE, map_pressed))
 
 
 func set_progress(sorted: int, total: int) -> void:
+	_sorted = sorted
+	_total = total
 	_progress_fill.size.x = PROGRESS_WIDTH * (0.0 if total <= 0 else clampf(float(sorted) / total, 0.0, 1.0))
 	_progress_label.text = "%d/%d" % [sorted, total]
 
@@ -151,6 +169,10 @@ func hide_overlay() -> void:
 
 
 func set_paused(paused: bool) -> void:
+	if paused:
+		_sheet_heading.text = _result_heading().to_upper()
+		_sheet_progress.text = "%d of %d sorted" % [_sorted, _total]
+		_refresh_quick()
 	_sheet.visible = paused
 	paused_changed.emit(paused)
 
@@ -229,19 +251,102 @@ func _build_top() -> void:
 
 func _build_sheet() -> void:
 	_sheet = _dim_layer(LAYER_ALPHA)
-	var box := _centered_box()
-	_sheet.add_child(box)
-	box.add_child(InkTheme.caps_label("Paused", Palette.TEXT_DIM))
-	box.add_child(_spacer(48))
-	box.add_child(_sheet_button("Resume", &"", &"resume"))
-	box.add_child(_sheet_button("Restart", &"OutlineButton", &"restart"))
-	box.add_child(_sheet_button("Level map", &"TextButton", &"map"))
-	box.add_child(_sheet_button("Settings", &"TextButton", &"settings"))
+	var panel := PanelContainer.new()
+	var style := InkTheme.card(SHEET_RADIUS)
+	style.corner_radius_bottom_left = 0
+	style.corner_radius_bottom_right = 0
+	style.content_margin_top = 28
+	style.content_margin_bottom = 96
+	style.content_margin_left = 64
+	style.content_margin_right = 64
+	panel.add_theme_stylebox_override("panel", style)
+	_sheet.add_child(panel)
+	panel.anchor_left = 0.0
+	panel.anchor_right = 1.0
+	panel.anchor_top = 1.0
+	panel.anchor_bottom = 1.0
+	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 28)
+	panel.add_child(box)
+	var handle := ColorRect.new()
+	handle.color = Palette.SURFACE_LINE
+	handle.custom_minimum_size = Vector2(96, 10)
+	handle.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(handle)
+	_sheet_heading = InkTheme.caps_label("Paused", Palette.TEXT_DIM)
+	box.add_child(_sheet_heading)
+	var title := InkTheme.title("Paused")
+	title.add_theme_font_size_override("font_size", 120)
+	box.add_child(title)
+	_sheet_progress = InkTheme.body("", Palette.TEXT_DIM)
+	_sheet_progress.add_theme_font_size_override("font_size", 40)
+	box.add_child(_sheet_progress)
+	box.add_child(_spacer(8))
+	var resume := IconButton.make(&"play", "Resume", &"", PRIMARY_SIZE)
+	resume.pressed.connect(func() -> void: set_paused(false))
+	box.add_child(resume)
+	var restart := IconButton.make(&"restart", "Restart", &"OutlineButton", HALF_SIZE)
+	restart.pressed.connect(func() -> void: sheet_action(&"restart"))
+	var map := IconButton.make(&"map", "Level map", &"OutlineButton", HALF_SIZE)
+	map.pressed.connect(func() -> void: sheet_action(&"map"))
+	box.add_child(_pair(restart, map))
+	box.add_child(_spacer(8))
+	var quick := HBoxContainer.new()
+	quick.alignment = BoxContainer.ALIGNMENT_CENTER
+	quick.add_theme_constant_override("separation", 56)
+	box.add_child(quick)
+	_sound_button = _quick(quick, &"sound", "Sound", func() -> void: _toggle_setting("sound"))
+	_haptics_button = _quick(quick, &"haptics", "Haptics", func() -> void: _toggle_setting("haptics"))
+	_quick(quick, &"gear", "Settings", func() -> void: sheet_action(&"settings"))
 	if OS.is_debug_build():
-		box.add_child(_sheet_button("Previous level", &"TextButton", &"prev"))
-		box.add_child(_sheet_button("Next level", &"TextButton", &"next"))
-	if OS.is_debug_build():
-		box.add_child(_sheet_button("Replay tutorial", &"TextButton", &"replay_tutorial"))
+		var debug := HBoxContainer.new()
+		debug.alignment = BoxContainer.ALIGNMENT_CENTER
+		debug.add_theme_constant_override("separation", 24)
+		box.add_child(debug)
+		for entry: Array in [["Previous", &"prev"], ["Next", &"next"], ["Tutorial", &"replay_tutorial"]]:
+			var button := Button.new()
+			button.text = entry[0]
+			button.theme_type_variation = &"TextButton"
+			button.add_theme_font_size_override("font_size", 36)
+			button.focus_mode = Control.FOCUS_NONE
+			button.custom_minimum_size = Vector2(0, 96)
+			var action: StringName = entry[1]
+			button.pressed.connect(func() -> void: sheet_action(action))
+			debug.add_child(button)
+
+
+## A round icon button with a caption under it, for the pause sheet's quick settings.
+func _quick(parent: Container, kind: StringName, caption: String, action: Callable) -> IconButton:
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	parent.add_child(column)
+	var button := IconButton.make(kind)
+	button.pressed.connect(action)
+	column.add_child(button)
+	var label := InkTheme.body(caption, Palette.TEXT_DIM)
+	label.add_theme_font_size_override("font_size", 30)
+	column.add_child(label)
+	return button
+
+
+func _toggle_setting(key: String) -> void:
+	var store := Save.store
+	store.set_setting(key, not bool(store.settings[key]))
+	Save.apply_settings()
+	_refresh_quick()
+
+
+func _refresh_quick() -> void:
+	if _sound_button == null:
+		return
+	var sound_on := bool(Save.store.settings["sound"])
+	_sound_button.icon_kind = &"sound" if sound_on else &"sound_off"
+	_sound_button.icon_color = Palette.TEXT if sound_on else Palette.TEXT_DIM
+	_sound_button.queue_redraw()
+	var haptics_on := bool(Save.store.settings["haptics"])
+	_haptics_button.icon_color = Palette.TEXT if haptics_on else Palette.TEXT_DIM
+	_haptics_button.queue_redraw()
 
 
 func _build_result() -> void:
@@ -285,29 +390,90 @@ func _centered_box() -> VBoxContainer:
 	return box
 
 
-func _button(text: String, variation: StringName, pressed_signal: Signal) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.theme_type_variation = variation
-	button.custom_minimum_size = BUTTON_SIZE
-	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	button.focus_mode = Control.FOCUS_NONE
+func _icon_button(kind: StringName, text: String, variation: StringName, min_size: Vector2, pressed_signal: Signal) -> IconButton:
+	var button := IconButton.make(kind, text, variation, min_size)
 	button.pressed.connect(func() -> void: pressed_signal.emit())
 	return button
 
 
-func _sheet_button(text: String, variation: StringName, action: StringName) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.theme_type_variation = variation
-	button.custom_minimum_size = BUTTON_SIZE
-	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	button.focus_mode = Control.FOCUS_NONE
-	if action == &"resume":
-		button.pressed.connect(func() -> void: set_paused(false))
-	else:
-		button.pressed.connect(func() -> void: sheet_action(action))
-	return button
+func _pair(a: Control, b: Control) -> HBoxContainer:
+	for half: Control in [a, b]:
+		half.add_theme_font_size_override("font_size", 46)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 24)
+	row.add_child(a)
+	row.add_child(b)
+	return row
+
+
+func _padded_card(padding: int) -> StyleBoxFlat:
+	var box := InkTheme.card()
+	box.content_margin_left = padding
+	box.content_margin_right = padding
+	box.content_margin_top = padding
+	box.content_margin_bottom = padding
+	return box
+
+
+## Up to three stats side by side: a big light value over a small spaced label.
+func _stats_card(cells: Array) -> PanelContainer:
+	var card := PanelContainer.new()
+	var style := _padded_card(32)
+	card.add_theme_stylebox_override("panel", style)
+	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 0)
+	card.add_child(row)
+	for i in cells.size():
+		var cell: Array = cells[i]
+		var column := VBoxContainer.new()
+		column.custom_minimum_size = Vector2(260, 0)
+		column.add_theme_constant_override("separation", 4)
+		var value := InkTheme.title(cell[0])
+		value.add_theme_font_size_override("font_size", 84)
+		column.add_child(value)
+		var label := InkTheme.caps_label(cell[1], Palette.TEXT_DIM)
+		label.add_theme_font_override("font", InkTheme.spaced(InkTheme.SEMIBOLD, STAT_SPACING))
+		label.add_theme_font_size_override("font_size", 28)
+		column.add_child(label)
+		row.add_child(column)
+		if i < cells.size() - 1:
+			var line := ColorRect.new()
+			line.color = Palette.SURFACE_LINE
+			line.custom_minimum_size = Vector2(2, 0)
+			row.add_child(line)
+	return card
+
+
+## "3-day streak", and the new prism when a milestone was reached, in a pill with the flame.
+func _streak_pill(streak: Dictionary) -> PanelContainer:
+	var count: int = streak["count"]
+	var skin: String = streak["skin"]
+	var pill := PanelContainer.new()
+	var style := InkTheme.card(48)
+	style.content_margin_left = 32
+	style.content_margin_right = 40
+	style.content_margin_top = 16
+	style.content_margin_bottom = 16
+	pill.add_theme_stylebox_override("panel", style)
+	pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	pill.add_child(row)
+	var flame := Control.new()
+	flame.custom_minimum_size = Vector2(56, 64)
+	flame.draw.connect(func() -> void: InkIcon.draw(flame, &"flame", flame.size / 2.0, 52.0, Palette.TEXT))
+	row.add_child(flame)
+	var text := "%d-day streak" % count
+	var color := Palette.TEXT
+	if skin != "":
+		text += " · New prism: %s" % Skins.get_skin(skin)["name"]
+		color = Palette.item_color(1)
+	var label := InkTheme.body(text, color)
+	label.add_theme_font_size_override("font_size", 40)
+	row.add_child(label)
+	return pill
 
 
 func _spacer(height: float) -> Control:
