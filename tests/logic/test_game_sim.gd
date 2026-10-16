@@ -123,3 +123,16 @@ func test_stars_for_peak() -> void:
 	assert_int(GameSim.stars_for_peak(0.79)).is_equal(2)
 	assert_int(GameSim.stars_for_peak(0.8)).is_equal(1)
 	assert_int(GameSim.stars_for_peak(1.0)).is_equal(1)
+
+
+func test_filling_the_active_bin_rotates_to_next_open_exit() -> void:
+	var sim := GameSim.new(TestLevels.make([0, 1, 2], 8, 1, [0], 100.0))
+	var rotations: Array[int] = []
+	var order: Array[String] = []
+	sim.bin_filled.connect(func(_c: int) -> void: order.append("filled"))
+	sim.prism_rotated.connect(func(index: int) -> void:
+		rotations.append(index)
+		order.append("rotated"))
+	TestLevels.run(sim, 5.0)
+	assert_array(rotations).contains_exactly([1])
+	assert_array(order).contains_exactly(["filled", "rotated"])

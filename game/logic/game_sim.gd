@@ -149,8 +149,11 @@ func _on_slot_at_prism(slot: int) -> void:
 	combo_changed.emit(combo)
 	_update_pressure()
 	if bin_counts[item.color] >= data.bin_target:
+		var active_before := prism.active_index
 		prism.mark_full(item.color)
 		bin_filled.emit(item.color)
+		if prism.active_index != active_before:
+			prism_rotated.emit(prism.active_index)
 		if _all_bins_full():
 			state = State.WON
 			level_won.emit(stars_for_peak(peak_pressure))

@@ -38,3 +38,25 @@ func test_accepts_only_matching_open_colour() -> void:
 	assert_bool(prism.accepts(ItemState.new(1))).is_false()
 	prism.mark_full(0)
 	assert_bool(prism.accepts(ItemState.new(0))).is_false()
+
+
+func test_full_active_exit_hands_over_clockwise() -> void:
+	var prism := PrismModel.new([0, 1, 2])
+	prism.mark_full(0)
+	assert_int(prism.active_color()).is_equal(1)
+
+
+func test_open_exits_lists_only_open_colours_in_order() -> void:
+	var prism := PrismModel.new([0, 1, 2, 3])
+	prism.mark_full(2)
+	assert_array(prism.open_exits()).contains_exactly([0, 1, 3])
+
+
+func test_taps_to_counts_only_open_exits() -> void:
+	var prism := PrismModel.new([0, 1, 2, 3])
+	assert_int(prism.taps_to(0)).is_equal(0)
+	assert_int(prism.taps_to(2)).is_equal(2)
+	prism.mark_full(1)
+	assert_int(prism.taps_to(2)).is_equal(1)
+	assert_int(prism.taps_to(1)).is_equal(-1)
+	assert_int(prism.taps_to(9)).is_equal(-1)

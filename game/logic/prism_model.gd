@@ -25,8 +25,11 @@ func rotate() -> void:
 			return
 
 
+## Marks a bin full. An active full exit hands over to the next open exit clockwise.
 func mark_full(color: int) -> void:
 	_full[color] = true
+	if active_color() == color:
+		rotate()
 
 
 func is_full(color: int) -> bool:
@@ -35,3 +38,24 @@ func is_full(color: int) -> bool:
 
 func accepts(item: ItemState) -> bool:
 	return item.color == active_color() and not _full.has(item.color)
+
+
+func open_exits() -> Array[int]:
+	var result: Array[int] = []
+	for color in exits:
+		if not _full.has(color):
+			result.append(color)
+	return result
+
+
+## How many taps make `color` active. -1 when the colour is full or not on this prism.
+func taps_to(color: int) -> int:
+	if _full.has(color) or not exits.has(color):
+		return -1
+	var probe := active_index
+	var taps := 0
+	while exits[probe] != color:
+		probe = (probe + 1) % exits.size()
+		if not _full.has(exits[probe]):
+			taps += 1
+	return taps
