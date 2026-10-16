@@ -16,7 +16,7 @@ general/ios/app_id="ca-app-pub-7471321356104495~7705365006"
 [application]
 
 config/name="Prism Loop"
-config/version="0.1.0"
+config/version="1.0.0"
 run/main_scene="res://ui/level_map/level_map.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.png"
