@@ -12,6 +12,7 @@ static func level_for(date: String) -> LevelData:
 	var colors := 3 + rng.randi_range(0, 1)
 	var data := LevelCatalog.make(26 if colors == 4 else 6, 1.8 + rng.randf() * 0.3, 0.4)
 	data.number = 0
+	data.daily_date = date
 	data.rng_seed = date.hash()
 	data.locked_share = 0.0
 	data.mystery_share = 0.0

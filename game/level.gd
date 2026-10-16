@@ -318,7 +318,8 @@ func _on_level_won(stars: int) -> void:
 	var today := Clock.today()
 	var streak := {}
 	if _daily:
-		Save.store.mark_daily_done(today)
+		# The daily counts as done for the date it was built for, even when won after midnight.
+		Save.store.mark_daily_done(_sim.data.daily_date)
 	else:
 		Save.store.record_win(_sim.data.number, stars)
 	if _daily or _sim.data.number <= LevelCatalog.COUNT:

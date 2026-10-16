@@ -97,9 +97,25 @@ func to_dict() -> Dictionary:
 
 
 func from_dict(d: Dictionary) -> void:
-	count = maxi(int(d.get("count", 0)), 0)
-	best = maxi(int(d.get("best", 0)), count)
-	last_win_date = str(d.get("last_win_date", ""))
-	freezes = clampi(int(d.get("freezes", 0)), 0, MAX_FREEZES)
-	last_free_freeze_date = str(d.get("last_free_freeze_date", ""))
-	last_ad_freeze_date = str(d.get("last_ad_freeze_date", ""))
+	count = maxi(_int(d.get("count")), 0)
+	best = maxi(_int(d.get("best")), count)
+	last_win_date = _date(d.get("last_win_date"))
+	freezes = clampi(_int(d.get("freezes")), 0, MAX_FREEZES)
+	last_free_freeze_date = _date(d.get("last_free_freeze_date"))
+	last_ad_freeze_date = _date(d.get("last_ad_freeze_date"))
+
+
+## Damaged or unknown values load as 0 or "" instead of stopping the read.
+static func _int(value: Variant) -> int:
+	if value is int or value is float:
+		var number: float = value
+		return int(clampf(number, -1e9, 1e9))
+	return 0
+
+
+static func _date(value: Variant) -> String:
+	if value is String:
+		var text: String = value
+		if text.length() == 10 and text[4] == "-" and text[7] == "-":
+			return text
+	return ""

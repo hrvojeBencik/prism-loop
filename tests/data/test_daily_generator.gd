@@ -21,3 +21,7 @@ func test_dates_differ() -> void:
 func test_daily_is_winnable() -> void:
 	var r := DifficultySim.evaluate(DailyGenerator.level_for("2026-10-16"), 20, 7)
 	assert_float(r["win_rate"]).is_greater_equal(0.6)
+
+
+func test_daily_remembers_its_date() -> void:
+	assert_str(DailyGenerator.level_for("2026-10-16").daily_date).is_equal("2026-10-16")

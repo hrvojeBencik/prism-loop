@@ -93,3 +93,13 @@ func test_round_trip() -> void:
 	assert_int(t.count).is_equal(1)
 	assert_str(t.last_win_date).is_equal("2026-10-13")
 	assert_int(t.freezes).is_equal(s.freezes)
+
+
+func test_damaged_values_load_as_defaults() -> void:
+	var s := StreakModel.new()
+	s.from_dict({"count": null, "best": "x", "last_win_date": null, "freezes": [1], "last_free_freeze_date": 5})
+	assert_int(s.count).is_equal(0)
+	assert_int(s.best).is_equal(0)
+	assert_str(s.last_win_date).is_equal("")
+	assert_int(s.freezes).is_equal(0)
+	assert_str(s.last_free_freeze_date).is_equal("")

@@ -4,7 +4,10 @@ extends RefCounted
 
 const ROW := 220.0
 const WORLD_GAP := 200.0
-const TOP := 260.0
+## Space above the top level, so it clears the header bar.
+const TOP := 420.0
+## Height of the opaque header bar on the map, without the safe-area inset.
+const BAR_HEIGHT := 330.0
 const BOTTOM := 320.0
 const MARGIN := 140.0
 const SWING := 300.0

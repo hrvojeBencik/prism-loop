@@ -17,6 +17,6 @@ func apply_settings() -> void:
 func reschedule_reminder() -> void:
 	Notifications.cancel_all()
 	var today := Clock.today()
-	var date := ReminderRule.next_fire(today, Clock.hour_now(), store.streak.won_today(today), store.streak.count, store.settings["reminder"])
+	var date := ReminderRule.next_fire(today, Clock.hour_now(), store.streak.won_today(today), store.streak.count, store.settings["reminder"], store.streak.freezes)
 	if date != "":
 		Notifications.schedule(date, ReminderRule.HOUR, ReminderRule.text(store.streak.count))

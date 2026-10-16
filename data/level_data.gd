@@ -29,6 +29,8 @@ extends Resource
 @export var bomb_count: int = 0
 ## Colour to seconds of play before that bin closes.
 @export var timed_bins: Dictionary = {}
+## For the daily challenge (number 0): the date it was built for, "YYYY-MM-DD".
+@export var daily_date := ""
 ## Tuning record written by tools/build_levels.gd.
 @export var target_stars: float = 0.0
 @export var measured_stars: float = 0.0
