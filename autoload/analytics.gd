@@ -9,7 +9,11 @@ var events: Array[Dictionary] = []
 var sink := Callable()
 
 
-func _ready() -> void:
+## Starts GameAnalytics on Android and iOS. Ads calls it once the consent step is over, so the
+## consent form always comes before any data leaves the device.
+func start() -> void:
+	if sink.is_valid():
+		return
 	var keys := GaEvents.keys_for(OS.get_name())
 	if keys.is_empty() or not Engine.has_singleton("GameAnalytics"):
 		return

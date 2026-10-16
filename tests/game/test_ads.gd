@@ -69,3 +69,46 @@ func test_leaving_twice_while_an_ad_shows_goes_once() -> void:
 	await await_millis(100)
 	assert_int(went[0]).is_equal(1)
 	assert_bool(ads.is_leaving()).is_false()
+
+
+## A backend whose ads never report back, like an activity killed mid-ad.
+class SilentBackend:
+	extends RefCounted
+	var pending: Array[Callable] = []
+
+	func show_interstitial(done: Callable) -> void:
+		pending.append(done)
+
+	func show_rewarded(done: Callable) -> void:
+		pending.append(done)
+
+	func privacy_options_required() -> bool:
+		return false
+
+
+func test_interstitial_that_never_closes_still_continues_once() -> void:
+	var ads := _ads()
+	ads.backend = SilentBackend.new()
+	ads.callback_timeout_s = 0.1
+	var went := [0]
+	ads.after_level(8, true, func() -> void: went[0] += 1)
+	assert_bool(ads.is_leaving()).is_true()
+	await await_millis(300)
+	assert_int(went[0]).is_equal(1)
+	assert_bool(ads.is_leaving()).is_false()
+	# A late callback must not navigate a second time.
+	ads.backend.pending[0].call()
+	assert_int(went[0]).is_equal(1)
+
+
+func test_rewarded_that_never_closes_still_grants_once() -> void:
+	var ads := _ads()
+	ads.backend = SilentBackend.new()
+	ads.callback_timeout_s = 0.1
+	var got: Array[bool] = []
+	ads.show_rewarded(&"continue", func(granted: bool) -> void: got.append(granted))
+	await await_millis(300)
+	assert_array(got).contains_exactly([true])
+	assert_bool(ads.is_rewarded_open()).is_false()
+	ads.backend.pending[0].call(true)
+	assert_array(got).contains_exactly([true])

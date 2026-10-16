@@ -147,3 +147,21 @@ func test_interstitial_counters_persist() -> void:
 	var again := _store()
 	assert_int(again.levels_since_interstitial).is_equal(1)
 	assert_float(again.last_interstitial_unix).is_equal(1792170000.0)
+
+
+func test_a_damaged_save_never_replaces_the_backup() -> void:
+	var path := "user://test_backup_save.json"
+	for suffix in ["", ".bak", ".tmp"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path + suffix))
+	var store := SaveStore.new(path, "user://none.cfg")
+	store.record_win(1, 3)
+	store.write()
+	store.record_win(2, 2)
+	store.write()
+	# save.json is damaged (an earlier write was cut short); .bak still holds the level 1 win.
+	var damaged := FileAccess.open(path, FileAccess.WRITE)
+	damaged.store_string("{\"highest_unl")
+	damaged.close()
+	store.write()
+	var backup := SaveStore.new(path + ".bak", "user://none.cfg")
+	assert_int(backup.best_stars(1)).is_equal(3)

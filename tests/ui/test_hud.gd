@@ -98,3 +98,16 @@ func test_daily_challenge_is_named_on_the_win_screen() -> void:
 		texts.append(label.text.to_upper())
 	assert_bool(texts.has("DAILY CHALLENGE")).is_true()
 	assert_bool(texts.has("LEVEL 00")).is_false()
+
+
+func test_back_pauses_play_resumes_from_pause_and_leaves_results() -> void:
+	var hud := _hud()
+	var maps := [0]
+	hud.map_pressed.connect(func() -> void: maps[0] += 1)
+	hud.handle_back()
+	assert_bool(hud.is_paused()).is_true()
+	hud.handle_back()
+	assert_bool(hud.is_paused()).is_false()
+	hud.show_lose(3, 10, false, [])
+	hud.handle_back()
+	assert_int(maps[0]).is_equal(1)

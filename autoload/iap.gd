@@ -20,6 +20,16 @@ func _ready() -> void:
 		backend = fake
 
 
+## Whether the Purchases rows are shown: a real store, or the debug fake. A release build without
+## a store plugin hides them rather than offer a purchase that always fails.
+func is_available() -> bool:
+	return available_for(backend, OS.is_debug_build())
+
+
+static func available_for(p_backend: Variant, debug: bool) -> bool:
+	return debug or not (p_backend is FakeStoreBackend)
+
+
 func buy_remove_ads() -> void:
 	backend.purchase(REMOVE_ADS, func(ok: bool) -> void:
 		if ok:

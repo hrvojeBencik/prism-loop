@@ -8,7 +8,8 @@ const RADIUS := 44.0
 func _init() -> void:
 	flat = true
 	focus_mode = Control.FOCUS_NONE
-	custom_minimum_size = Vector2(RADIUS * 2.0 + 24.0, RADIUS * 2.0 + 24.0)
+	# 132 px tap area (48 dp is 126 px) around the 88 px circle.
+	custom_minimum_size = Vector2(132.0, 132.0)
 
 
 func _draw() -> void:

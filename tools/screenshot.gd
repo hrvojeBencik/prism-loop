@@ -9,7 +9,7 @@ static var _scheduled := false
 static func from_args(node: Node) -> void:
 	var path := ""
 	var at := 6.0
-	for arg in OS.get_cmdline_user_args():
+	for arg in DebugArgs.get_args():
 		if arg.begins_with("--screenshot="):
 			path = arg.trim_prefix("--screenshot=")
 		elif arg.begins_with("--screenshot-at="):

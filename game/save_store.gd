@@ -154,10 +154,22 @@ func write() -> void:
 		return
 	file.store_string(text)
 	file.close()
+	# A write cut short (full disk) leaves a partial file: never let it replace the save.
+	if FileAccess.get_file_as_string(tmp) != text:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
+		return
 	var abs := ProjectSettings.globalize_path(path)
-	if FileAccess.file_exists(path):
+	# Only a save that still parses becomes the backup, so one bad write cannot reach both files.
+	if _parses(path):
 		DirAccess.copy_absolute(abs, abs + ".bak")
 	DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), abs)
+
+
+static func _parses(file_path: String) -> bool:
+	if not FileAccess.file_exists(file_path):
+		return false
+	var json := JSON.new()
+	return json.parse(FileAccess.get_file_as_string(file_path)) == OK and json.data is Dictionary
 
 
 ## Reads one file. Returns false and changes nothing when it is missing or malformed.

@@ -5,7 +5,7 @@ var _fixed := ""
 
 
 func _ready() -> void:
-	for arg in OS.get_cmdline_user_args():
+	for arg in DebugArgs.get_args():
 		if arg.begins_with("--today="):
 			_fixed = arg.trim_prefix("--today=")
 

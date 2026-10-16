@@ -18,6 +18,8 @@ var _rewarded: RewardedAd
 var _interstitial_loader := InterstitialAdLoader.new()
 var _rewarded_loader := RewardedAdLoader.new()
 var _initialized := false
+## Runs once the consent step is over (answered, refused or failed); Analytics starts then.
+var consent_done := Callable()
 ## The ad on screen now; only its callbacks count.
 var _showing: Object
 
@@ -107,6 +109,12 @@ func _initialize() -> void:
 	if _initialized:
 		return
 	_initialized = true
+	if consent_done.is_valid():
+		consent_done.call()
+	# The game is rated for everyone, so ads stay family-friendly.
+	var config := RequestConfiguration.new()
+	config.max_ad_content_rating = RequestConfiguration.MAX_AD_CONTENT_RATING_PG
+	MobileAds.set_request_configuration(config)
 	var listener := OnInitializationCompleteListener.new()
 	listener.on_initialization_complete = func(_status: InitializationStatus) -> void:
 		_load_interstitial()

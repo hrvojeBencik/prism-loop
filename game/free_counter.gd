@@ -113,7 +113,8 @@ func _set_moment_alpha(value: float) -> void:
 func _draw() -> void:
 	var left := -TEXT_WIDTH / 2.0
 	draw_string(InkTheme.LIGHT, Vector2(left, NUMBER_BASELINE), str(free), HORIZONTAL_ALIGNMENT_CENTER, TEXT_WIDTH, InkTheme.SIZE_COUNTER, Color(Palette.TEXT, opacity))
-	draw_string(_label_font, Vector2(left, LABEL_BASELINE), label_text(), HORIZONTAL_ALIGNMENT_CENTER, TEXT_WIDTH, InkTheme.SIZE_LABEL, Color(Palette.TEXT_DIM, opacity))
+	# The label never drops below 60% so it stays readable in the calm state.
+	draw_string(_label_font, Vector2(left, LABEL_BASELINE), label_text(), HORIZONTAL_ALIGNMENT_CENTER, TEXT_WIDTH, InkTheme.SIZE_LABEL, Color(Palette.TEXT_DIM, maxf(opacity, 0.6)))
 	if _moment_alpha > 0.01:
 		draw_string(_label_font, Vector2(left, MOMENT_BASELINE), _moment, HORIZONTAL_ALIGNMENT_CENTER, TEXT_WIDTH, InkTheme.SIZE_LABEL, Color(Palette.TEXT, _moment_alpha))
 

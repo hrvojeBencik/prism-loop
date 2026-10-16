@@ -99,15 +99,29 @@ func _ready() -> void:
 			Save.store.unlock_all(LevelCatalog.COUNT)
 			Router.go_to_map())
 		add_child(unlock)
-	if OS.is_debug_build() and OS.get_cmdline_user_args().has("--preview=settings"):
+	if OS.is_debug_build() and DebugArgs.get_args().has("--preview=settings"):
 		sheet.open()
-	if OS.is_debug_build() and OS.get_cmdline_user_args().has("--preview=streak"):
+	if OS.is_debug_build() and DebugArgs.get_args().has("--preview=streak"):
 		streak_sheet.open(Save.store.streak, today)
 	await get_tree().process_frame
 	if not is_inside_tree():
 		return
 	var target := _node_pos(next if next > 0 else LevelCatalog.COUNT).y
 	_scroll.scroll_vertical = int(target - get_viewport().get_visible_rect().size.y / 2.0)
+
+
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	for sheet in find_children("*", "SettingsSheet", false, false):
+		if (sheet as SettingsSheet).is_open():
+			(sheet as SettingsSheet).close()
+			return
+	for sheet in find_children("*", "StreakSheet", false, false):
+		if (sheet as StreakSheet).is_open():
+			(sheet as StreakSheet).close()
+			return
+	get_tree().quit()
 
 
 func streak_chip() -> StreakChip:

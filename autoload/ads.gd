@@ -8,6 +8,8 @@ var store: SaveStore
 var rules := AdRules.new()
 ## Unix seconds, so the 90 s gap holds across app restarts; tests replace it.
 var clock_s := func() -> float: return Time.get_unix_time_from_system()
+## An ad that never reports back (activity killed, plugin fault) is treated as closed after this.
+var callback_timeout_s := 90.0
 
 var _rewarded_open := false
 var _leaving := false
@@ -19,11 +21,12 @@ func _ready() -> void:
 	rules.restore(store.levels_since_interstitial, store.last_interstitial_unix)
 	if backend == null and AdMobBackend.available():
 		var admob := AdMobBackend.new()
+		admob.consent_done = Analytics.start
 		admob.start()
 		backend = admob
 	if backend == null:
 		var fake := FakeAdsBackend.new()
-		fake.visible_curtain = OS.is_debug_build() and not OS.get_cmdline_user_args().has("--autoplay")
+		fake.visible_curtain = OS.is_debug_build() and not DebugArgs.get_args().has("--autoplay")
 		backend = fake
 
 
@@ -42,9 +45,11 @@ func after_level(number: int, won: bool, then: Callable) -> void:
 		return
 	_leaving = true
 	Analytics.ad_event(&"interstitial", &"level_end")
-	backend.show_interstitial(func() -> void:
+	var finish := _once(func(_unused: Variant) -> void:
 		_leaving = false
 		then.call())
+	_watchdog(finish, null)
+	backend.show_interstitial(func() -> void: finish.call(null))
 
 
 ## A lost level counts toward "every 2 levels" but never shows an ad.
@@ -62,10 +67,12 @@ func show_rewarded(placement: StringName, done: Callable) -> void:
 	if _rewarded_open:
 		return
 	_rewarded_open = true
-	backend.show_rewarded(func(watched: bool) -> void:
+	var finish := _once(func(watched: Variant) -> void:
 		_rewarded_open = false
 		Analytics.ad_event(&"rewarded" if watched else &"rewarded_failed", placement)
 		done.call(true))
+	_watchdog(finish, false)
+	backend.show_rewarded(func(watched: bool) -> void: finish.call(watched))
 
 
 ## The privacy options entry in Settings, required for players in the EEA and UK.
@@ -79,6 +86,22 @@ func show_privacy_options() -> void:
 
 func is_rewarded_open() -> bool:
 	return _rewarded_open
+
+
+## Wraps `action` so only its first call runs: the backend callback or the watchdog, whichever is first.
+static func _once(action: Callable) -> Callable:
+	var fired := [false]
+	return func(value: Variant) -> void:
+		if fired[0]:
+			return
+		fired[0] = true
+		action.call(value)
+
+
+func _watchdog(finish: Callable, value: Variant) -> void:
+	if not is_inside_tree():
+		return
+	get_tree().create_timer(callback_timeout_s, true, false, true).timeout.connect(func() -> void: finish.call(value))
 
 
 func _save_counters() -> void:
