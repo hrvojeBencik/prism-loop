@@ -19,6 +19,7 @@ var _prism_view: PrismView
 var _bins := {}
 var _bins_root: Node2D
 var _hud: Hud
+var _juice: Juice
 var _heartbeat := 0.0
 var _paused := false
 var _autoplay := false
@@ -34,11 +35,22 @@ func _ready() -> void:
 	add_child(_prism_view)
 	_bins_root = Node2D.new()
 	add_child(_bins_root)
+	var camera := Camera2D.new()
+	camera.anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT
+	# top_level keeps the camera at the viewport origin, so it does not undo vertical centering.
+	camera.top_level = true
+	add_child(camera)
+	var effects := Node2D.new()
+	add_child(effects)
+	_juice = Juice.new()
+	add_child(_juice)
+	_juice.setup(camera, effects)
 	_hud = Hud.new()
 	add_child(_hud)
 	_hud.restart_pressed.connect(func() -> void: load_level(_index))
 	_hud.prev_pressed.connect(func() -> void: load_level(_index - 1))
 	_hud.next_pressed.connect(func() -> void: load_level(_index + 1))
+	_hud.star_landed.connect(func(_i: int) -> void: _juice.shake(6.0, 0.25))
 	get_viewport().size_changed.connect(_center_vertically)
 	_center_vertically()
 	_levels = PrototypeLevels.all()
@@ -48,7 +60,7 @@ func _ready() -> void:
 
 func load_level(index: int) -> void:
 	_generation += 1
-	Engine.time_scale = 1.0
+	_juice.reset()
 	_index = posmod(index, _levels.size())
 	_sim = GameSim.new(_levels[_index])
 	_sim.item_sorted.connect(_on_item_sorted)
@@ -139,6 +151,7 @@ func _on_item_landed(view: ItemView, bin: BinView, generation: int, combo_step: 
 		return
 	_belt_view.release(view)
 	bin.add_one()
+	_juice.sparks(bin.position + Vector2(0.0, -40.0), bin.color_id)
 	Audio.play_sort(bin.color_id, combo_step)
 	Haptics.play(&"sort", combo_step)
 	if bin.is_full():
@@ -152,6 +165,7 @@ func _on_level_won(stars: int) -> void:
 	var generation := _generation
 	Haptics.play(&"win")
 	Audio.play_win()
+	_juice.slow_motion(0.3, 0.6)
 	print("level_won stars=%d t=%.1f" % [stars, Time.get_ticks_msec() / 1000.0])
 	await get_tree().create_timer(0.6, true, false, true).timeout
 	if generation == _generation:
@@ -162,6 +176,7 @@ func _on_level_lost(reason: StringName) -> void:
 	var generation := _generation
 	Haptics.play(&"lose")
 	Audio.play_lose()
+	_juice.shake(10.0, 0.3)
 	print("level_lost reason=%s t=%.1f" % [reason, Time.get_ticks_msec() / 1000.0])
 	await get_tree().create_timer(0.4, true, false, true).timeout
 	if generation == _generation:
