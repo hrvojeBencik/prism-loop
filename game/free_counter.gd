@@ -1,89 +1,109 @@
 class_name FreeCounter
 extends Node2D
-## "FREE SPACES" counter, segment bar and combo, drawn in the centre of the belt loop.
+## Free-space counter in the loop centre. Dim when calm, white near danger, throbs on the heartbeat.
+## Also shows the "SO CLOSE" and "FASTER" moments.
 
 const TEXT_WIDTH := 800.0
 const NUMBER_BASELINE := 60.0
 const LABEL_BASELINE := 150.0
-const BAR_Y := 196.0
-const COMBO_BASELINE := 300.0
-const BAR_MAX_WIDTH := 560.0
-const SEGMENT_MAX := 40.0
-const SEGMENT_GAP := 8.0
-const SEGMENT_HEIGHT := 12.0
+const MOMENT_BASELINE := 240.0
+const CALM_OPACITY := 0.38
+const FADE_S := 0.2
 const POP_SCALE := 1.15
 const POP_S := 0.16
+const THROB_SCALE := 1.08
+const THROB_S := 0.5
+const NEAR_MISS_S := 1.0
+const FASTER_S := 0.6
 
 var free := 0
 var slot_count := 1
-var combo := 0
 var level := Danger.Level.NORMAL
 
 var _label_font: FontVariation
-var _tween: Tween
+var _scale_tween: Tween
+var _fade_tween: Tween
+var _moment := ""
+var _moment_alpha := 0.0
+var _moment_tween: Tween
 
 
 func _ready() -> void:
 	_label_font = InkTheme.spaced(InkTheme.SEMIBOLD, InkTheme.LABEL_SPACING)
 
 
+static func opacity_for(p_level: Danger.Level) -> float:
+	return CALM_OPACITY if p_level == Danger.Level.NORMAL else 1.0
+
+
 func setup(p_slot_count: int) -> void:
 	slot_count = p_slot_count
 	free = p_slot_count
-	combo = 0
 	level = Danger.Level.NORMAL
 	scale = Vector2.ONE
+	modulate.a = CALM_OPACITY
+	_moment_alpha = 0.0
 	queue_redraw()
 
 
 func set_state(p_free: int, p_level: Danger.Level) -> void:
 	var changed := p_free != free
 	free = p_free
+	if p_level != level or changed:
+		_kill(_fade_tween)
+		_fade_tween = create_tween()
+		_fade_tween.tween_property(self, "modulate:a", opacity_for(p_level), FADE_S)
 	level = p_level
 	if changed:
-		if _tween and _tween.is_valid():
-			_tween.kill()
-		scale = Vector2(POP_SCALE, POP_SCALE)
-		_tween = create_tween()
-		_tween.tween_property(self, "scale", Vector2.ONE, POP_S).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_pulse(POP_SCALE, POP_S)
 	queue_redraw()
 
 
-func set_combo(step: int) -> void:
-	combo = step
+func throb() -> void:
+	_pulse(THROB_SCALE, THROB_S)
+
+
+func show_near_miss() -> void:
+	_show_moment("SO CLOSE", NEAR_MISS_S)
+
+
+func show_faster() -> void:
+	_show_moment("FASTER", FASTER_S)
+
+
+func label_text() -> String:
+	return "FREE SPACE" if free == 1 else "FREE SPACES"
+
+
+func _pulse(peak: float, duration: float) -> void:
+	_kill(_scale_tween)
+	scale = Vector2(peak, peak)
+	_scale_tween = create_tween()
+	_scale_tween.tween_property(self, "scale", Vector2.ONE, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _show_moment(text: String, duration: float) -> void:
+	_moment = text
+	_kill(_moment_tween)
+	_moment_tween = create_tween()
+	_moment_tween.tween_method(_set_moment_alpha, 1.0, 0.0, duration).set_ease(Tween.EASE_IN)
+
+
+func _set_moment_alpha(value: float) -> void:
+	_moment_alpha = value
 	queue_redraw()
-
-
-func combo_text() -> String:
-	return "×%d" % combo if combo >= 2 else ""
-
-
-func _accent() -> Color:
-	match level:
-		Danger.Level.WARNING:
-			return Palette.WARNING
-		Danger.Level.DANGER:
-			return Palette.DANGER
-	return Palette.TEXT
 
 
 func _draw() -> void:
 	var left := -TEXT_WIDTH / 2.0
-	var number_color := Palette.DANGER if level == Danger.Level.DANGER else Palette.TEXT
-	draw_string(InkTheme.LIGHT, Vector2(left, NUMBER_BASELINE), str(free), HORIZONTAL_ALIGNMENT_CENTER, TEXT_WIDTH, InkTheme.SIZE_COUNTER, number_color)
-	draw_string(_label_font, Vector2(left, LABEL_BASELINE), "FREE SPACES", HORIZONTAL_ALIGNMENT_CENTER, TEXT_WIDTH, InkTheme.SIZE_LABEL, Palette.TEXT_DIM)
-	var segment := minf(SEGMENT_MAX, (BAR_MAX_WIDTH + SEGMENT_GAP) / slot_count - SEGMENT_GAP)
-	var total := slot_count * (segment + SEGMENT_GAP) - SEGMENT_GAP
-	for i in slot_count:
-		var color := _accent() if i < free else Palette.SOCKET
-		draw_rect(Rect2(-total / 2.0 + i * (segment + SEGMENT_GAP), BAR_Y, segment, SEGMENT_HEIGHT), color)
-	var text := combo_text()
-	if text != "":
-		draw_string(_label_font, Vector2(left, COMBO_BASELINE), text, HORIZONTAL_ALIGNMENT_CENTER, TEXT_WIDTH, InkTheme.SIZE_LABEL, Palette.TEXT_DIM)
+	draw_string(InkTheme.LIGHT, Vector2(left, NUMBER_BASELINE), str(free), HORIZONTAL_ALIGNMENT_CENTER, TEXT_WIDTH, InkTheme.SIZE_COUNTER, Palette.TEXT)
+	draw_string(_label_font, Vector2(left, LABEL_BASELINE), label_text(), HORIZONTAL_ALIGNMENT_CENTER, TEXT_WIDTH, InkTheme.SIZE_LABEL, Palette.TEXT_DIM)
+	if _moment_alpha > 0.01:
+		# Compensate the calm dimming as far as possible, so the label stays readable.
+		var alpha := minf(_moment_alpha / maxf(modulate.a, 0.01), 1.0)
+		draw_string(_label_font, Vector2(left, MOMENT_BASELINE), _moment, HORIZONTAL_ALIGNMENT_CENTER, TEXT_WIDTH, InkTheme.SIZE_LABEL, Color(Palette.TEXT, alpha))
 
 
-const CALM_OPACITY := 0.38
-
-
-static func opacity_for(p_level: Danger.Level) -> float:
-	return CALM_OPACITY if p_level == Danger.Level.NORMAL else 1.0
+static func _kill(tween: Tween) -> void:
+	if tween and tween.is_valid():
+		tween.kill()

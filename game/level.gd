@@ -19,6 +19,9 @@ var _sim: GameSim
 var _generation := 0
 var _belt_view: BeltView
 var _free_counter: FreeCounter
+var _chute: Chute
+var _combo_pops: Array[ComboPop] = []
+var _next_pop := 0
 var _prism_view: PrismView
 var _bins := {}
 var _bins_root: Node2D
@@ -46,6 +49,14 @@ func _ready() -> void:
 	add_child(_prism_view)
 	_bins_root = Node2D.new()
 	add_child(_bins_root)
+	_chute = Chute.new()
+	add_child(_chute)
+	move_child(_chute, _prism_view.get_index())
+	for i in 3:
+		var pop := ComboPop.new()
+		pop.visible = false
+		add_child(pop)
+		_combo_pops.append(pop)
 	var camera := Camera2D.new()
 	camera.anchor_mode = Camera2D.ANCHOR_MODE_FIXED_TOP_LEFT
 	# top_level keeps the camera at the viewport origin, so it does not undo vertical centering.
@@ -95,6 +106,8 @@ func load_level(index: int) -> void:
 	_sim.belt_pressure_changed.connect(_on_pressure_changed)
 	_sim.level_won.connect(_on_level_won)
 	_sim.level_lost.connect(_on_level_lost)
+	_sim.near_miss.connect(_on_near_miss)
+	_sim.speed_step.connect(_on_speed_step)
 	_hud.show_level(_sim.data.number)
 	_belt_view.bind(_sim)
 	_free_counter.setup(_sim.data.slot_count)
@@ -114,6 +127,7 @@ func load_level(index: int) -> void:
 		_bins[colors[i]] = bin
 	_heartbeat = 0.0
 	_on_pressure_changed(0.0)
+	_update_chute()
 	_overlay.show_step(0)
 	if _index == 0 and not _progress.tutorial_done:
 		_tutorial = TutorialController.new()
@@ -153,6 +167,7 @@ func _process(delta: float) -> void:
 		if _heartbeat >= HEARTBEAT_S:
 			_heartbeat = 0.0
 			Haptics.play(&"pressure")
+			_free_counter.throb()
 	else:
 		_heartbeat = 0.0
 
@@ -185,15 +200,36 @@ func _on_tap() -> void:
 
 func _on_prism_rotated(index: int) -> void:
 	_prism_view.set_active(index)
+	_update_chute()
 
 
 func _on_bin_filled(color: int) -> void:
 	_prism_view.close_exit(color)
+	_update_chute()
 
 
 func _on_combo_changed(step: int) -> void:
 	_prism_view.set_combo(step)
-	_free_counter.set_combo(step)
+
+
+func _on_near_miss() -> void:
+	_juice.slow_motion(0.5, 0.3)
+	_free_counter.show_near_miss()
+	Haptics.play(&"pressure")
+
+
+func _on_speed_step(_step: int) -> void:
+	_belt_view.run_streak()
+	_free_counter.show_faster()
+
+
+func _update_chute() -> void:
+	var color := _sim.prism.active_color()
+	if _sim.prism.is_full(color) or not _bins.has(color):
+		_chute.clear()
+		return
+	var bin: BinView = _bins[color]
+	_chute.point_to(_prism_view.position + Vector2(0.0, PrismView.RIM), bin.position - Vector2(0.0, BinView.SIZE.y / 2.0), color)
 
 
 func _on_pressure_changed(_value: float) -> void:
@@ -208,6 +244,10 @@ func _on_item_sorted(slot: int, item: ItemState) -> void:
 	var bin: BinView = _bins[item.color]
 	var generation := _generation
 	var combo_step := _sim.combo_step()
+	_belt_view.add_trail(item.color, item.laps)
+	if _sim.combo >= 2:
+		_combo_pops[_next_pop].pop("×%d" % _sim.combo, item.color, _prism_view.position - Vector2(0.0, PrismView.RIM + 40.0))
+		_next_pop = (_next_pop + 1) % _combo_pops.size()
 	var tween := view.animate().set_parallel(true)
 	tween.tween_property(view, "position", bin.position + Vector2(0.0, 20.0), FLIGHT_S) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
