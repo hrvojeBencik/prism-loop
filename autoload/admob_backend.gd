@@ -13,6 +13,8 @@ var _rewarded: RewardedAd
 var _interstitial_loader := InterstitialAdLoader.new()
 var _rewarded_loader := RewardedAdLoader.new()
 var _initialized := false
+## The ad on screen now; only its callbacks count.
+var _showing: Object
 
 
 ## True on a device build that carries the native plugin.
@@ -49,16 +51,12 @@ func show_interstitial(done: Callable) -> void:
 		return
 	var ad := _interstitial
 	_interstitial = null
+	_showing = ad
 	var callbacks := FullScreenContentCallback.new()
-	callbacks.on_ad_dismissed_full_screen_content = func() -> void:
-		ad.destroy()
-		_load_interstitial()
-		done.call_deferred()
+	callbacks.on_ad_dismissed_full_screen_content = func() -> void: _closed(ad, done, [])
 	callbacks.on_ad_failed_to_show_full_screen_content = func(error: AdError) -> void:
 		print("ads: interstitial failed to show: %s" % error.message)
-		ad.destroy()
-		_load_interstitial()
-		done.call_deferred()
+		_closed(ad, done, [])
 	ad.full_screen_content_callback = callbacks
 	ad.show()
 
@@ -71,21 +69,33 @@ func show_rewarded(done: Callable) -> void:
 		return
 	var ad := _rewarded
 	_rewarded = null
+	_showing = ad
 	var earned := [false]
 	var callbacks := FullScreenContentCallback.new()
-	callbacks.on_ad_dismissed_full_screen_content = func() -> void:
-		ad.destroy()
-		_load_rewarded()
-		done.call_deferred(earned[0])
+	callbacks.on_ad_dismissed_full_screen_content = func() -> void: _closed(ad, done, [earned[0]])
 	callbacks.on_ad_failed_to_show_full_screen_content = func(error: AdError) -> void:
 		print("ads: rewarded failed to show: %s" % error.message)
-		ad.destroy()
-		_load_rewarded()
-		done.call_deferred(false)
+		_closed(ad, done, [false])
 	ad.full_screen_content_callback = callbacks
 	var reward := OnUserEarnedRewardListener.new()
 	reward.on_user_earned_reward = func(_item: RewardedItem) -> void: earned[0] = true
 	ad.show(reward)
+
+
+## Runs once per shown ad. Ads from one loader share a uid, so the plugin's signal reaches every
+## old ad too; those are ignored. Replacing the callbacks breaks the ad <-> callback cycle so the
+## old ad is freed.
+func _closed(ad: Object, done: Callable, args: Array) -> void:
+	if ad != _showing:
+		return
+	_showing = null
+	ad.set("full_screen_content_callback", FullScreenContentCallback.new())
+	ad.call("destroy")
+	if ad is InterstitialAd:
+		_load_interstitial()
+	else:
+		_load_rewarded()
+	done.bindv(args).call_deferred()
 
 
 func _initialize() -> void:
@@ -111,6 +121,8 @@ func _load_interstitial() -> void:
 	callback.on_ad_loaded = func(ad: InterstitialAd) -> void: _interstitial = ad
 	callback.on_ad_failed_to_load = func(error: LoadAdError) -> void:
 		print("ads: interstitial failed to load: %s" % error.message)
+	# A new loader per load gives each ad its own uid.
+	_interstitial_loader = InterstitialAdLoader.new()
 	_interstitial_loader.load(_unit("interstitial"), AdRequest.new(), callback)
 
 
@@ -121,4 +133,5 @@ func _load_rewarded() -> void:
 	callback.on_ad_loaded = func(ad: RewardedAd) -> void: _rewarded = ad
 	callback.on_ad_failed_to_load = func(error: LoadAdError) -> void:
 		print("ads: rewarded failed to load: %s" % error.message)
+	_rewarded_loader = RewardedAdLoader.new()
 	_rewarded_loader.load(_unit("rewarded"), AdRequest.new(), callback)

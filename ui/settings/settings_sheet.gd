@@ -4,13 +4,17 @@ extends CanvasLayer
 
 signal closed
 
-const ROW_SIZE := Vector2(760, 120)
+## 48 dp at the 1080-unit-wide base resolution on a 412 dp phone (spec "Touch targets").
+const TOUCH_MIN := 126.0
+const ROW_SIZE := Vector2(760, TOUCH_MIN)
 
 ## The save to edit; defaults to the shared one.
 var store: SaveStore
 
 var _root: ColorRect
 var _box: VBoxContainer
+## The last purchase result ("Purchase failed", "Ads removed", ...), shown under the Ads rows.
+var _message := ""
 
 
 func _ready() -> void:
@@ -24,24 +28,42 @@ func _ready() -> void:
 	_root.theme = InkTheme.build()
 	_root.visible = false
 	add_child(_root)
+	# The rows are taller than a short screen, so the sheet scrolls.
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_root.add_child(scroll)
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scroll.offset_top = 120.0
+	scroll.offset_bottom = -(TOUCH_MIN + 120.0)
+	var center := CenterContainer.new()
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(center)
 	_box = VBoxContainer.new()
-	_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	_box.add_theme_constant_override("separation", 24)
-	_box.anchor_left = 0.5
-	_box.anchor_right = 0.5
-	_box.anchor_top = 0.5
-	_box.anchor_bottom = 0.5
-	_box.offset_left = -400.0
-	_box.offset_right = 400.0
-	_box.offset_top = -800.0
-	_box.offset_bottom = 800.0
-	_root.add_child(_box)
-	Iap.finished.connect(func(_message: String) -> void:
+	_box.add_theme_constant_override("separation", 12)
+	center.add_child(_box)
+	# Done stays on screen below the scrolling rows.
+	var done := Button.new()
+	done.text = "Done"
+	done.custom_minimum_size = ROW_SIZE
+	done.focus_mode = Control.FOCUS_NONE
+	done.pressed.connect(close)
+	_root.add_child(done)
+	done.anchor_left = 0.5
+	done.anchor_right = 0.5
+	done.anchor_top = 1.0
+	done.anchor_bottom = 1.0
+	done.offset_left = -ROW_SIZE.x / 2.0
+	done.offset_right = ROW_SIZE.x / 2.0
+	done.offset_top = -(TOUCH_MIN + 80.0)
+	done.offset_bottom = -80.0
+	Iap.finished.connect(func(message: String) -> void:
+		_message = message
 		if _root.visible:
 			_rebuild())
 
 
 func open() -> void:
+	_message = ""
 	_rebuild()
 	_root.visible = true
 
@@ -100,7 +122,7 @@ func _rebuild() -> void:
 			button.text = "%s   %d-day streak" % [skin["name"], int(skin["days"])]
 			button.disabled = true
 		button.theme_type_variation = &"TextButton"
-		button.custom_minimum_size = Vector2(ROW_SIZE.x, 96)
+		button.custom_minimum_size = ROW_SIZE
 		button.focus_mode = Control.FOCUS_NONE
 		button.pressed.connect(select_skin.bind(id))
 		_box.add_child(button)
@@ -108,12 +130,8 @@ func _rebuild() -> void:
 	if not store.ads_removed:
 		_box.add_child(_row("Remove ads   %s" % Iap.PRICE_TEXT, &"remove_ads"))
 	_box.add_child(_row("Restore purchases", &"restore"))
-	var done := Button.new()
-	done.text = "Done"
-	done.custom_minimum_size = ROW_SIZE
-	done.focus_mode = Control.FOCUS_NONE
-	done.pressed.connect(close)
-	_box.add_child(done)
+	if _message != "":
+		_box.add_child(InkTheme.body(_message, Palette.TEXT_DIM))
 
 
 func press(action: StringName) -> void:
@@ -135,7 +153,11 @@ func _row(text: String, action: StringName) -> Button:
 	var button := Button.new()
 	button.text = text
 	button.theme_type_variation = &"TextButton"
-	button.custom_minimum_size = Vector2(ROW_SIZE.x, 96)
+	button.custom_minimum_size = ROW_SIZE
 	button.focus_mode = Control.FOCUS_NONE
 	button.pressed.connect(press.bind(action))
 	return button
+
+
+func message_text() -> String:
+	return _message

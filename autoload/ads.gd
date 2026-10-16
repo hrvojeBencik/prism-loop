@@ -3,14 +3,20 @@ extends Node
 
 ## Set before the node enters the tree to inject one (tests); otherwise a fake is created.
 var backend: Variant
+## The save holding the interstitial counters; defaults to the shared one. Tests inject their own.
+var store: SaveStore
 var rules := AdRules.new()
-## Seconds since start; tests replace it.
-var clock_s := func() -> float: return Time.get_ticks_msec() / 1000.0
+## Unix seconds, so the 90 s gap holds across app restarts; tests replace it.
+var clock_s := func() -> float: return Time.get_unix_time_from_system()
 
 var _rewarded_open := false
+var _leaving := false
 
 
 func _ready() -> void:
+	if store == null:
+		store = Save.store
+	rules.restore(store.levels_since_interstitial, store.last_interstitial_unix)
 	if backend == null and AdMobBackend.available():
 		var admob := AdMobBackend.new()
 		admob.start()
@@ -22,15 +28,33 @@ func _ready() -> void:
 
 
 ## Called when the player leaves a finished level. Shows an interstitial when the rules allow,
-## then calls `then`.
+## then calls `then`. Further calls while that ad is up are ignored.
 func after_level(number: int, won: bool, then: Callable) -> void:
+	if _leaving:
+		return
 	var now: float = clock_s.call()
-	if not rules.level_finished(number, won, now, Save.store.ads_removed):
+	var show := rules.level_finished(number, won, now, store.ads_removed)
+	if show:
+		rules.shown(now)
+	_save_counters()
+	if not show:
 		then.call()
 		return
-	rules.shown(now)
+	_leaving = true
 	Analytics.ad_event(&"interstitial", &"level_end")
-	backend.show_interstitial(then)
+	backend.show_interstitial(func() -> void:
+		_leaving = false
+		then.call())
+
+
+## A lost level counts toward "every 2 levels" but never shows an ad.
+func level_lost(number: int) -> void:
+	rules.level_finished(number, false, clock_s.call(), store.ads_removed)
+	_save_counters()
+
+
+func is_leaving() -> bool:
+	return _leaving
 
 
 ## Shows a rewarded ad; `done.call(granted)`. A failed ad still grants (architecture).
@@ -46,3 +70,7 @@ func show_rewarded(placement: StringName, done: Callable) -> void:
 
 func is_rewarded_open() -> bool:
 	return _rewarded_open
+
+
+func _save_counters() -> void:
+	store.set_interstitial_counters(rules.finished_since(), rules.last_shown_s())

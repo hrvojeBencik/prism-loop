@@ -9,6 +9,9 @@ func _ads() -> Node:
 	var ads: Node = auto_free(AdsScript.new())
 	ads.backend = FakeAdsBackend.new()
 	ads.clock_s = func() -> float: return _now
+	var store := SaveStore.new("user://test_ads_save.json", "user://none.cfg")
+	store.reset()
+	ads.store = store
 	add_child(ads)
 	return ads
 
@@ -55,3 +58,14 @@ func test_desktop_without_the_native_plugin_uses_the_fake() -> void:
 	add_child(ads)
 	assert_bool(AdMobBackend.available()).is_false()
 	assert_bool(ads.backend is FakeAdsBackend).is_true()
+
+
+func test_leaving_twice_while_an_ad_shows_goes_once() -> void:
+	var ads := _ads()
+	var went := [0]
+	ads.after_level(8, true, func() -> void: went[0] += 1)
+	ads.after_level(8, true, func() -> void: went[0] += 1)
+	assert_bool(ads.is_leaving()).is_true()
+	await await_millis(100)
+	assert_int(went[0]).is_equal(1)
+	assert_bool(ads.is_leaving()).is_false()

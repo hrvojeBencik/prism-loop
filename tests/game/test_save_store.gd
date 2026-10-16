@@ -139,3 +139,11 @@ func test_ads_removed_persists() -> void:
 	var store := _store()
 	store.set_ads_removed(true)
 	assert_bool(_store().ads_removed).is_true()
+
+
+func test_interstitial_counters_persist() -> void:
+	var store := _store()
+	store.set_interstitial_counters(1, 1792170000.0)
+	var again := _store()
+	assert_int(again.levels_since_interstitial).is_equal(1)
+	assert_float(again.last_interstitial_unix).is_equal(1792170000.0)

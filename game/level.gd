@@ -353,7 +353,7 @@ func _on_level_lost(reason: StringName) -> void:
 	print("level_lost reason=%s t=%.1f" % [reason, Time.get_ticks_msec() / 1000.0])
 	Analytics.level_fail(_sim.data.number, reason, _sim.sorted_count)
 	# Losses count toward "every 2 levels" but never show an interstitial.
-	Ads.rules.level_finished(_sim.data.number, false, Ads.clock_s.call(), Save.store.ads_removed)
+	Ads.level_lost(_sim.data.number)
 	await get_tree().create_timer(0.4, true, false, true).timeout
 	if generation == _generation:
 		var bins: Array = []
@@ -438,6 +438,9 @@ func _apply_skin() -> void:
 
 ## Leaving a won level may show an interstitial first; leaving any other way never does.
 func _leave(then: Callable) -> void:
+	# A second tap while the interstitial opens must not navigate again.
+	if Ads.is_leaving():
+		return
 	if _won and not _daily and (_sim.data.number != 1 or Save.store.tutorial_done):
 		_won = false
 		Ads.after_level(_sim.data.number, true, then)
