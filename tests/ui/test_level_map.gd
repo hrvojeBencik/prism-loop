@@ -41,3 +41,13 @@ func test_only_the_current_level_node_processes_each_frame() -> void:
 		if child is LevelNode and child.is_processing():
 			processing.append(child.number)
 	assert_array(processing).contains_exactly([1])
+
+
+func test_streak_chip_opens_the_streak_sheet() -> void:
+	var map: Control = auto_free(load("res://ui/level_map/level_map.tscn").instantiate())
+	add_child(map)
+	await get_tree().process_frame
+	var sheets := map.find_children("*", "StreakSheet", true, false)
+	assert_int(sheets.size()).is_equal(1)
+	map.streak_chip().pressed.emit()
+	assert_bool((sheets[0] as StreakSheet).is_open()).is_true()

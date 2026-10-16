@@ -8,6 +8,7 @@ var _content: Control
 ## Safe-area inset: the whole path moves down by it, so level 60 stays below the header bar.
 var _inset := 0.0
 var _width := 0.0
+var _streak_chip: StreakChip
 
 
 func _ready() -> void:
@@ -54,64 +55,41 @@ func _ready() -> void:
 	# Fully opaque: HDR 2D blends in linear light, so partial alpha lets nodes show through.
 	bar.color = Palette.BACKGROUND
 	bar.position = Vector2.ZERO
-	bar.size = Vector2(width, 330.0 + top_inset)
+	bar.size = Vector2(width, MapLayout.BAR_HEIGHT + top_inset)
 	add_child(bar)
-	var title := InkTheme.caps_label("Prism Loop", Palette.TEXT)
-	title.size = Vector2(width, 60.0)
-	title.position = Vector2(0.0, 70.0 + top_inset)
-	add_child(title)
-	var total := InkTheme.body("★ %d" % Save.store.total_stars(), Palette.TEXT_DIM)
-	total.size = Vector2(width, 60.0)
-	total.position = Vector2(0.0, 120.0 + top_inset)
-	add_child(total)
-	var flame := Flame.new()
-	flame.setup(Save.store.streak.count)
-	flame.position = Vector2(48.0, 70.0 + top_inset)
-	add_child(flame)
+	var stars := StarChip.make(Save.store.total_stars())
+	stars.position = Vector2(width - MapLayout.SIDE - IconButton.ROUND - 24.0 - StarChip.SIZE.x, 60.0 + top_inset)
+	add_child(stars)
 	var today := Clock.today()
-	var freeze_count := Save.store.streak.freezes
-	var freezes := InkTheme.body("%d freeze%s" % [freeze_count, "" if freeze_count == 1 else "s"], Palette.TEXT_DIM)
-	freezes.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	freezes.position = Vector2(48.0, 150.0 + top_inset)
-	add_child(freezes)
-	if Save.store.streak.can_earn_ad_freeze(today):
-		var earn := Button.new()
-		earn.text = "▶ +1 freeze"
-		earn.theme_type_variation = &"TextButton"
-		earn.focus_mode = Control.FOCUS_NONE
-		earn.position = Vector2(32.0, 210.0 + top_inset)
-		earn.pressed.connect(func() -> void:
-			Ads.show_rewarded(&"streak_freeze", func(granted: bool) -> void:
-				if granted and Save.store.streak.grant_ad_freeze(today):
-					Save.store.write()
-				Router.go_to_map()))
-		add_child(earn)
-	var gear := Button.new()
-	gear.text = "Settings"
-	gear.theme_type_variation = &"TextButton"
-	gear.focus_mode = Control.FOCUS_NONE
-	gear.position = Vector2(width - 300.0, 70.0 + top_inset)
+	var streak_sheet := StreakSheet.new()
+	add_child(streak_sheet)
+	streak_sheet.earn = func() -> void:
+		Ads.show_rewarded(&"streak_freeze", func(granted: bool) -> void:
+			if granted and Save.store.streak.grant_ad_freeze(today):
+				Save.store.write()
+			Router.go_to_map())
+	var chip := StreakChip.make(Save.store.streak.count, Save.store.streak.freezes)
+	chip.position = Vector2(MapLayout.SIDE, 60.0 + top_inset)
+	chip.pressed.connect(func() -> void: streak_sheet.open(Save.store.streak, today))
+	add_child(chip)
+	_streak_chip = chip
+	var gear := IconButton.make(&"gear")
+	gear.position = Vector2(width - MapLayout.SIDE - IconButton.ROUND, 52.0 + top_inset)
 	add_child(gear)
 	var sheet := SettingsSheet.new()
 	add_child(sheet)
 	gear.pressed.connect(sheet.open)
 	if Save.store.daily_unlocked():
-		var daily := Button.new()
-		var done := Save.store.daily_done_date == Clock.today()
-		daily.text = "Daily  ✓" if done else "Daily challenge"
-		daily.theme_type_variation = &"OutlineButton"
-		daily.focus_mode = Control.FOCUS_NONE
-		daily.custom_minimum_size = Vector2(520, 110)
-		daily.position = Vector2(width - 600.0, 200.0 + top_inset)
-		daily.disabled = done
+		var daily := DailyCard.make(Save.store.daily_done_date == today, width - 2.0 * MapLayout.SIDE)
+		daily.position = Vector2(MapLayout.SIDE, 210.0 + top_inset)
 		daily.pressed.connect(Router.go_to_daily)
 		add_child(daily)
 	var banner := Banner.new()
 	add_child(banner)
 	if bool(refreshed["reset"]):
-		banner.show_text("Streak reset", 360.0 + top_inset)
+		banner.show_text("Streak reset", MapLayout.BAR_HEIGHT + 30.0 + top_inset)
 	elif int(refreshed["used"]) > 0:
-		banner.show_text("Streak freeze used", 360.0 + top_inset)
+		banner.show_text("Streak freeze used", MapLayout.BAR_HEIGHT + 30.0 + top_inset)
 	if OS.is_debug_build():
 		var unlock := Button.new()
 		unlock.text = "Unlock all"
@@ -121,9 +99,19 @@ func _ready() -> void:
 			Save.store.unlock_all(LevelCatalog.COUNT)
 			Router.go_to_map())
 		add_child(unlock)
+	if OS.is_debug_build() and OS.get_cmdline_user_args().has("--preview=settings"):
+		sheet.open()
+	if OS.is_debug_build() and OS.get_cmdline_user_args().has("--preview=streak"):
+		streak_sheet.open(Save.store.streak, today)
 	await get_tree().process_frame
+	if not is_inside_tree():
+		return
 	var target := _node_pos(next if next > 0 else LevelCatalog.COUNT).y
 	_scroll.scroll_vertical = int(target - get_viewport().get_visible_rect().size.y / 2.0)
+
+
+func streak_chip() -> StreakChip:
+	return _streak_chip
 
 
 func _draw_path() -> void:

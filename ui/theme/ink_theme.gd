@@ -50,6 +50,17 @@ static func build() -> Theme:
 	return theme
 
 
+## A raised card: surface fill, hairline edge, 40 px corners.
+static func card(radius := 40) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = Palette.SURFACE
+	box.border_color = Palette.SURFACE_LINE
+	box.set_border_width_all(2)
+	box.set_corner_radius_all(radius)
+	box.anti_aliasing = true
+	return box
+
+
 static func spaced(font: Font, spacing: int) -> FontVariation:
 	var variation := FontVariation.new()
 	variation.base_font = font

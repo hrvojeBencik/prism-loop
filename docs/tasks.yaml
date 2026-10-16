@@ -332,3 +332,17 @@ tasks:
     done: 2026-10-17
     estimate_h: 3
     note: Decision 027
+  - id: T049
+    milestone: M7
+    title: Make the map scroll at 120 fps
+    status: done
+    done: 2026-10-17
+    estimate_h: 1
+  - id: T050
+    milestone: M7
+    title: Refresh the map header, pause, settings, win and lose screens and explain
+      the streak
+    status: done
+    done: 2026-10-17
+    estimate_h: 5
+    note: Decision 028

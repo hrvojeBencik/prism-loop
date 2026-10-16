@@ -26,12 +26,12 @@ func test_remove_ads_row_hides_once_bought() -> void:
 	sheet.store = store
 	add_child(sheet)
 	sheet.open()
-	assert_bool(sheet.has_row("Remove ads   3.99 USD")).is_true()
+	assert_bool(sheet.has_row("Remove ads")).is_true()
 	assert_bool(sheet.has_row("Restore purchases")).is_true()
 	store.set_ads_removed(true)
 	sheet.open()
 	await get_tree().process_frame
-	assert_bool(sheet.has_row("Remove ads   3.99 USD")).is_false()
+	assert_bool(sheet.has_row("Remove ads")).is_false()
 
 
 func test_purchase_messages_are_shown() -> void:

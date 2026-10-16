@@ -115,6 +115,7 @@ func _ready() -> void:
 	_read_user_args()
 	Screenshot.from_args(self)
 	load_level(_index)
+	_preview_from_args()
 
 
 func load_level(index: int) -> void:
@@ -360,6 +361,7 @@ func _on_level_won(stars: int) -> void:
 	await get_tree().create_timer(0.6, true, false, true).timeout
 	if generation == _generation:
 		_hud.show_win(stars, {"last": _index == _levels.size() - 1, "streak": streak, "best_combo": _sim.best_combo, "time_s": _sim.elapsed,
+			"misses": _sim.misses,
 			"trails": _belt_view.trail_drawing(), "bounds": _belt_view.loop_bounds(),
 			"outline": _belt_view.loop_outline()})
 
@@ -413,6 +415,28 @@ func _read_user_args() -> void:
 			Save.store.reset()
 		elif arg.begins_with("--quit-after="):
 			_quit_later(float(arg.trim_prefix("--quit-after=")))
+
+
+## Debug only: `--preview=win|lose|pause` opens that screen with sample numbers, for screenshots.
+func _preview_from_args() -> void:
+	if not OS.is_debug_build():
+		return
+	for arg in OS.get_cmdline_user_args():
+		if not arg.begins_with("--preview="):
+			continue
+		_sim.hold = true
+		match arg.trim_prefix("--preview="):
+			"win":
+				_hud.show_win(3, {"last": false, "streak": {"count": 3, "increased": true, "skin": "ember"}, "best_combo": 14,
+					"time_s": 48.2, "misses": 1, "trails": _belt_view.trail_drawing(), "bounds": _belt_view.loop_bounds(),
+					"outline": _belt_view.loop_outline()})
+			"lose":
+				var bins: Array = []
+				for color in _sim.data.colors:
+					bins.append({"color": color, "count": 5 + color, "target": _sim.data.bin_target})
+				_hud.show_lose(18, _sim.total_items(), true, bins)
+			"pause":
+				_hud.set_paused(true)
 
 
 func _quit_later(seconds: float) -> void:
