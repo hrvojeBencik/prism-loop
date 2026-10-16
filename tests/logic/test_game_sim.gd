@@ -136,3 +136,14 @@ func test_filling_the_active_bin_rotates_to_next_open_exit() -> void:
 	TestLevels.run(sim, 5.0)
 	assert_array(rotations).contains_exactly([1])
 	assert_array(order).contains_exactly(["filled", "rotated"])
+
+
+func test_hold_freezes_belt_feeder_and_clock() -> void:
+	var sim := GameSim.new(TestLevels.make([0, 1], 8, 6, [0], 100.0))
+	sim.hold = true
+	TestLevels.run(sim, 3.0)
+	assert_float(sim.belt.offset).is_equal(0.0)
+	assert_float(sim.elapsed).is_equal(0.0)
+	assert_int(sim.belt.occupied_count()).is_equal(0)
+	sim.tap()
+	assert_int(sim.prism.active_index).is_equal(1)

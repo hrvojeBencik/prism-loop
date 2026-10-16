@@ -9,6 +9,8 @@ const BIN_SPACING := 236.0
 const FLIGHT_S := 0.18
 const BOT_TAP_INTERVAL := 0.12
 const HEARTBEAT_S := 1.0
+const TUTORIAL_TEXT_ABOVE := 440.0
+const TUTORIAL_RIPPLE_OFFSET := Vector2(230.0, 200.0)
 
 var _levels: Array[LevelData] = []
 var _index := 0
@@ -26,6 +28,10 @@ var _heartbeat := 0.0
 var _paused := false
 var _autoplay := false
 var _bot_cooldown := 0.0
+var _progress := ProgressStore.new()
+var _tutorial := TutorialController.new()
+var _overlay: TutorialOverlay
+var _banner: Banner
 
 
 func _ready() -> void:
@@ -51,6 +57,13 @@ func _ready() -> void:
 	_juice.setup(camera, effects)
 	_hud = Hud.new()
 	add_child(_hud)
+	_overlay = TutorialOverlay.new()
+	add_child(_overlay)
+	_banner = Banner.new()
+	add_child(_banner)
+	_hud.replay_tutorial_pressed.connect(func() -> void:
+		_progress.reset()
+		load_level(0))
 	_hud.restart_pressed.connect(func() -> void: load_level(_index))
 	_hud.prev_pressed.connect(func() -> void: load_level(_index - 1))
 	_hud.next_pressed.connect(func() -> void: load_level(_index + 1))
@@ -68,6 +81,8 @@ func _ready() -> void:
 
 func load_level(index: int) -> void:
 	get_tree().paused = false
+	_tutorial.abort()
+	Engine.time_scale = 1.0
 	_generation += 1
 	_juice.reset()
 	_index = posmod(index, _levels.size())
@@ -98,15 +113,38 @@ func load_level(index: int) -> void:
 		_bins[colors[i]] = bin
 	_heartbeat = 0.0
 	_on_pressure_changed(0.0)
+	_overlay.show_step(0)
+	if _index == 0 and not _progress.tutorial_done:
+		_tutorial = TutorialController.new()
+		_tutorial.step_changed.connect(_on_tutorial_step)
+		_tutorial.time_scale_requested.connect(func(s: float) -> void: Engine.time_scale = s)
+		_tutorial.finished.connect(func() -> void:
+			_progress.mark_tutorial_done()
+			_overlay.show_step(0))
+		_tutorial.start(_sim)
+	for banner in Banners.for_level(_levels, _index):
+		var id: String = banner["id"]
+		if not _progress.has_seen(id):
+			var text: String = banner["text"]
+			_banner.show_text(text, InputZone.TOP_HUD + _hud.top_inset + 40.0)
+			_progress.mark_seen(id)
+			break
 
 
 func _process(delta: float) -> void:
 	if _paused:
 		return
 	_sim.step(delta)
+	if _tutorial.active:
+		_tutorial.update(delta / maxf(Engine.time_scale, 0.01))
+		if _tutorial.step == 2 and _tutorial.watched_slot >= 0:
+			var item_pos := _to_screen(_belt_view.item_position(_tutorial.watched_slot))
+			var prism_pos := _to_screen(_prism_view.position)
+			_overlay.set_spotlight((item_pos + prism_pos) / 2.0, item_pos.distance_to(prism_pos) / 2.0 + 140.0)
 	if _autoplay:
 		_bot_cooldown -= delta
-		if _bot_cooldown <= 0.0 and AutoplayBot.wants_tap(_sim):
+		var needs_tap := _sim.hold or AutoplayBot.wants_tap(_sim)
+		if _bot_cooldown <= 0.0 and needs_tap:
 			_bot_cooldown = BOT_TAP_INTERVAL
 			_on_tap()
 	if _sim.state == GameSim.State.PLAYING and _danger == Danger.Level.DANGER:
@@ -181,6 +219,7 @@ func _on_item_landed(view: ItemView, bin: BinView, generation: int, combo_step: 
 		return
 	_belt_view.release(view)
 	bin.add_one()
+	_tutorial.on_sort_landed()
 	_juice.sparks(bin.position + Vector2(0.0, -40.0), bin.color_id)
 	Audio.play_sort(bin.color_id, combo_step)
 	Haptics.play(&"sort", combo_step)
@@ -191,6 +230,7 @@ func _on_item_landed(view: ItemView, bin: BinView, generation: int, combo_step: 
 
 
 func _on_level_won(stars: int) -> void:
+	_tutorial.finish_now()
 	var generation := _generation
 	Haptics.play(&"win")
 	Audio.play_win()
@@ -239,6 +279,8 @@ func _read_user_args() -> void:
 			screenshot_path = arg.trim_prefix("--screenshot=")
 		elif arg.begins_with("--screenshot-at="):
 			screenshot_at = float(arg.trim_prefix("--screenshot-at="))
+		elif arg == "--reset-progress":
+			_progress.reset()
 		elif arg.begins_with("--quit-after="):
 			_quit_later(float(arg.trim_prefix("--quit-after=")))
 	if screenshot_path != "":
@@ -267,3 +309,28 @@ func _quit_later(seconds: float) -> void:
 func _on_continue_pressed() -> void:
 	if _sim.continue_after_loss():
 		_hud.hide_overlay()
+
+
+func _on_tutorial_step(step: int) -> void:
+	_overlay.show_step(step)
+	var prism_pos := _to_screen(_prism_view.position)
+	match step:
+		1:
+			_overlay.set_spotlight(prism_pos, 220.0)
+			# Text sits above the free counter and the ripple beside it, so neither covers the number.
+			_overlay.set_ripple(_to_screen(_belt_view.loop_center() + TUTORIAL_RIPPLE_OFFSET))
+			_overlay.set_text_y(_to_screen(_belt_view.loop_center()).y - TUTORIAL_TEXT_ABOVE)
+		2:
+			_overlay.set_text_y(_to_screen(_belt_view.loop_center()).y - TUTORIAL_TEXT_ABOVE)
+		3:
+			var bins_pos := _to_screen(Vector2(BASE_SIZE.x / 2.0, BIN_Y - BinView.SIZE.y / 2.0))
+			_overlay.set_text_y(bins_pos.y - 520.0)
+			_overlay.set_arrow(bins_pos + Vector2(0.0, -360.0), bins_pos + Vector2(0.0, -40.0))
+		4:
+			var counter_pos := _to_screen(_free_counter.position)
+			_overlay.set_text_y(counter_pos.y + 260.0)
+			_overlay.set_arrow(counter_pos + Vector2(0.0, 250.0), counter_pos + Vector2(0.0, 120.0))
+
+
+func _to_screen(local: Vector2) -> Vector2:
+	return get_global_transform_with_canvas() * local

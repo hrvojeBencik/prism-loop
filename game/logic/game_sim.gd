@@ -36,6 +36,8 @@ var best_combo := 0
 var sorted_count := 0
 var min_free: int
 var continue_used := false
+## True freezes the belt, the feeder and the clock (tutorial step 1). Taps still rotate.
+var hold := false
 
 var _feeder_point: float
 var _last_pressure := -1.0
@@ -103,7 +105,7 @@ func distance_to_prism(slot: int) -> float:
 
 
 func step(delta: float) -> void:
-	if state != State.PLAYING:
+	if state != State.PLAYING or hold:
 		return
 	var dt := minf(delta, MAX_STEP)
 	elapsed += dt
