@@ -9,3 +9,6 @@ reports/
 # GameAnalytics iOS libraries (101 MB): tools/install_gameanalytics.sh
 addons/GameAnalytics/lib/ios/
 addons/GameAnalytics/bin/ios/
+
+# Public website (its own repo: hrvojeBencik/hrvojeBencik.github.io)
+/site/

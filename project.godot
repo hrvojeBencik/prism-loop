@@ -55,7 +55,7 @@ pointing/emulate_touch_from_mouse=true
 
 [prism_loop]
 
-privacy_url=""
+privacy_url="https://hrvojebencik.github.io/prism-loop/privacy/"
 
 [rendering]
 

@@ -11,7 +11,10 @@ Copy-paste ready. US English (store search is mostly "color", not "colour").
 | Content rating | Everyone (Play), 4+ (App Store) | |
 | Price | Free, contains ads | |
 | Support / contact email | hrvojebencik1@gmail.com | |
-| Privacy policy URL | the URL where you host store/privacy-policy.html | |
+| Privacy policy URL | https://hrvojebencik.github.io/prism-loop/privacy/ | |
+| Support URL (App Store) | https://hrvojebencik.github.io/prism-loop/support/ | |
+| Marketing URL / Website | https://hrvojebencik.github.io/prism-loop/ | |
+| Developer website (Play contact details, AdMob app-ads.txt) | https://hrvojebencik.github.io | |
 
 ## App Store only
 
