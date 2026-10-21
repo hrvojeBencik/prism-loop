@@ -21,7 +21,7 @@ Copy-paste ready. US English (store search is mostly "color", not "colour").
 | Field | Text | Limit |
 |---|---|---|
 | Subtitle | One tap. Sort the light. | 30 |
-| Keywords | color,sort,ball,puzzle,tap,brain,relaxing,match,loop,belt,offline,casual,daily,streak,minimal | 100 |
+| Keywords | ball,brain,colour,relaxing,match,logic,reflex,arcade,zen,belt,offline,casual,daily,streak,minimal (words in the name and subtitle are already indexed, so they are not repeated) | 100 |
 | Promotional text | New: a daily challenge and streaks that unlock glowing prisms. Can you clear all 60 levels with 3 stars? | 170 |
 
 ## Google Play only
