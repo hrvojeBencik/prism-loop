@@ -169,7 +169,7 @@ func _purchases() -> void:
 	var buy: Array = []
 	if not store.ads_removed:
 		var remove := InkRow.make(&"noads", "Remove ads", InkRow.Accessory.VALUE, CARD_WIDTH)
-		remove.value_text = Iap.PRICE_TEXT
+		remove.value_text = Iap.price_text()
 		remove.pressed.connect(press.bind(&"remove_ads"))
 		buy.append(remove)
 	var restore := InkRow.make(&"restart", "Restore purchases", InkRow.Accessory.CHEVRON, CARD_WIDTH)

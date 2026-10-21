@@ -307,10 +307,10 @@ tasks:
     milestone: M6
     title: Wire store billing (godot-iap) and GameAnalytics once accounts and keys
       exist
-    status: todo
+    status: done
     estimate_h: 4
-    note: GameAnalytics and real AdMob ids done 2026-10-17; billing needs Play
-      Console and App Store Connect
+    note: GameAnalytics and real AdMob ids done 2026-10-17; billing through
+      godot-iap 4.0.3 done 2026-10-21 (decision 030)
   - id: T046
     milestone: M7
     title: Draft the app icon with the game's own renderer

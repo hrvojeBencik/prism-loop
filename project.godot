@@ -31,6 +31,7 @@ Notifications="*res://autoload/notifications.gd"
 Save="*res://autoload/save.gd"
 Analytics="*res://autoload/analytics.gd"
 Ads="*res://autoload/ads.gd"
+GodotIapPlugin="*res://addons/godot-iap/godot_iap.gd"
 Iap="*res://autoload/iap.gd"
 Router="*res://autoload/router.gd"
 ButtonFeel="*res://autoload/button_feel.gd"
@@ -47,7 +48,7 @@ window/handheld/orientation=1
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/GameAnalytics/plugin.cfg", "res://addons/admob/plugin.cfg", "res://addons/gdUnit4/plugin.cfg")
+enabled=PackedStringArray("res://addons/GameAnalytics/plugin.cfg", "res://addons/admob/plugin.cfg", "res://addons/gdUnit4/plugin.cfg", "res://addons/godot-iap/plugin.cfg")
 
 [input_devices]
 
