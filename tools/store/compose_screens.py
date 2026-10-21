@@ -7,7 +7,7 @@ gets a neutral phone (punch-hole camera), the App Store an iPhone-style frame (D
 
 Usage: python3 tools/store/compose_screens.py <captures dir>
 Captures come from tools/store/capture.sh (1080x2340 PNGs).
-Writes store/play/*.png (1080x1920), store/appstore/*.png (1320x2868 and 1290x2796) and
+Writes store/play/*.png (1080x1920), store/appstore/*.png (1320x2868, 1290x2796 and 1206x2622) and
 store/play/feature-graphic.png (1024x500).
 """
 import os
@@ -141,7 +141,10 @@ def main():
         capture = Image.open(os.path.join(captures, name + ".png")).convert("RGB")
         slug = "%02d-%s" % (i, verb.lower())
         screenshot(capture, verb, desc, (1080, 1920), False).save(os.path.join(play, slug + ".png"))
-        screenshot(capture, verb, desc, (1320, 2868), True).save(os.path.join(apple, slug + "-6.9in.png"))
+        big = screenshot(capture, verb, desc, (1320, 2868), True)
+        big.save(os.path.join(apple, slug + "-6.9in.png"))
+        # 6.3" slot (1206x2622): same aspect as 6.9" within 0.1%, so a downscale of the 6.9" art.
+        big.resize((1206, 2622), Image.LANCZOS).save(os.path.join(apple, slug + "-6.3in.png"))
         screenshot(capture, verb, desc, (1290, 2796), True).save(os.path.join(apple, slug + "-6.7in.png"))
     feature = feature_graphic(Image.open(os.path.join(captures, "play30.png")).convert("RGB"),
         os.path.join(ROOT, "store", "icon-1024.png"))
