@@ -78,6 +78,7 @@ Prism Loop is free to play and shows ads. No sign-up, no energy timers: play as 
 | Google Play | App icon 512×512 | store/icon-512.png |
 | Google Play | Feature graphic 1024×500 | store/play/feature-graphic.png |
 | Google Play | Phone screenshots 1080×1920 | store/play/01-sort.png … 06-unlock.png |
+| Google Play | remove_ads product icon 512×512 (tools/store/make_iap_icon.py) | store/play/iap-remove-ads-512.png |
 | App Store | App icon 1024×1024 (in the build) | icon.png (same as store/icon-1024.png) |
 | App Store | iPhone 6.9" 1320×2868 | store/appstore/*-6.9in.png |
 | App Store | iPhone 6.3" 1206×2622 (the 6.1"/6.3" slot) | store/appstore/*-6.3in.png |
