@@ -1,8 +1,8 @@
 # Plan: Prism Loop
 
-Generated from tasks.yaml on 2026-10-16. Do not edit; edit tasks.yaml.
+Generated from tasks.yaml on 2026-10-21. Do not edit; edit tasks.yaml.
 
-Overall: 50/54 tasks done (93%).
+Overall: 51/54 tasks done (94%).
 
 ## M1: Validate game feel with a playable prototype on iPhone and Android (done)
 Progress: 12/12 tasks (100%). Target: 2026-10-23. Done: 2026-10-16.
@@ -74,7 +74,7 @@ Progress: 4/4 tasks (100%). Target: 2026-10-22.
 | T039 | Show the streak on the win screen and map; play the daily challenge | done | 3 |  | 2026-10-16 |
 
 ## M6: Earn from ads and the Remove ads purchase, and measure play (active)
-Progress: 5/6 tasks (83%). Target: 2026-10-27.
+Progress: 6/6 tasks (100%). Target: 2026-10-27.
 
 | Id | Task | Status | Est. h | Due | Done |
 |---|---|---|---|---|---|
@@ -83,7 +83,7 @@ Progress: 5/6 tasks (83%). Target: 2026-10-27.
 | T042 | Send analytics events for levels, ads, purchases and the streak | done | 1 |  | 2026-10-16 |
 | T043 | Show interstitials, the rewarded continue and the rewarded streak freeze | done | 3 |  | 2026-10-16 |
 | T044 | Add AdMob on Android with Google test ad ids | done | 4 |  | 2026-10-16 |
-| T045 | Wire store billing (godot-iap) and GameAnalytics once accounts and keys exist | todo | 4 |  |  |
+| T045 | Wire store billing (godot-iap) and GameAnalytics once accounts and keys exist | done | 4 |  | 2026-10-21 |
 
 ## M7: Prepare the launch with store art, listing and internal testing (active)
 Progress: 7/9 tasks (78%). Target: 2026-10-28.

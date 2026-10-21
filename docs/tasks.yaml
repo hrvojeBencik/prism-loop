@@ -308,6 +308,7 @@ tasks:
     title: Wire store billing (godot-iap) and GameAnalytics once accounts and keys
       exist
     status: done
+    done: 2026-10-21
     estimate_h: 4
     note: GameAnalytics and real AdMob ids done 2026-10-17; billing through
       godot-iap 4.0.3 done 2026-10-21 (decision 030)
