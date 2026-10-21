@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Renders the remove_ads product icon for Google Play: the app icon as a tile on the promo purple,
-with a crossed-out "AD" badge. Shown small in the purchase sheet, so it carries no words beyond "AD".
+"""Renders the remove_ads product icon for Google Play: the prism ring on the promo purple, with a
+crossed-out "AD" badge. Play masks product icons to a hexagon and dims its outer part, so all art
+stays inside a central circle of radius SAFE. Shown small, so it carries no words beyond "AD".
 
 Output: store/play/iap-remove-ads-512.png (512x512, no alpha)
 Usage: python3 tools/store/make_iap_icon.py
@@ -8,13 +9,14 @@ Usage: python3 tools/store/make_iap_icon.py
 import os
 from PIL import Image, ImageDraw, ImageFont
 
-from make_icon import RED, flat
+from make_icon import RED, art
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 PURPLE = (90, 46, 230)
 INK = (11, 11, 13)
 SIZE = 512
 SS = 4
+SAFE = 0.33  # of the canvas size, measured from the centre
 
 
 def badge(s):
@@ -36,16 +38,15 @@ def badge(s):
 def main():
     s = SIZE * SS
     canvas = Image.new("RGBA", (s, s), PURPLE + (255,))
-    # The app icon as a rounded tile, up and left so the badge can overlap its lower right.
-    t = int(s * 0.70)
-    tile = flat(t)
-    mask = Image.new("L", (t, t), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, t - 1, t - 1], radius=int(t * 0.22), fill=255)
-    tile.putalpha(mask)
-    canvas.alpha_composite(tile, (int(s * 0.09), int(s * 0.09)))
+    # The ring sits a little up and left so the badge can overlap its lower right.
+    a = int(s * 0.83)
+    ring_c = s * 0.47
+    canvas.alpha_composite(art(a, belt=False), (int(ring_c - a / 2), int(ring_c - a / 2)))
     shadow = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-    b = int(s * 0.38)
-    pos = (int(s * 0.54), int(s * 0.54))
+    b = int(s * 0.27)
+    badge_c = s * 0.63
+    pos = (int(badge_c - b / 2), int(badge_c - b / 2))
+    assert ((badge_c - s / 2) * 2 ** 0.5 + b / 2) / s <= SAFE
     ImageDraw.Draw(shadow).ellipse([pos[0], pos[1] + s * 0.012, pos[0] + b, pos[1] + b + s * 0.012], fill=(30, 10, 90, 110))
     canvas.alpha_composite(shadow)
     canvas.alpha_composite(badge(b), pos)
