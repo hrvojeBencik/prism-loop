@@ -363,9 +363,9 @@ tasks:
     title: Deliver the daily reminder through a notification plugin
     status: todo
     estimate_h: 4
-    note: Row hidden in Settings until it works; needs a device to verify. Moved
+    note: "Row hidden in Settings until it works; needs a device to verify. Moved
       to M8 2026-10-22: recommended as a top post-launch priority alongside the
-      rating prompt.
+      rating prompt."
   - id: T053
     milestone: M7
     title: Make the store package (icon, screenshots, feature graphic, listing,
