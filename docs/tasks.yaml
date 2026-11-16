@@ -31,11 +31,12 @@ milestones:
     target: 2026-10-27
   - id: M7
     title: Prepare the launch with store art, listing and internal testing
-    status: active
+    status: done
+    done: 2026-11-16
     target: 2026-10-28
   - id: M8
     title: Ship the 1.1 retention update (ratings, reminder, stars payoff, sharing)
-    status: planned
+    status: active
 tasks:
   - id: T001
     milestone: M1
@@ -376,7 +377,8 @@ tasks:
   - id: T054
     milestone: M7
     title: Set up Play Console and App Store Connect and upload the first build
-    status: in_progress
+    status: done
+    done: 2026-11-16
     estimate_h: 3
     note: Hrvoje's accounts; see the session log of 2026-10-17 for the steps.
       2026-10-22 status: iOS 1.0 submitted for App Review; Android AAB v2
@@ -406,8 +408,11 @@ tasks:
   - id: T057
     milestone: M8
     title: Add an in-app rating prompt after a strong 3-star win
-    status: todo
+    status: done
+    done: 2026-11-16
     estimate_h: 2
+    note: Decision 031. Native sheet through the in-app review plugin, plus a
+      Rate row in Settings.
   - id: T058
     milestone: M8
     title: Decide what stars unlock (worlds or skins) and build the payoff
@@ -417,8 +422,11 @@ tasks:
   - id: T059
     milestone: M8
     title: Add a share button for the win picture
-    status: todo
+    status: done
+    done: 2026-11-16
     estimate_h: 2
+    note: Decision 031. ShareCard picture and the system share sheet; not yet
+      tried on a real phone.
   - id: T060
     milestone: M8
     title: Add a full-screen streak milestone celebration
@@ -430,3 +438,38 @@ tasks:
       from the closed test
     status: todo
     estimate_h: 3
+  - id: T062
+    milestone: M8
+    title: Add the More games list fed by games.json on the website
+    status: done
+    done: 2026-11-16
+    estimate_h: 3
+    note: Decision 031. Shows nothing until games.json lists another game; add
+      Orbit Drift and Echo Path there when they launch.
+  - id: T063
+    milestone: M8
+    title: Translate the store listings into 15 languages
+    status: done
+    done: 2026-11-16
+    estimate_h: 3
+    note: store/locales/*.json, live on Google Play and in App Store version 1.1.0
+  - id: T064
+    milestone: M8
+    title: Add tools/store/publish.py to upload and submit to both stores
+    status: done
+    done: 2026-11-16
+    estimate_h: 2
+    note: Uses the App Store Connect key and Play service account in ~/.appfactory
+  - id: T065
+    milestone: M8
+    title: Release 1.1.0 to both stores
+    status: in_progress
+    estimate_h: 1
+    note: "2026-11-16: Android version code 3 sent to Play production, iOS 1.1.0
+      Waiting for Review. Done once both are live."
+  - id: T066
+    milestone: M8
+    title: Try the rating sheet and the share sheet on a real iPhone and Android phone
+    status: todo
+    estimate_h: 1
+    note: Only an emulator launch was checked before 1.1.0 was submitted.
