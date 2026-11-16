@@ -37,6 +37,7 @@ milestones:
   - id: M8
     title: Ship the 1.1 retention update (ratings, reminder, stars payoff, sharing)
     status: active
+    target: 2026-11-02
 tasks:
   - id: T001
     milestone: M1
@@ -363,8 +364,8 @@ tasks:
     title: Deliver the daily reminder through a notification plugin
     status: todo
     estimate_h: 4
-    note: "Row hidden in Settings until it works; needs a device to verify. Moved
-      to M8 2026-10-22: recommended as a top post-launch priority alongside the
+    note: "Row hidden in Settings until it works; needs a device to verify. Moved to
+      M8 2026-10-22: recommended as a top post-launch priority alongside the
       rating prompt."
   - id: T053
     milestone: M7
@@ -380,39 +381,38 @@ tasks:
     status: done
     done: 2026-11-16
     estimate_h: 3
-    note: Hrvoje's accounts; see the session log of 2026-10-17 for the steps.
-      2026-10-22 status: iOS 1.0 submitted for App Review; Android AAB v2
-      (store billing) uploaded to Internal testing, remove_ads one-time
-      product created and active; recruiting 12 testers for the 14-day
-      closed test Google requires before production access.
+    note: "Hrvoje's accounts; see the session log of 2026-10-17 for the steps.
+      2026-10-22 status: iOS 1.0 submitted for App Review; Android AAB v2 (store
+      billing) uploaded to Internal testing, remove_ads one-time product created
+      and active; recruiting 12 testers for the 14-day closed test Google
+      requires before production access."
   - id: T055
     milestone: M7
-    title: Add the remove_ads Play Store icon and the iOS 27 header/search
-      creative assets
+    title: Add the remove_ads Play Store icon and the iOS 27 header/search creative
+      assets
     status: done
     done: 2026-10-22
     estimate_h: 1
-    note: store/play/iap-remove-ads-512.png (kept inside Play's hexagon mask
-      safe area after a first version was clipped), store/appstore/header-3840x1646.png
-      and search-results-3840x2560.png; tools/store/make_iap_icon.py and
-      make_creative_assets.py
+    note: store/play/iap-remove-ads-512.png (kept inside Play's hexagon mask safe
+      area after a first version was clipped),
+      store/appstore/header-3840x1646.png and search-results-3840x2560.png;
+      tools/store/make_iap_icon.py and make_creative_assets.py
   - id: T056
     milestone: M7
     title: Extract the store launch process into a reusable global skill
     status: done
     done: 2026-10-22
     estimate_h: 1
-    note: "~/.claude/skills/store-launch-kit/ (specs, console answers, IAP
-      order, build/upload, website); not part of this repo. Use for the next
-      2 games."
+    note: "~/.claude/skills/store-launch-kit/ (specs, console answers, IAP order,
+      build/upload, website); not part of this repo. Use for the next 2 games."
   - id: T057
     milestone: M8
     title: Add an in-app rating prompt after a strong 3-star win
     status: done
     done: 2026-11-16
     estimate_h: 2
-    note: Decision 031. Native sheet through the in-app review plugin, plus a
-      Rate row in Settings.
+    note: Decision 031. Native sheet through the in-app review plugin, plus a Rate
+      row in Settings.
   - id: T058
     milestone: M8
     title: Decide what stars unlock (worlds or skins) and build the payoff
@@ -425,8 +425,8 @@ tasks:
     status: done
     done: 2026-11-16
     estimate_h: 2
-    note: Decision 031. ShareCard picture and the system share sheet; not yet
-      tried on a real phone.
+    note: Decision 031. ShareCard picture and the system share sheet; not yet tried
+      on a real phone.
   - id: T060
     milestone: M8
     title: Add a full-screen streak milestone celebration
@@ -434,8 +434,8 @@ tasks:
     estimate_h: 2
   - id: T061
     milestone: M8
-    title: Retune levels using live GameAnalytics retention and level-loss data
-      from the closed test
+    title: Retune levels using live GameAnalytics retention and level-loss data from
+      the closed test
     status: todo
     estimate_h: 3
   - id: T062
@@ -444,8 +444,8 @@ tasks:
     status: done
     done: 2026-11-16
     estimate_h: 3
-    note: Decision 031. Shows nothing until games.json lists another game; add
-      Orbit Drift and Echo Path there when they launch.
+    note: Decision 031. Shows nothing until games.json lists another game; add Orbit
+      Drift and Echo Path there when they launch.
   - id: T063
     milestone: M8
     title: Translate the store listings into 15 languages
