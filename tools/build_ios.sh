@@ -32,5 +32,11 @@ cat > "$OUT/ExportOptions.plist" <<'PLIST'
 </dict>
 </plist>
 PLIST
+# With an App Store Connect API key the upload does not depend on Xcode's signed-in account
+# (which fails with "Failed to Use Accounts" when its session has expired).
+AUTH=()
+KEY="$HOME/.appfactory/AuthKey_T2V3J7QQ55.p8"
+[ -f "$KEY" ] && AUTH=(-authenticationKeyPath "$KEY" -authenticationKeyID T2V3J7QQ55 \
+  -authenticationKeyIssuerID 028e8d4a-76cc-4ad8-a78a-a72977173731)
 xcodebuild -exportArchive -archivePath "$OUT/prism-loop.xcarchive" -exportOptionsPlist "$OUT/ExportOptions.plist" \
-  -exportPath "$OUT/export" -allowProvisioningUpdates 2>&1 | tee build/ios-upload.log | grep -E "Upload succeeded|EXPORT|error:"
+  -exportPath "$OUT/export" -allowProvisioningUpdates "${AUTH[@]}" 2>&1 | tee build/ios-upload.log | grep -E "Upload succeeded|EXPORT|error:"

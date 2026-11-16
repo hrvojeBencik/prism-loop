@@ -48,6 +48,24 @@ func streak(count: int) -> void:
 	_send({"name": "streak", "count": count})
 
 
+func review_ask(level: int) -> void:
+	_send({"name": "review_ask", "level": level})
+
+
+func review_open() -> void:
+	_send({"name": "review_open"})
+
+
+## `kind` is win (the win picture) or app (the link from Settings).
+func share(kind: StringName) -> void:
+	_send({"name": "share", "kind": String(kind)})
+
+
+## `action` is show or tap; `placement` is win or settings.
+func promo(action: StringName, id: String, placement: StringName) -> void:
+	_send({"name": "promo", "action": String(action), "id": id, "placement": String(placement)})
+
+
 func _send(event: Dictionary) -> void:
 	events.append(event)
 	if events.size() > MAX_EVENTS:

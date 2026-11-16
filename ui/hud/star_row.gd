@@ -26,6 +26,14 @@ func earned_count() -> int:
 	return _earned.count(true)
 
 
+## Fills the first `count` stars at once, for a still picture.
+func set_earned(count: int) -> void:
+	for i in 3:
+		_earned[i] = i < count
+		_fills[i] = 1.0 if i < count else 0.0
+	queue_redraw()
+
+
 func land(index: int) -> Signal:
 	_earned[index] = true
 	var tween := create_tween()

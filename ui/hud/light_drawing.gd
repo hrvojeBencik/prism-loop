@@ -30,6 +30,13 @@ func set_drawing(trails: Array, bounds: Rect2, outline := PackedVector2Array()) 
 	queue_redraw()
 
 
+## Shows the whole drawing at once, for a still picture.
+func finish() -> void:
+	_elapsed = REVEAL_S
+	set_process(false)
+	queue_redraw()
+
+
 static func fit(bounds: Rect2, size: Vector2, margin: float) -> Transform2D:
 	if bounds.size.x <= 0.0 or bounds.size.y <= 0.0:
 		return Transform2D.IDENTITY

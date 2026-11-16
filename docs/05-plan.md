@@ -1,8 +1,8 @@
 # Plan: Prism Loop
 
-Generated from tasks.yaml on 2026-10-21. Do not edit; edit tasks.yaml.
+Generated from tasks.yaml on 2026-11-16. Do not edit; edit tasks.yaml.
 
-Overall: 51/54 tasks done (94%).
+Overall: 59/66 tasks done (89%).
 
 ## M1: Validate game feel with a playable prototype on iPhone and Android (done)
 Progress: 12/12 tasks (100%). Target: 2026-10-23. Done: 2026-10-16.
@@ -85,8 +85,8 @@ Progress: 6/6 tasks (100%). Target: 2026-10-27.
 | T044 | Add AdMob on Android with Google test ad ids | done | 4 |  | 2026-10-16 |
 | T045 | Wire store billing (godot-iap) and GameAnalytics once accounts and keys exist | done | 4 |  | 2026-10-21 |
 
-## M7: Prepare the launch with store art, listing and internal testing (active)
-Progress: 7/9 tasks (78%). Target: 2026-10-28.
+## M7: Prepare the launch with store art, listing and internal testing (done)
+Progress: 10/10 tasks (100%). Target: 2026-10-28. Done: 2026-11-16.
 
 | Id | Task | Status | Est. h | Due | Done |
 |---|---|---|---|---|---|
@@ -96,6 +96,24 @@ Progress: 7/9 tasks (78%). Target: 2026-10-28.
 | T049 | Make the map scroll at 120 fps | done | 1 |  | 2026-10-17 |
 | T050 | Refresh the map header, pause, settings, win and lose screens and explain the streak | done | 5 |  | 2026-10-17 |
 | T051 | Fix the launch audit findings (code, security, UI) | done | 6 |  | 2026-10-17 |
-| T052 | Deliver the daily reminder through a notification plugin | todo | 4 |  |  |
 | T053 | Make the store package (icon, screenshots, feature graphic, listing, privacy policy) | done | 4 |  | 2026-10-17 |
-| T054 | Set up Play Console and App Store Connect and upload the first build | todo | 3 |  |  |
+| T054 | Set up Play Console and App Store Connect and upload the first build | done | 3 |  | 2026-11-16 |
+| T055 | Add the remove_ads Play Store icon and the iOS 27 header/search creative assets | done | 1 |  | 2026-10-22 |
+| T056 | Extract the store launch process into a reusable global skill | done | 1 |  | 2026-10-22 |
+
+## M8: Ship the 1.1 retention update (ratings, reminder, stars payoff, sharing) (active)
+Progress: 5/11 tasks (45%). Target: 2026-11-02.
+
+| Id | Task | Status | Est. h | Due | Done |
+|---|---|---|---|---|---|
+| T052 | Deliver the daily reminder through a notification plugin | todo | 4 |  |  |
+| T057 | Add an in-app rating prompt after a strong 3-star win | done | 2 |  | 2026-11-16 |
+| T058 | Decide what stars unlock (worlds or skins) and build the payoff | todo | 3 |  |  |
+| T059 | Add a share button for the win picture | done | 2 |  | 2026-11-16 |
+| T060 | Add a full-screen streak milestone celebration | todo | 2 |  |  |
+| T061 | Retune levels using live GameAnalytics retention and level-loss data from the closed test | todo | 3 |  |  |
+| T062 | Add the More games list fed by games.json on the website | done | 3 |  | 2026-11-16 |
+| T063 | Translate the store listings into 15 languages | done | 3 |  | 2026-11-16 |
+| T064 | Add tools/store/publish.py to upload and submit to both stores | done | 2 |  | 2026-11-16 |
+| T065 | Release 1.1.0 to both stores | in_progress | 1 |  |  |
+| T066 | Try the rating sheet and the share sheet on a real iPhone and Android phone | todo | 1 |  |  |

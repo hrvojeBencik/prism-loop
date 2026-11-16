@@ -111,3 +111,38 @@ func test_back_pauses_play_resumes_from_pause_and_leaves_results() -> void:
 	hud.show_lose(3, 10, false, [])
 	hud.handle_back()
 	assert_int(maps[0]).is_equal(1)
+
+
+func test_win_with_a_suggestion_and_share_button_still_fits() -> void:
+	var hud := _hud()
+	var tapped: Array = []
+	var shares := [0]
+	var presented := [0]
+	hud.promo_pressed.connect(func(game: Dictionary) -> void: tapped.append(game["id"]))
+	hud.share_pressed.connect(func() -> void: shares[0] += 1)
+	hud.win_presented.connect(func() -> void: presented[0] += 1)
+	hud.show_win(1, {"best_combo": 9, "time_s": 72.0, "trails": [], "bounds": Rect2(), "misses": 1, "share": true,
+		"streak": {"count": 3, "increased": true, "skin": "ember"}, "teaser": "Bombs arrive in 3 levels",
+		"promo": {"id": "orbit-drift", "name": "Orbit Drift", "url": "https://apps.apple.com/app/id2"}})
+	await await_millis(900)
+	assert_int(presented[0]).is_equal(1)
+	assert_float(hud.result_content_height()).is_less_equal(Hud.RESULT_HEIGHT)
+	var texts: Array[String] = []
+	for label: Label in hud.find_children("*", "Label", true, false):
+		texts.append(label.text)
+	# The suggestion takes the teaser's place.
+	assert_bool(texts.has("Bombs arrive in 3 levels")).is_false()
+	for button: Button in hud.find_children("*", "Button", true, false):
+		if button.text.begins_with("More from us"):
+			button.pressed.emit()
+		elif button is IconButton and (button as IconButton).icon_kind == &"share":
+			button.pressed.emit()
+	assert_array(tapped).contains_exactly(["orbit-drift"])
+	assert_int(shares[0]).is_equal(1)
+
+
+func test_win_without_sharing_has_no_share_button() -> void:
+	var hud := _hud()
+	hud.show_win(1, {"best_combo": 9, "time_s": 72.0, "trails": [], "bounds": Rect2()})
+	for button: Button in hud.find_children("*", "Button", true, false):
+		assert_bool(button is IconButton and (button as IconButton).icon_kind == &"share").is_false()

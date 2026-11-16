@@ -33,6 +33,14 @@ static func calls_for(event: Dictionary) -> Array:
 			return [["addDesignEventWithValue", ["streak:days", float(event["count"])]]]
 		"purchase":
 			return [["addDesignEvent", ["purchase:%s" % event["id"], {}]]]
+		"review_ask":
+			return [["addDesignEventWithValue", ["review:ask", float(event["level"])]]]
+		"review_open":
+			return [["addDesignEvent", ["review:open", {}]]]
+		"share":
+			return [["addDesignEvent", ["share:%s" % event["kind"], {}]]]
+		"promo":
+			return [["addDesignEvent", ["promo:%s:%s:%s" % [event["action"], event["placement"], event["id"]], {}]]]
 	return []
 
 

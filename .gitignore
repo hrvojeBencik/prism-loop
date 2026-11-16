@@ -12,3 +12,4 @@ addons/GameAnalytics/bin/ios/
 
 # Public website (its own repo: hrvojeBencik/hrvojeBencik.github.io)
 /site/
+__pycache__/

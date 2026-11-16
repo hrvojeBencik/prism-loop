@@ -22,6 +22,12 @@ var daily_done_date := ""
 var ads_removed := false
 var levels_since_interstitial := AdRules.EVERY_LEVELS
 var last_interstitial_unix := 0.0
+## How often the rating sheet was requested, and when last (ReviewRule).
+var review_asks := 0
+var review_last_ask_unix := 0.0
+## Wins since another game was last suggested on the win screen, and how many were shown (CrossPromo).
+var wins_since_promo := 0
+var promos_shown := 0
 
 
 func _init(p_path := PATH, p_legacy_path := LEGACY_PATH) -> void:
@@ -106,6 +112,23 @@ func set_ads_removed(value: bool) -> void:
 	write()
 
 
+func record_review_ask(unix: float) -> void:
+	review_asks += 1
+	review_last_ask_unix = unix
+	write()
+
+
+func count_win_for_promo() -> void:
+	wins_since_promo += 1
+	write()
+
+
+func record_promo_shown() -> void:
+	wins_since_promo = 0
+	promos_shown += 1
+	write()
+
+
 func daily_unlocked() -> bool:
 	return best_stars(5) > 0
 
@@ -127,6 +150,10 @@ func reset() -> void:
 	ads_removed = false
 	levels_since_interstitial = AdRules.EVERY_LEVELS
 	last_interstitial_unix = 0.0
+	review_asks = 0
+	review_last_ask_unix = 0.0
+	wins_since_promo = 0
+	promos_shown = 0
 	write()
 
 
@@ -147,6 +174,10 @@ func write() -> void:
 		"ads_removed": ads_removed,
 		"levels_since_interstitial": levels_since_interstitial,
 		"last_interstitial_unix": last_interstitial_unix,
+		"review_asks": review_asks,
+		"review_last_ask_unix": review_last_ask_unix,
+		"wins_since_promo": wins_since_promo,
+		"promos_shown": promos_shown,
 	})
 	var tmp := path + ".tmp"
 	var file := FileAccess.open(tmp, FileAccess.WRITE)
@@ -231,7 +262,17 @@ func _read(file_path: String) -> bool:
 	levels_since_interstitial = clampi(int(since), 0, 1000) if (since is int or since is float) else AdRules.EVERY_LEVELS
 	var last: Variant = data.get("last_interstitial_unix", 0.0)
 	last_interstitial_unix = float(last) if (last is int or last is float) else 0.0
+	review_asks = clampi(int(_number(data, "review_asks")), 0, 1000)
+	review_last_ask_unix = _number(data, "review_last_ask_unix")
+	wins_since_promo = clampi(int(_number(data, "wins_since_promo")), 0, 100000)
+	promos_shown = clampi(int(_number(data, "promos_shown")), 0, 100000)
 	return true
+
+
+## A numeric field added after version 2 shipped: 0 when missing or not a number.
+static func _number(data: Dictionary, key: String) -> float:
+	var value: Variant = data.get(key, 0.0)
+	return float(value) if (value is int or value is float) else 0.0
 
 
 func _read_legacy() -> void:

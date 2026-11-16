@@ -1,6 +1,7 @@
 class_name SettingsSheet
 extends CanvasLayer
-## Settings: sound, haptics and reminder switches, prism skins, purchases and privacy.
+## Settings: sound, haptics and reminder switches, prism skins, purchases, the developer's other
+## games, rating, sharing and privacy.
 ## Grouped cards on the background, a close button in the header and Done within thumb reach.
 
 signal closed
@@ -84,6 +85,10 @@ func _ready() -> void:
 		_message = message
 		if _root.visible:
 			_rebuild())
+	# The list and its icons arrive from the website a moment after launch.
+	MoreGames.changed.connect(func() -> void:
+		if _root.visible:
+			_rebuild())
 
 
 func open() -> void:
@@ -161,6 +166,7 @@ func _rebuild() -> void:
 	_box.add_child(_note("Win on more days in a row to unlock prisms"))
 	if Iap.is_available():
 		_purchases()
+	_more_games()
 	_about()
 
 
@@ -180,8 +186,30 @@ func _purchases() -> void:
 		_box.add_child(_note(_message))
 
 
+## The developer's other games; the section is absent until the website lists one.
+func _more_games() -> void:
+	if MoreGames.games.is_empty():
+		return
+	_section("More games")
+	var rows: Array = []
+	for game: Dictionary in MoreGames.games:
+		var row := InkRow.make(&"play", game["name"], InkRow.Accessory.CHEVRON, CARD_WIDTH)
+		row.subtitle = game["tagline"]
+		row.icon_texture = MoreGames.icon(game["id"])
+		row.pressed.connect(func() -> void: MoreGames.open(game, &"settings"))
+		rows.append(row)
+	_box.add_child(InkRow.card(rows))
+
+
 func _about() -> void:
 	var rows: Array = []
+	var rate := InkRow.make(&"star", "Rate Prism Loop", InkRow.Accessory.CHEVRON, CARD_WIDTH)
+	rate.pressed.connect(press.bind(&"rate"))
+	rows.append(rate)
+	if Sharing.is_available():
+		var share := InkRow.make(&"share", "Share with a friend", InkRow.Accessory.CHEVRON, CARD_WIDTH)
+		share.pressed.connect(press.bind(&"share"))
+		rows.append(share)
 	if privacy_required.call():
 		var privacy := InkRow.make(&"shield", "Privacy choices", InkRow.Accessory.CHEVRON, CARD_WIDTH)
 		privacy.pressed.connect(press.bind(&"privacy"))
@@ -207,6 +235,10 @@ func press(action: StringName) -> void:
 			Iap.restore()
 		&"privacy":
 			Ads.show_privacy_options()
+		&"rate":
+			Review.open_store_page()
+		&"share":
+			Sharing.share_app()
 
 
 func has_row(text: String) -> bool:

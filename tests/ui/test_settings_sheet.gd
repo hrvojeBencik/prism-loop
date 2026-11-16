@@ -73,3 +73,34 @@ func test_privacy_row_shows_only_when_required() -> void:
 	sheet.privacy_required = func() -> bool: return true
 	sheet.open()
 	assert_bool(sheet.has_row("Privacy choices")).is_true()
+
+
+func test_rate_and_share_rows_are_always_there() -> void:
+	var store := SaveStore.new("user://test_settings_save.json", "user://none.cfg")
+	store.reset()
+	var sheet: SettingsSheet = auto_free(SettingsSheet.new())
+	sheet.store = store
+	sheet.privacy_required = func() -> bool: return false
+	add_child(sheet)
+	sheet.open()
+	assert_bool(sheet.has_row("Rate Prism Loop")).is_true()
+	assert_bool(sheet.has_row("Share with a friend")).is_true()
+	Sharing.last_shared = {}
+	sheet.press(&"share")
+	assert_str(Sharing.last_shared["content"]).contains(StoreLinks.SHARE_URL)
+
+
+func test_more_games_section_appears_only_when_a_game_is_listed() -> void:
+	var store := SaveStore.new("user://test_settings_save.json", "user://none.cfg")
+	store.reset()
+	var sheet: SettingsSheet = auto_free(SettingsSheet.new())
+	sheet.store = store
+	add_child(sheet)
+	var before := MoreGames.games
+	MoreGames.games = [] as Array[Dictionary]
+	sheet.open()
+	assert_bool(sheet.has_row("Orbit Drift")).is_false()
+	MoreGames.set_from_text(MoreGames.DEMO)
+	await get_tree().process_frame
+	assert_bool(sheet.has_row("Orbit Drift")).is_true()
+	MoreGames.games = before
