@@ -165,3 +165,20 @@ func test_a_damaged_save_never_replaces_the_backup() -> void:
 	store.write()
 	var backup := SaveStore.new(path + ".bak", "user://none.cfg")
 	assert_int(backup.best_stars(1)).is_equal(3)
+
+
+func test_review_and_promo_counters_round_trip_and_default_to_zero() -> void:
+	var store := _store()
+	assert_int(store.review_asks).is_equal(0)
+	store.record_review_ask(1234.0)
+	for i in 3:
+		store.count_win_for_promo()
+	store.record_promo_shown()
+	store.count_win_for_promo()
+	var again := _store()
+	assert_int(again.review_asks).is_equal(1)
+	assert_float(again.review_last_ask_unix).is_equal(1234.0)
+	assert_int(again.wins_since_promo).is_equal(1)
+	assert_int(again.promos_shown).is_equal(1)
+	again.reset()
+	assert_int(_store().review_asks).is_equal(0)

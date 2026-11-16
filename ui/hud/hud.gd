@@ -12,6 +12,10 @@ signal map_pressed
 signal settings_pressed
 signal paused_changed(paused: bool)
 signal star_landed(index: int)
+signal share_pressed
+signal promo_pressed(game: Dictionary)
+## The win screen has landed its stars and shown its buttons.
+signal win_presented
 
 const SIDE := 88.0
 const TOP := 96.0
@@ -32,6 +36,8 @@ const LAYER_ALPHA := 0.98
 ## Result screens hide the game completely.
 const RESULT_ALPHA := 1.0
 const STAT_SPACING := 4
+const PROMO_HEIGHT := 96.0
+const PROMO_ICON := 64
 
 var top_inset := 0.0
 
@@ -49,6 +55,8 @@ var _sorted := 0
 var _total := 0
 var _result: ColorRect
 var _result_box: VBoxContainer
+## Result-screen nodes outside the centred box (the share button); freed with the box's content.
+var _result_extras: Array[Node] = []
 var _overlay_generation := 0
 var _result_tween: Tween
 var _frame_ms := PackedFloat32Array()
@@ -89,10 +97,13 @@ func show_win(stars: int, stats: Dictionary) -> void:
 	var outline: PackedVector2Array = stats.get("outline", PackedVector2Array())
 	drawing.set_drawing(trails, bounds, outline)
 	_result_box.add_child(drawing)
-	var explain := InkTheme.caps_label("Every sort draws a line", Palette.TEXT_DIM)
-	explain.add_theme_font_override("font", InkTheme.spaced(InkTheme.SEMIBOLD, STAT_SPACING))
-	explain.add_theme_font_size_override("font_size", 30)
-	_result_box.add_child(explain)
+	var promo: Dictionary = stats.get("promo", {})
+	# A win that suggests another game drops this caption, so the screen still fits a 16:9 phone.
+	if promo.is_empty():
+		var explain := InkTheme.caps_label("Every sort draws a line", Palette.TEXT_DIM)
+		explain.add_theme_font_override("font", InkTheme.spaced(InkTheme.SEMIBOLD, STAT_SPACING))
+		explain.add_theme_font_size_override("font_size", 30)
+		_result_box.add_child(explain)
 	var star_row := StarRow.new()
 	_result_box.add_child(star_row)
 	var cells := [[ResultFormat.combo(best), "Best combo"], [ResultFormat.time(seconds), "Time"]]
@@ -103,7 +114,8 @@ func show_win(stars: int, stats: Dictionary) -> void:
 	if not streak.is_empty():
 		_result_box.add_child(_streak_pill(streak))
 	var teaser: String = stats.get("teaser", "")
-	if teaser != "":
+	# The suggestion also takes the teaser's place.
+	if teaser != "" and promo.is_empty():
 		var line := InkTheme.body(teaser, Palette.TEXT_DIM)
 		line.add_theme_font_size_override("font_size", 36)
 		_result_box.add_child(line)
@@ -120,6 +132,18 @@ func show_win(stars: int, stats: Dictionary) -> void:
 		actions.add_child(_icon_button(&"next", "Next level", &"", PRIMARY_SIZE, next_pressed))
 		actions.add_child(_pair(_icon_button(&"restart", "Replay", &"OutlineButton", HALF_SIZE, restart_pressed),
 			_icon_button(&"map", "Level map", &"OutlineButton", HALF_SIZE, map_pressed)))
+	if not promo.is_empty():
+		actions.add_child(_promo_button(promo))
+	var share: IconButton
+	if bool(stats.get("share", false)):
+		# Top right, where the pause button sits during play: it costs the result no height.
+		share = IconButton.make(&"share")
+		share.modulate.a = 0.0
+		share.pressed.connect(func() -> void: share_pressed.emit())
+		_result.add_child(share)
+		_anchor(share, Vector2(1.0, 0.0), Rect2(-SIDE - IconButton.ROUND, TOP + top_inset - IconButton.ROUND / 2.0, IconButton.ROUND, IconButton.ROUND))
+		_result_extras.append(share)
+		share.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Taps meant to skip the star animation must not hit the still-invisible Next button.
 	_set_buttons_input(actions, false)
 	await get_tree().process_frame
@@ -133,6 +157,10 @@ func show_win(stars: int, stats: Dictionary) -> void:
 	if generation == _overlay_generation and is_instance_valid(actions):
 		_set_buttons_input(actions, true)
 		create_tween().tween_property(actions, "modulate:a", 1.0, ACTIONS_FADE_S)
+		if share != null:
+			share.mouse_filter = Control.MOUSE_FILTER_STOP
+			create_tween().tween_property(share, "modulate:a", 1.0, ACTIONS_FADE_S)
+		win_presented.emit()
 
 
 func show_lose(sorted: int, total: int, can_continue: bool, bins: Array, reason := &"belt_full") -> void:
@@ -390,6 +418,10 @@ func _open_result() -> int:
 	_overlay_generation += 1
 	for child in _result_box.get_children():
 		child.queue_free()
+	for extra: Node in _result_extras:
+		if is_instance_valid(extra):
+			extra.queue_free()
+	_result_extras.clear()
 	_result.visible = true
 	_result.modulate.a = 0.0
 	# The whole layer rises from a fixed offset, so reopening mid-animation never drifts.
@@ -480,6 +512,34 @@ func _stats_card(cells: Array) -> PanelContainer:
 			line.custom_minimum_size = Vector2(2, 0)
 			row.add_child(line)
 	return card
+
+
+## "More from us: Orbit Drift": a quiet card that opens the other game's store page.
+func _promo_button(game: Dictionary) -> Button:
+	var button := Button.new()
+	button.text = "More from us:  %s  ›" % game["name"]
+	button.focus_mode = Control.FOCUS_NONE
+	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	button.custom_minimum_size = Vector2(0, PROMO_HEIGHT)
+	button.add_theme_font_override("font", InkTheme.REGULAR)
+	button.add_theme_font_size_override("font_size", 40)
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		button.add_theme_color_override(state, Palette.TEXT)
+	for state in ["normal", "hover", "pressed"]:
+		var style := InkTheme.card(int(PROMO_HEIGHT / 2.0))
+		if state == "pressed":
+			style.bg_color = Palette.SURFACE_PRESSED
+		style.content_margin_left = 28
+		style.content_margin_right = 40
+		button.add_theme_stylebox_override(state, style)
+	var icon: Texture2D = game.get("icon_texture")
+	if icon != null:
+		button.icon = icon
+		button.expand_icon = true
+		button.add_theme_constant_override("icon_max_width", PROMO_ICON)
+		button.add_theme_constant_override("h_separation", 20)
+	button.pressed.connect(func() -> void: promo_pressed.emit(game))
+	return button
 
 
 ## "3-day streak", and the new prism when a milestone was reached, in a pill with the flame.

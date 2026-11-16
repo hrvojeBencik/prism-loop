@@ -4,7 +4,7 @@ extends RefCounted
 ## `size` is the icon's box edge in px; lines are InkTheme.LINE wide.
 
 const KINDS := [&"gear", &"flame", &"frost", &"close", &"play", &"restart", &"map", &"sound", &"sound_off",
-	&"haptics", &"bell", &"chevron", &"lock", &"check", &"calendar", &"star", &"bag", &"shield", &"next", &"pause", &"noads"]
+	&"haptics", &"bell", &"chevron", &"lock", &"check", &"calendar", &"star", &"bag", &"shield", &"next", &"pause", &"noads", &"share"]
 
 
 static func draw(canvas: CanvasItem, kind: StringName, center: Vector2, size: float, color: Color) -> void:
@@ -107,6 +107,14 @@ static func draw(canvas: CanvasItem, kind: StringName, center: Vector2, size: fl
 			_rounded_rect(canvas, Rect2(center + Vector2(-0.8, -0.55) * s, Vector2(1.6, 1.1) * s), color, w)
 			canvas.draw_string(InkTheme.SEMIBOLD, center + Vector2(-0.8, 0.22) * s, "AD", HORIZONTAL_ALIGNMENT_CENTER, 1.6 * s, int(s * 0.62), color)
 			canvas.draw_line(center + Vector2(-0.95, 0.8) * s, center + Vector2(0.95, -0.8) * s, color, w, true)
+		&"share":
+			# An open tray with an arrow leaving it upwards.
+			canvas.draw_polyline(PackedVector2Array([center + Vector2(-0.3, -0.1) * s, center + Vector2(-0.65, -0.1) * s,
+				center + Vector2(-0.65, 0.8) * s, center + Vector2(0.65, 0.8) * s, center + Vector2(0.65, -0.1) * s,
+				center + Vector2(0.3, -0.1) * s]), color, w, true)
+			canvas.draw_line(center + Vector2(0, 0.35) * s, center + Vector2(0, -0.85) * s, color, w, true)
+			canvas.draw_polyline(PackedVector2Array([center + Vector2(-0.35, -0.5) * s, center + Vector2(0, -0.85) * s,
+				center + Vector2(0.35, -0.5) * s]), color, w, true)
 		&"shield":
 			canvas.draw_polyline(PackedVector2Array([center + Vector2(0, -0.8) * s, center + Vector2(0.65, -0.5) * s,
 				center + Vector2(0.55, 0.25) * s, center + Vector2(0, 0.8) * s, center + Vector2(-0.55, 0.25) * s,

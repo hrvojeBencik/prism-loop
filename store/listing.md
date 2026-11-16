@@ -2,6 +2,8 @@
 
 Copy-paste ready. US English (store search is mostly "color", not "colour").
 
+Since 1.1.0 the live texts for all 16 languages are in `store/locales/<language>.json` and are pushed with `tools/store/publish.py` (decision 031). Edit those files, not this page, to change a listing.
+
 ## Both stores
 
 | Field | Text | Limit |

@@ -46,6 +46,9 @@ var _guide := MechanicGuide.new()
 ## A colour banner held back while a mechanic card is open.
 var _pending_banner := ""
 var _settings: SettingsSheet
+## The last win, kept for the share picture and the rating sheet; empty until a level is won.
+var _share_info := {}
+var _sharing := false
 
 
 func _ready() -> void:
@@ -102,6 +105,11 @@ func _ready() -> void:
 	_hud.map_pressed.connect(func() -> void: _leave(Router.go_to_map))
 	_hud.continue_pressed.connect(_on_continue_pressed)
 	_hud.paused_changed.connect(func(paused: bool) -> void: get_tree().paused = paused)
+	_hud.share_pressed.connect(_on_share_pressed)
+	_hud.promo_pressed.connect(func(game: Dictionary) -> void: MoreGames.open(game, &"win"))
+	_hud.win_presented.connect(func() -> void:
+		if not _share_info.is_empty():
+			Review.after_win(int(_share_info["level"]), int(_share_info["stars"])))
 	_hud.star_landed.connect(func(i: int) -> void:
 		Audio.play_star(i)
 		_juice.shake(6.0, 0.25)
@@ -381,10 +389,29 @@ func _on_level_won(stars: int) -> void:
 	print("level_won stars=%d t=%.1f" % [stars, Time.get_ticks_msec() / 1000.0])
 	await get_tree().create_timer(0.6, true, false, true).timeout
 	if generation == _generation:
+		# The daily challenge is level 0 here: it never asks for a rating or suggests another game.
+		var number := 0 if _daily else _sim.data.number
+		var promo := MoreGames.for_win(number, Review.is_due(number, stars))
+		if not promo.is_empty():
+			promo["icon_texture"] = MoreGames.icon(promo["id"])
+		_share_info = {"level": number, "stars": stars, "heading": "Daily challenge" if _daily else "Level %d" % number,
+			"best_combo": _sim.best_combo, "time_s": _sim.elapsed, "trails": _belt_view.trail_drawing(),
+			"bounds": _belt_view.loop_bounds(), "outline": _belt_view.loop_outline()}
 		_hud.show_win(stars, {"last": _index == _levels.size() - 1, "streak": streak, "best_combo": _sim.best_combo, "time_s": _sim.elapsed,
 			"misses": _sim.misses, "teaser": "" if _daily else ResultFormat.teaser(_sim.data.number, stars),
-			"trails": _belt_view.trail_drawing(), "bounds": _belt_view.loop_bounds(),
-			"outline": _belt_view.loop_outline()})
+			"trails": _share_info["trails"], "bounds": _share_info["bounds"], "outline": _share_info["outline"],
+			"share": Sharing.is_available(), "promo": promo})
+
+
+## Draws the win picture off screen and hands it to the system share sheet.
+func _on_share_pressed() -> void:
+	if _sharing or _share_info.is_empty():
+		return
+	_sharing = true
+	var info := _share_info
+	var image: Image = await ShareCard.render(self, info)
+	_sharing = false
+	Sharing.share_win(image, int(info["level"]), int(info["stars"]))
 
 
 func _on_level_lost(reason: StringName) -> void:
@@ -448,9 +475,19 @@ func _preview_from_args() -> void:
 		_sim.hold = true
 		match arg.trim_prefix("--preview="):
 			"win":
+				var promo := CrossPromo.pick(MoreGames.games, 0)
+				_share_info = {"level": _sim.data.number, "stars": 3, "heading": "Level %d" % _sim.data.number, "best_combo": 14,
+					"time_s": 48.2, "trails": _belt_view.trail_drawing(), "bounds": _belt_view.loop_bounds(),
+					"outline": _belt_view.loop_outline()}
 				_hud.show_win(3, {"last": false, "streak": {"count": 3, "increased": true, "skin": "ember"}, "best_combo": 14,
-					"time_s": 48.2, "misses": 1, "trails": _belt_view.trail_drawing(), "bounds": _belt_view.loop_bounds(),
-					"outline": _belt_view.loop_outline()})
+					"time_s": 48.2, "misses": 1, "trails": _share_info["trails"], "bounds": _share_info["bounds"],
+					"outline": _share_info["outline"], "share": true, "promo": promo})
+			"share":
+				# Saves the share picture next to the screenshot path's folder, for design checks.
+				_share_info = {"level": _sim.data.number, "stars": 3, "heading": "Level %d" % _sim.data.number, "best_combo": 14,
+					"time_s": 48.2, "trails": _belt_view.trail_drawing(), "bounds": _belt_view.loop_bounds(),
+					"outline": _belt_view.loop_outline()}
+				_on_share_pressed()
 			"lose":
 				var bins: Array = []
 				for color in _sim.data.colors:

@@ -6,6 +6,7 @@ enum Accessory { NONE, SWITCH, CHEVRON, VALUE }
 
 const HEIGHT := 140.0
 const ICON := 52.0
+const ICON_PICTURE := 76.0
 const SWITCH := Vector2(104, 60)
 const SWITCH_S := 0.16
 
@@ -16,6 +17,8 @@ var accessory := Accessory.NONE
 var value_text := ""
 var on := false
 var separator := false
+## A picture shown instead of the line icon (another game's app icon).
+var icon_texture: Texture2D
 
 var _knob := 0.0
 
@@ -47,7 +50,10 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2(2, 0), size - Vector2(4, 0)), Palette.SURFACE_PRESSED)
 	var dim := disabled
 	var text_color := Palette.TEXT_DIM if dim else Palette.TEXT
-	InkIcon.draw(self, icon_kind, Vector2(64.0, size.y / 2.0), ICON, Palette.TEXT_DIM)
+	if icon_texture != null:
+		draw_texture_rect(icon_texture, Rect2(Vector2(64.0 - ICON_PICTURE / 2.0, (size.y - ICON_PICTURE) / 2.0), Vector2(ICON_PICTURE, ICON_PICTURE)), false)
+	else:
+		InkIcon.draw(self, icon_kind, Vector2(64.0, size.y / 2.0), ICON, Palette.TEXT_DIM)
 	var font := InkTheme.REGULAR
 	if subtitle == "":
 		draw_string(font, Vector2(128.0, size.y / 2.0 + 17.0), title, HORIZONTAL_ALIGNMENT_LEFT, size.x - 400.0, 48, text_color)
